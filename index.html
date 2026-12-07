@@ -956,6 +956,10 @@ function strike(m,d){
 function updateMonsters(dt){
  const px=pl.pos.x,pz=pl.pos.z;
  for(const m of monsters){
+  if(m.fallT!=null&&!m.dead){m.fallT+=dt;m.fallV+=19*dt;m.fallY-=m.fallV*dt;const g=m.model.g;g.position.y=floorAt(m.x,m.z)+m.fallY;g.rotation.x=-Math.min(1,m.fallT*2.2)*.9;g.rotation.z=Math.sin(m.fallT*9)*.25;
+   if(m.fallT>1.1){killMonster(m,true);m.gone=true;world.remove(g)}continue}
+  if(!m.dead&&!m.boss){const h=holeAt(m.x,m.z);if(h&&h.open){m.fallT=0;m.fallV=0;m.fallY=0;m.windT=0;m.charging=0;m.hb.visible=false;m.alert.visible=false;if(encM===m&&modal==='enc')closeModal();
+   const ds=Math.hypot(pl.pos.x-m.x,pl.pos.z-m.z);if(ds<16){SFX.growl(m.kind==='orc');popup(h.kind==='lava'?'Into the lava!':'Into the chasm!',m.x,floorAt(m.x,m.z)+1.6,m.z,'good');toast(`${m.name} ${h.kind==='lava'?'plunges into the lava':'tumbles into the chasm'}!`,'gold')}continue}}
   if(m.dead){m.deadT+=dt;const k=Math.min(1,m.deadT/.5);m.model.g.rotation.x=-k*PI/2*.92;m.model.g.position.y=floorAt(m.x,m.z)+(m.deadT>2.5?-(m.deadT-2.5)*.5:0);if(m.deadT>4.8&&!m.gone){m.gone=true;world.remove(m.model.g)}continue}
   m.stunT=Math.max(0,m.stunT-dt);m.cdT-=dt;m.ignoreT-=dt;m.swingT=Math.max(0,m.swingT-dt);m.hurtT-=dt;m.specT-=dt;
   if(m.flashT>0){m.flashT-=dt;if(m.flashT<=0)m.model.skin.emissive.setHex(0)}
@@ -1004,10 +1008,10 @@ function hurtMonster(m,dmg,crit,heavy){
  if(heavy&&!m.boss){m.stunT=.6;m.windT=0}
  if(m.state!=='fight'){m.state='fight';m.windT=0;m.cdT=.5}
  if(m.hp<=0)killMonster(m)}
-function killMonster(m){m.dead=true;m.state='dead';m.hp=0;m.hb.visible=false;m.alert.visible=false;m.model.skin.emissive.setHex(0);stats.kills++;P.kills++;
+function killMonster(m,fell){m.dead=true;m.state='dead';m.hp=0;m.hb.visible=false;m.alert.visible=false;m.model.skin.emissive.setHex(0);stats.kills++;P.kills++;
  const xp=m.boss?150+li*40:m.kind==='orc'?40+li*6:18+li*3;
  if(m.boss){toast(m.name+' is slain! The portal awakens.','gold');map.portalActive=true;SFX.portal();addGroundItem({k:'coins',a:Math.round((60+Math.random()*40)*(1+li*.4))},m.x-1,m.z);addGroundItem(Math.random()<.5?{k:'weapon',id:rollWeapon(li*.9+1.6)}:{k:'gear',id:rollGear(li*.9+1.4)},m.x+1,m.z);addGroundItem({k:'potion',id:'greater',a:1},m.x,m.z+1.2);monsters.forEach(o=>{if(o.summon&&!o.dead)killMonster(o)})}
- else if(!m.summon){if(Math.random()<.6)addGroundItem({k:'coins',a:Math.round((3+Math.random()*9)*(1+li*.3))},m.x,m.z);else if(Math.random()<.25)addGroundItem({k:'potion',id:'minor',a:1},m.x,m.z)}
+ else if(!m.summon&&!fell){if(Math.random()<.6)addGroundItem({k:'coins',a:Math.round((3+Math.random()*9)*(1+li*.3))},m.x,m.z);else if(Math.random()<.25)addGroundItem({k:'potion',id:'minor',a:1},m.x,m.z)}
  gainXp(m.summon?6:xp)}
 function spawnWave(x,z,maxR,dmg,color){const mesh=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));mesh.rotation.x=-PI/2;mesh.position.set(x,floorAt(x,z)+.07,z);world.add(mesh);waves.push({x,z,r:.4,maxR,dmg,hit:dmg<=0,mesh,spd:8.5})}
 function updateWaves(dt){for(let i=waves.length-1;i>=0;i--){const w=waves[i];w.r+=w.spd*dt;w.mesh.scale.set(w.r,w.r,1);w.mesh.material.opacity=.9*(1-w.r/w.maxR);
@@ -1021,7 +1025,7 @@ function tryAttack(id,silent){
  if(pl.animT>0)return;
  if((pl.cd[id]||0)>0){if(!silent)toast(A.n+' is recovering…');return}
  if(A.leap&&!pl.onGround)return;
- let tgt=null,td=1e9;for(const m of monsters){if(m.dead)continue;const dx=m.x-pl.pos.x,dz=m.z-pl.pos.z,d=Math.hypot(dx,dz);if(d<W.reach+1.4+m.r&&d<td&&Math.abs(angDiff(Math.atan2(dx,dz),pl.yaw))<1.35&&los(pl.pos.x,pl.pos.z,m.x,m.z)){tgt=m;td=d}}
+ let tgt=null,td=1e9;for(const m of monsters){if(m.dead||m.fallT!=null)continue;const dx=m.x-pl.pos.x,dz=m.z-pl.pos.z,d=Math.hypot(dx,dz);if(d<W.reach+1.4+m.r&&d<td&&Math.abs(angDiff(Math.atan2(dx,dz),pl.yaw))<1.35&&los(pl.pos.x,pl.pos.z,m.x,m.z)){tgt=m;td=d}}
  if(tgt)pl.yaw=Math.atan2(tgt.x-pl.pos.x,tgt.z-pl.pos.z);
  pl.cd[id]=A.cd/W.spd;pl.anim=A.anim;pl.animDur=pl.animT=A.dur/W.spd;
  pl.hitQ=A.hits.map(t=>({t:t/W.spd,a:id}));
@@ -1032,7 +1036,7 @@ function resolveHit(a){
  const A=ATT[a],W=WEAP[P.equip.weapon],reach=A.rad||W.reach*(A.reach||1);
  if(a==='sky'){SFX.slam();shake=.5;spawnWave(pl.pos.x,pl.pos.z,A.rad,0,0xffd27a)}
  let hits=[];
- for(const m of monsters){if(m.dead)continue;const dx=m.x-pl.pos.x,dz=m.z-pl.pos.z,d=Math.hypot(dx,dz);if(d>reach+m.r)continue;
+ for(const m of monsters){if(m.dead||m.fallT!=null)continue;const dx=m.x-pl.pos.x,dz=m.z-pl.pos.z,d=Math.hypot(dx,dz);if(d>reach+m.r)continue;
   const ang=Math.abs(angDiff(Math.atan2(dx,dz),pl.yaw));if(ang>A.arc&&d>m.r+.5)continue;if(!los(pl.pos.x,pl.pos.z,m.x,m.z))continue;hits.push([d,m])}
  hits.sort((p,q)=>p[0]-q[0]);if(!A.multi)hits=hits.slice(0,1);
  for(const h of hits){const m=h[1];let dmg=W.dmg*A.mult*STANCE[P.stance].deal*(.88+Math.random()*.24);const crit=Math.random()<.1;if(crit)dmg*=1.75;hurtMonster(m,dmg,crit,A.mult>=1.8)}}
