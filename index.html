@@ -192,8 +192,11 @@ body.touch #lockhint{display:none}
 .tact{display:grid;grid-template-columns:repeat(2,64px);gap:8px}
 .tact button{width:64px;height:64px}
 body.touch #abar{display:none}
-body.touch #obj{width:min(118px,28vw);padding:5px}
-body.touch #goals{font-size:11px;line-height:1.35;margin-top:4px}
+body.touch #obj{width:76px;padding:3px;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+body.touch #obj #lvname,body.touch #obj #goals{display:none}
+body.touch #obj.open{width:min(150px,40vw);padding:6px}
+body.touch #obj.open #lvname{display:block;font-size:12px;margin-bottom:4px}
+body.touch #obj.open #goals{display:block;font-size:11px;line-height:1.35;margin-top:4px}
 body.touch #toasts{top:calc(150px + var(--sat))}
 body.touch #hint{bottom:calc(180px + var(--sab))}
 body.touch #lore{bottom:calc(226px + var(--sab))}
@@ -1422,6 +1425,7 @@ function joySet(px,py){let dx=px-joy.cx,dy=py-joy.cy;const d=Math.hypot(dx,dy);i
  $('joyk').style.transform=`translate(${dx}px,${dy}px)`;const m=Math.min(1,d/JOY_R);
  if(m<.18||!d){joy.x=joy.y=0}else{const s=(m-.18)/.82;joy.x=dx/d*s;joy.y=-dy/d*s}}
 function joyEnd(){joy.id=null;joy.x=joy.y=0;const k=$('joyk');if(k)k.style.transform='';const j=$('joy');if(j)j.classList.remove('on')}
+$('obj').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('touch'))return;e.preventDefault();e.stopPropagation();$('obj').classList.toggle('open')});
 $('joy').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();const r=$('joy').getBoundingClientRect();joy.cx=r.left+r.width/2;joy.cy=r.top+r.height/2;joy.id=e.pointerId;
  try{$('joy').setPointerCapture(e.pointerId)}catch(_){ }$('joy').classList.add('on');joySet(e.clientX,e.clientY)});
 $('joy').addEventListener('pointermove',e=>{if(e.pointerId===joy.id){e.preventDefault();joySet(e.clientX,e.clientY)}});
