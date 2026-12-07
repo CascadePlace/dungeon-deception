@@ -185,11 +185,16 @@ body.touch #lockhint{display:none}
 .gpiece .k{position:absolute;top:3px;left:3px}
 #touch{position:fixed;inset:auto 0 0 0;z-index:8;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(12px,var(--sar)) calc(12px + var(--sab)) max(12px,var(--sal));pointer-events:none}
 #touch button{pointer-events:auto;width:56px;height:56px;border-radius:50%;background:rgba(30,20,12,.7);border:1px solid #8a6a40;color:var(--ink);font:700 13px Cinzel,serif;touch-action:none}
-.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,52px);gap:2px}
-.dpad .u{grid-area:1/2}.dpad .l{grid-area:2/1}.dpad .r{grid-area:2/3}.dpad .d{grid-area:3/2}
+.joy{pointer-events:auto;position:relative;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(30,20,12,.35) 0 40%,rgba(30,20,12,.6) 70%);border:1px solid #8a6a40;box-shadow:inset 0 0 18px rgba(0,0,0,.5);touch-action:none;-webkit-user-select:none;user-select:none}
+.joy::before{content:'';position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(200,160,100,.35)}
+.joyk{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#d8b27a,#8a6a40 60%,#4a3420);border:1px solid #e8c890;box-shadow:0 3px 10px rgba(0,0,0,.6);pointer-events:none;transition:transform .12s ease-out}
+.joy.on .joyk{transition:none}
 .tact{display:grid;grid-template-columns:repeat(2,64px);gap:8px}
 .tact button{width:64px;height:64px}
 body.touch #abar{display:none}
+body.touch #obj{width:min(118px,28vw);padding:5px}
+body.touch #goals{font-size:11px;line-height:1.35;margin-top:4px}
+body.touch #toasts{top:calc(150px + var(--sat))}
 body.touch #hint{bottom:calc(180px + var(--sab))}
 body.touch #lore{bottom:calc(226px + var(--sab))}
 @media(max-width:640px){#stats{width:min(250px,52vw);padding:8px 10px}#obj{width:min(150px,34vw)}#goals{font-size:12px}.slot{width:60px;height:56px}.slot .n{font-size:11px}#toasts{width:90vw;top:calc(190px + var(--sat))}#bossbar{top:auto;bottom:calc(240px + var(--sab));width:80vw}.card{padding:18px 16px}#hint{white-space:normal;width:max-content;max-width:90vw;text-align:center}}
@@ -276,7 +281,7 @@ body.touch #lore{bottom:calc(226px + var(--sab))}
 </div>
 
 <div id="touch" hidden>
-  <div class="dpad"><button data-k="ArrowUp" class="u">▲</button><button data-k="ArrowLeft" class="l">◀</button><button data-k="ArrowRight" class="r">▶</button><button data-k="ArrowDown" class="d">▼</button></div>
+  <div class="joy" id="joy" role="application" aria-label="Movement joystick"><div class="joyk" id="joyk"></div></div>
   <div class="tact"><button data-t="use">Enter</button><button data-t="menu">Menu</button><button data-t="jump">Jump</button><button data-t="atk">Attack</button></div>
 </div>
 
@@ -1051,9 +1056,9 @@ function hurtPlayer(dmg,src){
  if(P.hp<=0){P.hp=0;die()}return true}
 function pitFall(h){const kind=(h&&h.kind)||'lava',dmg=(kind==='lava'?16:10)+li*3;
  P.hp-=dmg;SFX.hurt();shake=Math.max(shake,.5);const fl=$('hurt');fl.style.transition='none';fl.style.opacity=1;requestAnimationFrame(()=>{fl.style.transition='opacity .8s';fl.style.opacity=0});
- if(typeof trapsOnFall==='function'){try{trapsOnFall(h)}catch(e){console.error(e)}}
+ let tip='';if(typeof trapsOnFall==='function'){try{tip=trapsOnFall(h)||''}catch(e){console.error(e)}}
  if(P.hp<=0){P.hp=0;die();return}
- toast(kind==='lava'?`You plunge into the lava and scramble out, badly burned! (-${dmg})`:`You tumble into the chasm and claw your way back up. (-${dmg})`,'bad');
+ toast((kind==='lava'?`You plunge into the lava and scramble out, badly burned! (-${dmg})`:`You tumble into the chasm and claw your way back up. (-${dmg})`)+(tip?' '+tip:''),'bad');
  const s=pl.safe||map.start;pl.pos.set(s.x,floorAt(s.x,s.z),s.z);pl.vy=0;pl.onGround=true;pl.kbT=0;pl.dashT=0;pl.invT=1.2;camInit=false}
 function heal(n,quiet){const b=P.hp;P.hp=Math.min(maxHp(),P.hp+n);if(!quiet&&P.hp>b)popup('+'+Math.round(P.hp-b),pl.pos.x,2,pl.pos.z,'good')}
 function gainXp(n){P.xp+=n;let up=false;while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;up=true}
@@ -1284,7 +1289,7 @@ const keys={};let locked=false,lockFailed=false,lockProbe=false,edgeX=0,camPitch
 function updatePlayer(dt){
  const k=keys,st=STANCE[P.stance];
  if(edgeX&&!locked)pl.yaw-=edgeX*2.2*dt;
- const fin=((k.ArrowUp||k.KeyW)?1:0)-((k.ArrowDown||k.KeyS)?1:0),str=((k.ArrowRight||k.KeyD)?1:0)-((k.ArrowLeft||k.KeyA)?1:0);
+ const fin=((k.ArrowUp||k.KeyW)?1:0)-((k.ArrowDown||k.KeyS)?1:0)+joy.y,str=((k.ArrowRight||k.KeyD)?1:0)-((k.ArrowLeft||k.KeyA)?1:0)+joy.x;
  let spd=5.0*gearSpd()*st.spd*(pl.boostT>0?1.5:1);if(fin<0)spd*=.6;if(pl.animT>0&&pl.anim!=='parry')spd*=.45;
  let mf=fin,ms=str*.85;const mag=Math.hypot(mf,ms);if(mag>1){mf/=mag;ms/=mag}
  const fx=Math.sin(pl.yaw),fz=Math.cos(pl.yaw);let vx=(fx*mf-fz*ms)*spd,vz=(fz*mf+fx*ms)*spd;
@@ -1410,7 +1415,17 @@ addEventListener('keydown',e=>{const c=e.code;if(BLOCK.includes(c))e.preventDefa
  else if(c==='KeyP')drink();
  else if(c==='Escape'){mtab='combat';openModal('menu');renderMenu()}});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.key==='Shift'){keys.ShiftLeft=keys.ShiftRight=false}});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseHeld=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseHeld=false;joyEnd()});
+// mobile joystick: drag the knob; distance from the centre sets speed, direction sets heading/strafe
+const joy={x:0,y:0,id:null,cx:0,cy:0},JOY_R=48;
+function joySet(px,py){let dx=px-joy.cx,dy=py-joy.cy;const d=Math.hypot(dx,dy);if(d>JOY_R){dx*=JOY_R/d;dy*=JOY_R/d}
+ $('joyk').style.transform=`translate(${dx}px,${dy}px)`;const m=Math.min(1,d/JOY_R);
+ if(m<.18||!d){joy.x=joy.y=0}else{const s=(m-.18)/.82;joy.x=dx/d*s;joy.y=-dy/d*s}}
+function joyEnd(){joy.id=null;joy.x=joy.y=0;const k=$('joyk');if(k)k.style.transform='';const j=$('joy');if(j)j.classList.remove('on')}
+$('joy').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();const r=$('joy').getBoundingClientRect();joy.cx=r.left+r.width/2;joy.cy=r.top+r.height/2;joy.id=e.pointerId;
+ try{$('joy').setPointerCapture(e.pointerId)}catch(_){ }$('joy').classList.add('on');joySet(e.clientX,e.clientY)});
+$('joy').addEventListener('pointermove',e=>{if(e.pointerId===joy.id){e.preventDefault();joySet(e.clientX,e.clientY)}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('joy').addEventListener(ev,e=>{if(e.pointerId===joy.id)joyEnd()}));
 const cv=renderer.domElement,SENS=.0024;
 function reqLock(probe){if(locked||lockFailed||document.body.classList.contains('touch')||!cv.requestPointerLock)return;lockProbe=!!probe;
  try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{if(probe)failLock()})}catch(e){if(probe)failLock()}
@@ -1616,7 +1631,7 @@ function trapBuildDarts(t,g,T){const s=t.side,ry=s>0?PI:0;
  t.st='idle';t.tm=0;t.volHit=false}
 function trapBuildBlade(t,g,T){
  g.add(put(new THREE.Mesh(T.bracketGeo,T.iron),0,t.ceil-.07,0));
- t.pivY=t.ceil-.12;t.Lc=3.0;t.A=.5;t.cd=0;t.sg=0;
+ t.pivY=t.ceil-.12;t.Lc=3.0;t.A=.34;t.cd=0;t.sg=0;
  t.piv=new THREE.Group();t.piv.position.y=t.pivY;g.add(t.piv);
  t.piv.add(new THREE.Mesh(T.chainGeo,T.iron));
  t.piv.add(put(new THREE.Mesh(T.bladeGeo,T.steel),0,-t.Lc,0))}
@@ -1791,7 +1806,7 @@ function trapsOnFall(h){
  if(lava){noise(.9,.35,5200,1,'highpass',1500);tone(95,.5,'sine',.2,40);
   if(t&&t.parts)for(let i=0;i<10;i++)trapEmit(t.parts,(Math.random()-.5)*2,-2.1,(Math.random()-.5)*t.L*.8,(Math.random()-.5)*1.5,3+Math.random()*3,(Math.random()-.5)*1.5,1+Math.random(),.2,-4)}
  else noise(1.2,.3,500,1,'lowpass',60);
- const k=lava?'fallLava':'fallChasm';if(!TRAP.told[k]){TRAP.told[k]=1;setTimeout(()=>toast(trapTip(k),'bad'),700)}}
+ const k=lava?'fallLava':'fallChasm';if(!TRAP.told[k]){TRAP.told[k]=1;return trapTip(k)}return ''}
 /* ===== end traps ===== */
 /* ===== themes module ===== */
 /* ---------- level themes: atmosphere, decor props, ambient particles ---------- */
