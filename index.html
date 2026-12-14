@@ -212,7 +212,7 @@ body.touch #lore{bottom:calc(226px + var(--sab))}
 @media(prefers-reduced-motion:reduce){.toast,#banner{animation-duration:.01s;animation-delay:0s}#banner{animation:none;opacity:1}}
 </style>
 
-<div id="loading" class="cz">Lighting the torches…<small id="ldmsg">Loading the dungeon</small></div>
+<div id="loading" class="cz">Kindling the torches…<small id="ldmsg">Summoning the dungeon</small></div>
 <div id="vign"></div>
 <div id="hurt"></div>
 <div id="pops"></div>
@@ -222,7 +222,7 @@ body.touch #lore{bottom:calc(226px + var(--sab))}
     <div class="who"><span class="cz">Elf Ranger</span><span id="plv" class="cz">Lv 1</span></div>
     <div class="bar"><i id="hpb"></i><span id="hpt">100 / 100</span></div>
     <div class="bar xp"><i id="xpb"></i></div>
-    <div class="row"><span>Gold <b id="coins">0</b></span><span>Potions <b id="pots">0</b></span><span>Torches <b id="tch">0</b></span></div>
+    <div class="row"><span>Gold <b id="coins">0</b></span><span>Draughts <b id="pots">0</b></span><span>Torches <b id="tch">0</b></span></div>
     <div id="buffs"></div>
   </div>
   <div id="obj" class="plate hud">
@@ -231,7 +231,7 @@ body.touch #lore{bottom:calc(226px + var(--sab))}
     <div id="goals"></div>
   </div>
   <div id="bossbar" class="hud" hidden><div id="bossn" class="cz"></div><div class="bar"><i id="bossb"></i></div></div>
-  <div id="lockhint" class="hud plate" hidden><kbd>Click</kbd>the dungeon to steer with the mouse</div>
+  <div id="lockhint" class="hud plate" hidden><kbd>Click</kbd>the dungeon to steer with thy mouse</div>
   <div id="lore" class="hud plate" hidden></div>
   <div id="hint" class="hud plate" hidden></div>
   <div id="abar" class="hud"></div>
@@ -242,28 +242,28 @@ body.touch #lore{bottom:calc(226px + var(--sab))}
 <div id="title" class="modal" hidden>
   <div class="card title-card">
     <h1>Dungeon<br>Deception</h1>
-    <p class="lede">You are an elf with a wooden spear, thrown into a labyrinth that lies. Solve its puzzles, find its hidden rooms, break the seals on the iron gate and slay the warden of every maze to escape deeper.</p>
-    <div class="btns"><button id="bnew" class="btn ember">Enter the dungeon</button><button id="bcont" class="btn" hidden>Continue</button></div>
+    <p class="lede">Thou art an elf bearing naught but a wooden spear, cast into a labyrinth that lieth. Solve its riddles, uncover its hidden chambers, break the seals upon the iron gate, and slay the warden of every maze to descend ever deeper.</p>
+    <div class="btns"><button id="bnew" class="btn ember">Enter the dungeon, if thou darest</button><button id="bcont" class="btn" hidden>Continue</button></div>
     <table class="keys">
-      <tr><td>Mouse</td><td>Look and turn. Click the dungeon to capture the mouse; Esc frees the cursor</td></tr>
-      <tr><td>Arrow keys</td><td>Up and Down move forward and back, Left and Right step sideways</td></tr>
-      <tr><td>Shift</td><td>Jump (leap over shockwaves)</td></tr>
-      <tr><td>Left click</td><td>Attack with your chosen move (hold to keep striking)</td></tr>
-      <tr><td>Right click</td><td>Player menu: attacks, defence, potions, loot and gear</td></tr>
-      <tr><td>Enter</td><td>Loot, pick up, pull levers, push bricks, read altars</td></tr>
-      <tr class="x"><td>1–6 · Q E R</td><td>Shortcuts: choose an attack · parry, mend, iron skin</td></tr>
-      <tr class="x"><td>T · P</td><td>Light or snuff a torch · drink a health potion</td></tr>
+      <tr><td>Mouse</td><td>Look about and turn. Click the dungeon to capture the mouse; Esc setteth the cursor free</td></tr>
+      <tr><td>Arrow keys</td><td>Up and Down go forth and back, Left and Right step aside</td></tr>
+      <tr><td>Shift</td><td>Leap (o’er shockwaves)</td></tr>
+      <tr><td>Left click</td><td>Strike with thy chosen attack (hold to keep smiting)</td></tr>
+      <tr><td>Right click</td><td>Thy satchel: attacks, defence, draughts, plunder and garb</td></tr>
+      <tr><td>Enter</td><td>Plunder, take up, pull levers, press bricks, read altars</td></tr>
+      <tr class="x"><td>1–6 · Q E R</td><td>Swift keys: choose an attack · parry, mend, iron skin</td></tr>
+      <tr class="x"><td>T · P</td><td>Kindle or snuff a torch · quaff a healing draught</td></tr>
     </table>
   </div>
 </div>
 
 <div id="enc" class="modal" hidden>
   <div class="card enc">
-    <small class="cz" id="ek">A creature approaches</small>
+    <small class="cz" id="ek">A creature draweth nigh</small>
     <h2 id="en"></h2>
     <p id="ed" class="sub"></p>
-    <div class="threat"><span>Threat</span><b id="et"></b></div>
-    <div class="btns"><button id="eb" class="btn ember"><kbd>Enter</kbd>Battle</button><button id="ef" class="btn"><kbd>F</kbd><span id="efl">Flee</span></button></div>
+    <div class="threat"><span>Peril</span><b id="et"></b></div>
+    <div class="btns"><button id="eb" class="btn ember"><kbd>Enter</kbd>Do battle</button><button id="ef" class="btn"><kbd>F</kbd><span id="efl">Flee</span></button></div>
   </div>
 </div>
 
@@ -271,20 +271,20 @@ body.touch #lore{bottom:calc(226px + var(--sab))}
   <div class="card wide">
     <div class="mhead"><h2>Satchel &amp; Skills</h2><button class="btn sm" data-a="close">Close</button></div>
     <p id="mstats" class="sub"></p>
-    <div class="tabs" id="mtabs"><button data-a="tab:combat">Attacks</button><button data-a="tab:defense">Defence</button><button data-a="tab:potions">Potions</button><button data-a="tab:gear">Loot &amp; Gear</button></div>
+    <div class="tabs" id="mtabs"><button data-a="tab:combat">Attacks</button><button data-a="tab:defense">Defence</button><button data-a="tab:potions">Draughts</button><button data-a="tab:gear">Plunder &amp; Garb</button></div>
     <div id="mbody"></div>
-    <p class="sub">Right-click or Esc to close. The dungeon holds its breath while this is open.</p>
+    <p class="sub">Right-click or Esc to close. The dungeon holdeth its breath whilst this lieth open.</p>
   </div>
 </div>
 
 <div id="loot" class="modal" hidden>
   <div class="card"><h2 id="lt"></h2><ul id="ll" class="loot"></ul>
-    <div class="btns"><button id="lta" class="btn ember"><kbd>Enter</kbd>Take all</button><button id="ltx" class="btn">Leave it</button></div></div>
+    <div class="btns"><button id="lta" class="btn ember"><kbd>Enter</kbd>Take it all</button><button id="ltx" class="btn">Leave it be</button></div></div>
 </div>
 
 <div id="puz" class="modal" hidden>
   <div class="card"><h2 id="pzt"></h2><p id="pzq"></p><div id="pzb"></div><p id="pzs" class="sub"></p>
-    <div class="btns"><button id="pzx" class="btn sm">Step away (Esc)</button></div></div>
+    <div class="btns"><button id="pzx" class="btn sm">Step back (Esc)</button></div></div>
 </div>
 
 <div id="endc" class="modal" hidden>
@@ -302,7 +302,7 @@ body.touch #lore{bottom:calc(226px + var(--sab))}
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-if(!window.THREE){$('ldmsg').textContent='The 3D engine could not load. Check your connection and reload the page.';return}
+if(!window.THREE){$('ldmsg').textContent='Alas, the enchantment that conjureth this realm could not be summoned. Look to thy connection and reload the page.';return}
 
 /* ---------- constants & data ---------- */
 const TILE=4,WH=4,PI=Math.PI,TORCH_FUEL=170,SAVE_KEY='dungeon-deception-v1';
@@ -344,24 +344,24 @@ const GEAR={
  dragonscale:{n:'Dragonscale Mail',s:'body',ar:15,hp:40,tier:7,c:0x7a2a22}
 };
 const ATT={
- thrust:{n:'Spear Thrust',lv:1,mult:1,arc:.6,reach:1,cd:.55,dur:.42,hits:[.16],anim:'thrust',desc:'A fast, precise jab at one foe.'},
- sweep:{n:'Crescent Sweep',lv:2,mult:.85,arc:1.5,reach:.95,cd:1.1,dur:.55,hits:[.25],multi:1,anim:'sweep',desc:'A wide arc that strikes every foe in front of you.'},
- twin:{n:'Twin Fang',lv:3,mult:.8,arc:.6,reach:1,cd:1.3,dur:.6,hits:[.15,.38],anim:'twin',desc:'Two rapid strikes in one breath.'},
- lunge:{n:"Hunter's Lunge",lv:4,mult:1.9,arc:.7,reach:1.1,cd:2.6,dur:.5,hits:[.24],dash:1,anim:'thrust',desc:'Dash forward behind a heavy thrust that staggers.'},
- whirl:{n:'Whirlwind',lv:6,mult:1.35,arc:PI,reach:1,cd:4,dur:.7,hits:[.3,.55],multi:1,anim:'spin',desc:'Spin and strike everything around you, twice.'},
- sky:{n:'Skybreaker',lv:8,mult:2.6,arc:PI,rad:3.8,cd:7,dur:.85,hits:[.62],multi:1,anim:'sky',leap:1,desc:'Leap high and crash down on every nearby foe.'}
+ thrust:{n:'Spear Thrust',lv:1,mult:1,arc:.6,reach:1,cd:.55,dur:.42,hits:[.16],anim:'thrust',desc:'A swift and true thrust at a single foe.'},
+ sweep:{n:'Crescent Sweep',lv:2,mult:.85,arc:1.5,reach:.95,cd:1.1,dur:.55,hits:[.25],multi:1,anim:'sweep',desc:'A great sweeping arc that smiteth every foe before thee.'},
+ twin:{n:'Twin Fang',lv:3,mult:.8,arc:.6,reach:1,cd:1.3,dur:.6,hits:[.15,.38],anim:'twin',desc:'Two swift blows struck in but one breath.'},
+ lunge:{n:"Hunter's Lunge",lv:4,mult:1.9,arc:.7,reach:1.1,cd:2.6,dur:.5,hits:[.24],dash:1,anim:'thrust',desc:'Rush forth behind a mighty thrust that doth stagger thy foe.'},
+ whirl:{n:'Whirlwind',lv:6,mult:1.35,arc:PI,reach:1,cd:4,dur:.7,hits:[.3,.55],multi:1,anim:'spin',desc:'Whirl about and smite all that surround thee, twice over.'},
+ sky:{n:'Skybreaker',lv:8,mult:2.6,arc:PI,rad:3.8,cd:7,dur:.85,hits:[.62],multi:1,anim:'sky',leap:1,desc:'Leap on high and come crashing down upon every foe nigh.'}
 };
 const ATT_ORDER=['thrust','sweep','twin','lunge','whirl','sky'];
 const STANCE={
- balanced:{n:'Balanced stance',lv:1,deal:1,take:1,spd:1,desc:'No strengths, no weaknesses.'},
- guarded:{n:'Guarded stance',lv:1,deal:.8,take:.65,spd:.85,desc:'Take 35% less damage; deal 20% less and move slower.'},
- aggressive:{n:'Aggressive stance',lv:3,deal:1.3,take:1.25,spd:1,desc:'Deal 30% more damage but take 25% more.'},
- evasive:{n:'Evasive stance',lv:5,deal:.9,take:1,spd:1.1,dodge:.25,desc:'A one-in-four chance to dodge blows; move faster, hit a little softer.'}
+ balanced:{n:'Balanced stance',lv:1,deal:1,take:1,spd:1,desc:'Neither strength nor weakness hath it.'},
+ guarded:{n:'Guarded stance',lv:1,deal:.8,take:.65,spd:.85,desc:'Suffer 35% less harm, yet deal 20% less and tread more slowly.'},
+ aggressive:{n:'Aggressive stance',lv:3,deal:1.3,take:1.25,spd:1,desc:'Deal 30% more harm, but suffer 25% more in turn.'},
+ evasive:{n:'Evasive stance',lv:5,deal:.9,take:1,spd:1.1,dodge:.25,desc:'One chance in four to dodge a blow; thou movest swifter but strikest softer.'}
 };
 const TECH={
- parry:{n:'Parry',lv:2,cd:5,key:'Q',desc:'For one second the next blow is turned aside and the attacker staggers.'},
- mend:{n:'Elven Mend',lv:4,cd:40,key:'E',desc:'Hum an old song and heal 40 health over 5 seconds.'},
- iron:{n:'Iron Skin',lv:6,cd:25,key:'R',desc:'Take 60% less damage for 8 seconds.'}
+ parry:{n:'Parry',lv:2,cd:5,key:'Q',desc:'For one heartbeat the next blow is turned aside, and thine attacker doth stagger.'},
+ mend:{n:'Elven Mend',lv:4,cd:40,key:'E',desc:'Hum an olden song and be healed of 40 wounds o’er 5 seconds.'},
+ iron:{n:'Iron Skin',lv:6,cd:25,key:'R',desc:'Suffer 60% less harm for 8 seconds.'}
 };
 const LV=[
  {n:'The Mossy Cellars',w:6,h:5,dark:0,gob:3,orc:0,pz:1,sec:2,pal:[104,98,78],moss:.9,boss:{n:'Grubnak the Goblin Boss',k:'goblin',sc:1.9,hp:110,dmg:8}},
@@ -379,22 +379,22 @@ function levelDef(i){
  return {n:'The Endless Depths '+ROM[Math.min(d-1,19)],w:Math.min(15,13+(d>>1)),h:Math.min(13,11+(d>>1)),dark:d%2,stairs:d%3===1?1:0,gob:6+d,orc:7+d,pz:3,sec:4,pal:[[90,84,96],[96,80,70],[72,86,80]][d%3],moss:.3,boss:{n:'Abyssal Warlord '+ROM[Math.min(d-1,19)],k:'orc',sc:1.9,hp:950+d*240,dmg:31+d*4,charge:1,summon:1}};
 }
 const RIDDLES=[
- ['The more of me you take, the more you leave behind. What am I?',['Footsteps','Shadows','Coins']],
- ['What has a neck but no head, and wears a cork for a hat?',['A bottle','A lute','A candle']],
- ['I am always hungry and must always be fed. The finger I lick will soon turn red.',['Fire','A wolf','Rust']],
- ['What has many teeth but cannot bite?',['A comb','A saw blade','A dragon skull']],
- ['What has one eye but cannot see?',['A needle','A cyclops','A keyhole']],
- ['What runs but never walks, has a mouth but never talks, has a bed but never sleeps?',['A river','A hound','A cart']],
- ['What is so fragile that saying its name breaks it?',['Silence','Glass','A promise']],
- ['I have cities but no houses, forests but no trees, and water but no fish.',['A map','A dream','A tapestry']],
- ['What belongs to you, yet others use it far more than you do?',['Your name','Your sword','Your coin']],
- ['The one who makes it does not want it. The one who buys it does not need it. The one who uses it never sees it.',['A coffin','A crown','A ring']],
- ['What has a head and a tail but no body?',['A coin','A snake','A comet']],
- ['What gets wetter the more it dries?',['A towel','The sea','A sponge']],
- ['What goes up but never comes down?',['Your age','Smoke','A lark']],
- ['Feed me and I grow; give me water and I die.',['Fire','A seed','A beast']],
- ['What can you catch but never throw?',['A cold','A ball','A fish']],
- ['The more there is of me, the less you see.',['Darkness','Fog','Gold']]
+ ['The more of me thou takest, the more thou leavest behind. What am I?',['Footsteps','Shadows','Coins']],
+ ['What hath a neck but no head, and weareth a cork for a hat?',['A bottle','A lute','A candle']],
+ ['Ever hungry am I, and ever must I be fed. The finger I lick shall soon turn red.',['Fire','A wolf','Rust']],
+ ['What hath many teeth, yet cannot bite?',['A comb','A saw blade','A dragon skull']],
+ ['What hath one eye, yet cannot see?',['A needle','A cyclops','A keyhole']],
+ ['What runneth but never walketh, hath a mouth but never talketh, hath a bed but never sleepeth?',['A river','A hound','A cart']],
+ ['What is so frail that but speaking its name doth break it?',['Silence','Glass','A promise']],
+ ['Cities have I, yet no houses; forests, yet no trees; and water, yet no fish.',['A map','A dream','A tapestry']],
+ ['What belongeth to thee, yet others use it far more than thou dost?',['Thy name','Thy sword','Thy coin']],
+ ['He who maketh it wanteth it not. He who buyeth it needeth it not. He who useth it never seeth it.',['A coffin','A crown','A ring']],
+ ['What hath a head and a tail, yet no body?',['A coin','A snake','A comet']],
+ ['What groweth wetter the more it drieth?',['A towel','The sea','A sponge']],
+ ['What goeth up yet never cometh down?',['Thine age','Smoke','A lark']],
+ ['Feed me and I grow; give me water and I perish.',['Fire','A seed','A beast']],
+ ['What canst thou catch, yet never throw?',['A cold','A ball','A fish']],
+ ['The more there be of me, the less thou seest.',['Darkness','Fog','Gold']]
 ];
 const RUNES=['M14 6V34M14 14L28 6M14 22L28 14','M12 34V6L28 16V34','M14 6V34M14 12L26 20L14 28','M20 6V34M10 14L30 26M10 26L30 14','M20 4L8 20L20 36L32 20Z','M10 6L30 34M30 6L10 34M20 6V34'];
 const GEMC={red:0xd02020,green:0x30c040,blue:0x3a6aff},GEMP={red:'blood',green:'the forest',blue:'the sky'};
@@ -1610,7 +1610,7 @@ const armor=()=>SLOTS.reduce((s,k)=>s+(P.equip[k]?GEAR[P.equip[k]].ar:0),0);
 const gearSpd=()=>1+SLOTS.reduce((s,k)=>s+((P.equip[k]&&GEAR[P.equip[k]].spd)||0),0);
 const maxHp=()=>100+(P.lvl-1)*15+SLOTS.reduce((s,k)=>s+((P.equip[k]&&GEAR[P.equip[k]].hp)||0),0);
 const xpNeed=l=>Math.floor(70*Math.pow(l,1.45));
-const potName=id=>id==='greater'?'Greater Health Potion':'Minor Health Potion';
+const potName=id=>id==='greater'?'Greater Healing Draught':'Lesser Healing Draught';
 const pl={pos:new THREE.Vector3(),yaw:0,vy:0,onGround:true,jumpQ:false,anim:'',animT:0,animDur:1,hitQ:[],cd:{},tcd:{},dashT:0,kbT:0,kb:[0,0],boostT:0,parryT:0,ironT:0,mendT:0,invT:0,torchLit:false,fuel:0,walkPh:0,walkAmp:0,stepT:0,moving:0};
 const elf=makeElf();scene.add(elf.g);
 const elfPot=(()=>{const g=new THREE.Group(),glass=new THREE.MeshStandardMaterial({color:0xd0201a,roughness:.12,metalness:.1,transparent:true,opacity:.88});
@@ -1685,12 +1685,12 @@ function buildMap(d,seed){
    if(walls.length<3){pz.type='riddle'}else{const gems=shuffle(['red','green','blue']);pz.levers=walls.map((w,j)=>{const f=faceAt(cell.tx,cell.ty,w[0],w[1]);faces.add(f.key);return {f,gem:gems[j],down:false}});
     const downs=shuffle(gems.slice()).slice(0,ri(1,2));pz.target={};gems.forEach(gm=>pz.target[gm]=downs.includes(gm));
     const ups=gems.filter(gm=>!downs.includes(gm));const lst=a=>a.map(x=>GEMP[x]).join(' and ');
-    pz.hint=`An inscription reads: “Let ${lst(downs)} bow low, while ${lst(ups)} ${ups.length>1?'stand':'stands'} tall.”`}}
+    pz.hint=`An inscription readeth: “Let ${lst(downs)} bow low, whilst ${lst(ups)} ${ups.length>1?'stand':'stands'} tall.”`}}
   else if(t==='relics'||t==='mosaic'||t==='gears'){const ff=freeFaces(cell);
    if(!ff.length)pz.type='riddle';
    else{const back=cell.open.length===1?ff.find(([a,b])=>a===-cell.open[0][0]&&b===-cell.open[0][1]):null;const [a,b]=back||pick(ff);const f=faceAt(cell.tx,cell.ty,a,b);faces.add(f.key);pz.f=f;pz.wall=[a,b];
     if(t==='relics'){pz.ids=shuffle(Object.keys(RELICS)).slice(0,li>=4?4:3);pz.order=shuffle(pz.ids.slice());pz.held={};
-     pz.hint='The shrine reads: “'+pz.order.map((r,j)=>(j===pz.order.length-1?'Last':ORD[j])+', '+RELICS[r].w).join('. ')+'.”';
+     pz.hint='The shrine readeth: “'+pz.order.map((r,j)=>(j===pz.order.length-1?'Last':ORD[j])+', '+RELICS[r].w).join('. ')+'.”';
      const rp=shuffle(cells.filter(c=>!c.used&&!c.busy&&c!==cell&&c.d>=2));
      pz.ids.forEach((r,j)=>{const c=rp[j]||cell;c.busy=true;items.push({it:{k:'relic',id:r,pz:i},x:c.tx*TILE+2+(R()-.5)*1.2,z:c.ty*TILE+2+(R()-.5)*1.2})})}
     else if(t==='mosaic'){pz.pic=ri(0,MOSAICS.length-1);pz.cols=li<2?2:3;pz.rows=2}
@@ -1749,7 +1749,7 @@ function rollLoot(rich,d){const items=[],f=1+li*.35;
  if(rich&&R()<.45)items.push({k:'scroll'});
  return items}
 function itemLabel(it){switch(it.k){case'coins':return it.a+' gold coins';case'potion':return potName(it.id);case'torch':return (it.a>1?it.a+' torches':'A torch');
- case'weapon':{const w=WEAP[it.id];return `${w.n} (${w.dmg} damage, reach ${w.reach})`}case'gear':{const g=GEAR[it.id];return `${g.n} (+${g.ar} armour${g.spd?', faster feet':''}${g.hp?', +'+g.hp+' health':''})`}case'relic':return RELICS[it.id].n+' (a shrine relic)';default:return 'An ancient technique scroll'}}
+ case'weapon':{const w=WEAP[it.id];return `${w.n} (${w.dmg} damage, reach ${w.reach})`}case'gear':{const g=GEAR[it.id];return `${g.n} (+${g.ar} armour${g.spd?', faster feet':''}${g.hp?', +'+g.hp+' health':''})`}case'relic':return RELICS[it.id].n+' (a holy relic of the shrine)';default:return 'A scroll of ancient arts'}}
 
 /* ---------- world state ---------- */
 let monsters=[],interacts=[],props=[],sconcesW=[],litList=[],waves=[],drops=[],ripples=[],dripPts=[],items3=[],tweens=[],dropPool=[],seen=null;
@@ -1793,47 +1793,47 @@ function buildWorld(){
   const mesh=new THREE.Mesh(boxGeo,doorMat);mesh.position.set(dx*TILE+2,WH/2,dy*TILE+2);world.add(mesh);s.mesh=mesh;
   const fx=dx*TILE+2+nx*2.05,fz=dy*TILE+2+nz*2.05,yaw=Math.atan2(nx,nz);
   if(s.type==='brick'){const br=new THREE.Mesh(new THREE.BoxGeometry(.92,.42,.14),mc(hexOf(def.pal,1.32),{flatShading:false}));br.position.set(nx*2.03,1.25-WH/2,nz*2.03);br.rotation.y=yaw;mesh.add(br);
-   addI({x:fx,z:fz,r:1.7,label:()=>'Push the loose brick',act(){this.off=true;SFX.lever();tween(br.position,'x',br.position.x-nx*.12,.3);tween(br.position,'z',br.position.z-nz*.12,.3);setTimeout(()=>openSecret(s),380)}})}
+   addI({x:fx,z:fz,r:1.7,label:()=>'Press upon the loose brick',act(){this.off=true;SFX.lever();tween(br.position,'x',br.position.x-nx*.12,.3);tween(br.position,'z',br.position.z-nz*.12,.3);setTimeout(()=>openSecret(s),380)}})}
   else if(s.type==='riddle'){const tab=new THREE.Mesh(new THREE.BoxGeometry(1.3,.85,.08),new THREE.MeshStandardMaterial({color:0x9a9080,roughness:.8,emissive:0x221830,emissiveMap:runeTexP}));tab.position.set(nx*2.04,1.65-WH/2,nz*2.04);tab.rotation.y=yaw;mesh.add(tab);
-   addI({x:fx,z:fz,r:2.4,label:()=>'Read the engraved tablet',act(){const me=this;openRiddle('An engraved tablet asks',()=>{me.off=true;openSecret(s)})}})}
+   addI({x:fx,z:fz,r:2.4,label:()=>'Read the graven tablet',act(){const me=this;openRiddle('A graven tablet asketh',()=>{me.off=true;openSecret(s)})}})}
   else{const f=s.lever,lv=makeLever(0xc8a060);lv.g.position.set(f.x,1.3,f.z);lv.g.rotation.y=f.yaw;world.add(lv.g);
-   addI({x:f.x,z:f.z,r:2.2,label:()=>'Pull the old lever',act(){this.off=true;SFX.lever();tween(lv.piv.rotation,'x',PI-.55,.4,()=>openSecret(s))}})}
+   addI({x:f.x,z:f.z,r:2.2,label:()=>'Pull yon old lever',act(){this.off=true;SFX.lever();tween(lv.piv.rotation,'x',PI-.55,.4,()=>openSecret(s))}})}
   const [cx,cy]=s.center,chx=cx*TILE+2,chz=cy*TILE+2,chest=makeChest();chest.g.position.set(chx,0,chz);chest.g.rotation.y=Math.atan2(nx,nz);world.add(chest.g);props.push({x:chx,z:chz,r:.55});
-  addI({x:chx,z:chz,r:2.1,label:()=>'Open the chest',act(){this.off=true;chest.gl.visible=false;tween(chest.lid.rotation,'x',-1.2,.5);SFX.lever();openLoot('A hidden chest',s.loot)}});
+  addI({x:chx,z:chz,r:2.1,label:()=>'Open the coffer',act(){this.off=true;chest.gl.visible=false;tween(chest.lid.rotation,'x',-1.2,.5);SFX.lever();openLoot('A hidden coffer',s.loot)}});
   const sk=makeSkeleton();const ox=s.dir[0]*1.3+(s.dir[1]?1.2:0),oz=s.dir[1]*1.3+(s.dir[0]?1.2:0);sk.position.set(chx+ox,0,chz+oz);sk.rotation.y=Math.atan2(-s.dir[0],-s.dir[1]);world.add(sk)}
  // gate + portal + boss
  gateObj=makeGate(Mp.puzzles.length);gateObj.g.position.set(Mp.gate[0]*TILE+2,0,Mp.gate[1]*TILE+2);world.add(gateObj.g);
- addI({x:Mp.gate[0]*TILE,z:Mp.gate[1]*TILE+2,r:2.8,label:()=>`Iron gate: ${solvedN()}/${Mp.puzzles.length} seals lit`,act(){if(Mp.g[Mp.gate[1]*GW+Mp.gate[0]]!==0)toast(`The gate will not budge. Solve ${Mp.puzzles.length-solvedN()} more puzzle${Mp.puzzles.length-solvedN()===1?'':'s'} to light its seals.`)}});
+ addI({x:Mp.gate[0]*TILE,z:Mp.gate[1]*TILE+2,r:2.8,label:()=>`Iron gate: ${solvedN()}/${Mp.puzzles.length} seals lit`,act(){if(Mp.g[Mp.gate[1]*GW+Mp.gate[0]]!==0)toast(`The gate budgeth not. Solve thou ${Mp.puzzles.length-solvedN()} more puzzle${Mp.puzzles.length-solvedN()===1?'':'s'} to kindle its seals.`)}});
  portalObj=makePortal();portalObj.g.position.set(Mp.portal.x,1.75,Mp.portal.z);portalObj.g.rotation.y=-PI/2;world.add(portalObj.g);
  portalL.intensity=0;portalL.position.set(Mp.portal.x-1.2,1.8,Mp.portal.z);
  // puzzles
  for(const pz of Mp.puzzles){const c=pz.cell,cx=c.tx*TILE+2,cz=c.ty*TILE+2;
   if(pz.type==='levers'){pz.levers.forEach(L=>{const lv=makeLever(GEMC[L.gem]);lv.g.position.set(L.f.x,1.3,L.f.z);lv.g.rotation.y=L.f.yaw;world.add(lv.g);L.obj=lv;
-    addI({x:L.f.x,z:L.f.z,r:2.3,label:()=>`Pull the ${L.gem} lever (it is ${L.down?'down':'up'})`,act(){if(pz.solved){toast('The levers are locked in place.');return}L.down=!L.down;SFX.lever();tween(lv.piv.rotation,'x',L.down?PI-.55:.55,.3,()=>checkLevers(pz))}})})}
+    addI({x:L.f.x,z:L.f.z,r:2.3,label:()=>`Pull the ${L.gem} lever (it lieth ${L.down?'down':'up'})`,act(){if(pz.solved){toast('The levers are held fast.');return}L.down=!L.down;SFX.lever();tween(lv.piv.rotation,'x',L.down?PI-.55:.55,.3,()=>checkLevers(pz))}})})}
   else if(pz.type==='relics'){const f=pz.f,g=makeShrine(pz.ids.length);g.position.set(f.x,0,f.z);g.rotation.y=f.yaw;world.add(g);pz.obj=g;
    [-.55,.55].forEach(lx=>{const [x,z]=wloc(f,lx,.4);props.push({x,z,r:.5})});const [ix,iz]=wloc(f,0,1.0);
-   pz.it=addI({x:ix,z:iz,r:2.4,label:()=>`Visit the shrine of relics (${Object.keys(pz.held).length}/${pz.ids.length} found)`,act(){if(!pz.solved)openRelics(pz)}})}
+   pz.it=addI({x:ix,z:iz,r:2.4,label:()=>`Approach the shrine of relics (${Object.keys(pz.held).length}/${pz.ids.length} found)`,act(){if(!pz.solved)openRelics(pz)}})}
   else if(pz.type==='mosaic'){const f=pz.f,g=new THREE.Group();g.position.set(f.x,0,f.z);g.rotation.y=f.yaw;world.add(g);pz.obj=g;
    g.add(put(bx(1.95,1.35,.08,mc(0x5a3e22)),0,1.7,.04));
    const tex=muralTex(pz,false);pz.mat=new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.12,roughness:.9});
    g.add(put(new THREE.Mesh(new THREE.PlaneGeometry(1.75,1.17),pz.mat),0,1.7,.085));const [ix,iz]=wloc(f,0,1.0);
-   pz.it=addI({x:ix,z:iz,r:2.4,label:()=>'Restore the broken mosaic',act(){if(!pz.solved)openMosaic(pz)}})}
+   pz.it=addI({x:ix,z:iz,r:2.4,label:()=>'Mend the shattered mosaic',act(){if(!pz.solved)openMosaic(pz)}})}
   else if(pz.type==='gears'){const f=pz.f,L=gearLayout(pz),g=new THREE.Group();g.position.set(f.x,0,f.z);g.rotation.y=f.yaw;world.add(g);pz.obj=g;pz.L=L;
    g.add(put(bx(L.span/100+.45,1.15,.08,mc(0x3a3028,{metalness:.3})),0,1.6,.04));
    L.xs.forEach(x=>g.add(put(cyl(.03,.03,.14,mc(0x8a8a90,{metalness:.7}),8),x/100,1.6,.12,PI/2)));
    const cr=makeGear3D(.2,0x8a8a90);cr.position.set(L.xs[0]/100,1.6,.14);cr.add(put(bx(.04,.2,.04,mc(0x4a2e18)),0,.14,.06));cr.add(put(cyl(.035,.035,.14,mc(0x4a2e18)),0,.24,.13,PI/2));g.add(cr);pz.crank=cr;
-   const [ix,iz]=wloc(f,0,1.0);pz.it=addI({x:ix,z:iz,r:2.4,label:()=>'Repair the gear mechanism',act(){if(!pz.solved)openGears(pz)}})}
+   const [ix,iz]=wloc(f,0,1.0);pz.it=addI({x:ix,z:iz,r:2.4,label:()=>'Mend the geared contraption',act(){if(!pz.solved)openGears(pz)}})}
   else{const alt=makeAltar(pz.type==='riddle'?runeTexP:runeTexC);alt.position.set(cx,0,cz);world.add(alt);props.push({x:cx,z:cz,r:.5});pz.alt=alt;
-   pz.it=addI({x:cx,z:cz,r:2.4,label:()=>pz.type==='riddle'?'Read the riddle altar':'Touch the rune altar',act(){if(pz.solved)return;if(pz.type==='riddle')openRiddle('The altar whispers a riddle',()=>solvePuzzle(pz));else openRunes(pz)}})}}
+   pz.it=addI({x:cx,z:cz,r:2.4,label:()=>pz.type==='riddle'?'Read the altar of riddles':'Lay hands upon the rune altar',act(){if(pz.solved)return;if(pz.type==='riddle')openRiddle('The altar whispereth a riddle',()=>solvePuzzle(pz));else openRunes(pz)}})}}
  // skeletons
  for(const s of Mp.skeletons){const g=makeSkeleton();g.position.set(s.x-Math.sin(s.yaw)*.15,0,s.z-Math.cos(s.yaw)*.15);g.rotation.y=s.yaw;world.add(g);
-  addI({x:s.x,z:s.z,r:2.1,label:()=>'Search the skeleton',act(){this.off=true;s.looted=true;openLoot('Remains of a fallen adventurer',s.loot)}})}
+  addI({x:s.x,z:s.z,r:2.1,label:()=>'Search the bones',act(){this.off=true;s.looted=true;openLoot('Remains of a fallen wayfarer',s.loot)}})}
  for(const o of Mp.items)addGroundItem(o.it,o.x,o.z);
  // sconces
  for(const f of Mp.sconces){const sc=makeSconce(f.lit);sc.g.position.set(f.x,2.15,f.z);sc.g.rotation.y=f.yaw;world.add(sc.g);
   const o={x:f.x,z:f.z,lx:f.lx,lz:f.lz,ly:floorAt(f.lx,f.lz)+2.45,lit:f.lit,flame:sc.flame,stick:sc.stick,ph:Math.random()*10,d2:0};sconcesW.push(o);
-  if(f.lit)o.it=addI({x:f.x,z:f.z,r:2.2,label:()=>'Take the burning torch',act(){this.off=true;o.lit=false;o.flame.visible=false;o.stick.visible=false;litList=sconcesW.filter(s=>s.lit);P.torches++;SFX.pick();
-   if(!pl.torchLit){P.torches--;pl.fuel=TORCH_FUEL;pl.torchLit=true;toast('You take the torch from the wall and hold it high.')}else toast('You take the torch. Torches: '+P.torches)}})}
+  if(f.lit)o.it=addI({x:f.x,z:f.z,r:2.2,label:()=>'Take up the burning torch',act(){this.off=true;o.lit=false;o.flame.visible=false;o.stick.visible=false;litList=sconcesW.filter(s=>s.lit);P.torches++;SFX.pick();
+   if(!pl.torchLit){P.torches--;pl.fuel=TORCH_FUEL;pl.torchLit=true;toast('Thou takest the torch from the wall and holdest it high.')}else toast('Thou takest the torch. Torches: '+P.torches)}})}
  litList=sconcesW.filter(s=>s.lit);
  // drips, stalactites, puddles
  const stM=mc(hexOf(def.pal,.55)),pudM=new THREE.MeshStandardMaterial({color:0x080a0e,roughness:.04,metalness:.4,transparent:true,opacity:.7,depthWrite:false});
@@ -1849,7 +1849,7 @@ function buildWorld(){
  seen=new Uint8Array(GW*GH)}
 
 function addGroundItem(it,x,z){const g=makeItemModel(it);g.position.set(x,0,z);world.add(g);const o={it,g,ph:Math.random()*6,by:floorAt(x,z)};items3.push(o);
- addI({x,z,r:1.9,label:()=>'Pick up: '+itemLabel(it),act(){this.off=true;world.remove(g);items3.splice(items3.indexOf(o),1);grant(it)}});return o}
+ addI({x,z,r:1.9,label:()=>'Take up: '+itemLabel(it),act(){this.off=true;world.remove(g);items3.splice(items3.indexOf(o),1);grant(it)}});return o}
 
 /* ---------- grid helpers ---------- */
 const tl=v=>Math.floor(v/TILE);
@@ -1918,7 +1918,7 @@ function strike(m,d){
  else if(m.move==='throw'){m.swingT=.25;throwKnives(m);m.cdT=Math.max(m.cdT,.6)}
  else if(m.move==='slam'){m.swingT=.2;SFX.slam();shake=Math.max(shake,.45);spawnWave(m.x,m.z,m.boss?9:5.5,m.dmg*1.1,0xff7a2a);m.cdT=1.5}
  else if(m.move==='charge'){m.charging=.75;const dx=pl.pos.x-m.x,dz=pl.pos.z-m.z,d2=Math.hypot(dx,dz)||1;m.chDir=[dx/d2,dz/d2];m.chHit=false;SFX.growl(true);m.cdT=1.3}
- else if(m.move==='summon'){SFX.growl(false);toast(m.name+' calls for help!','bad');for(let i=0;i<2;i++){let sx=m.x,sz=m.z;for(let k=0;k<10;k++){const a=Math.random()*PI*2,r=2+Math.random()*2,x=m.x+Math.cos(a)*r,z=m.z+Math.sin(a)*r;if(!collides(x,z,.4)&&tl(x)>map.gateX){sx=x;sz=z;break}}const s=spawnMonster('goblin',sx,sz,{summon:true});s.hb.visible=true;m.summoned++}m.cdT=1.2}
+ else if(m.move==='summon'){SFX.growl(false);toast(m.name+' crieth out for aid!','bad');for(let i=0;i<2;i++){let sx=m.x,sz=m.z;for(let k=0;k<10;k++){const a=Math.random()*PI*2,r=2+Math.random()*2,x=m.x+Math.cos(a)*r,z=m.z+Math.sin(a)*r;if(!collides(x,z,.4)&&tl(x)>map.gateX){sx=x;sz=z;break}}const s=spawnMonster('goblin',sx,sz,{summon:true});s.hb.visible=true;m.summoned++}m.cdT=1.2}
  m.move=''}
 function updateMonsters(dt){
  const px=pl.pos.x,pz=pl.pos.z;
@@ -1926,7 +1926,7 @@ function updateMonsters(dt){
   if(m.fallT!=null&&!m.dead){m.fallT+=dt;m.fallV+=19*dt;m.fallY-=m.fallV*dt;const g=m.model.g;g.position.y=floorAt(m.x,m.z)+m.fallY;g.rotation.x=-Math.min(1,m.fallT*2.2)*.9;g.rotation.z=Math.sin(m.fallT*9)*.25;
    if(m.fallT>1.1){killMonster(m,true);m.gone=true;world.remove(g)}continue}
   if(!m.dead&&!m.boss){const h=holeAt(m.x,m.z);if(h&&h.open){m.fallT=0;m.fallV=0;m.fallY=0;m.windT=0;m.charging=0;m.hb.visible=false;m.alert.visible=false;if(encM===m&&modal==='enc')closeModal();
-   const ds=Math.hypot(pl.pos.x-m.x,pl.pos.z-m.z);if(ds<16){SFX.growl(m.kind==='orc');popup(h.kind==='lava'?'Into the lava!':'Into the chasm!',m.x,floorAt(m.x,m.z)+1.6,m.z,'good');toast(`${m.name} ${h.kind==='lava'?'plunges into the lava':'tumbles into the chasm'}!`,'gold')}continue}}
+   const ds=Math.hypot(pl.pos.x-m.x,pl.pos.z-m.z);if(ds<16){SFX.growl(m.kind==='orc');popup(h.kind==='lava'?'Into the molten deep!':'Into the abyss!',m.x,floorAt(m.x,m.z)+1.6,m.z,'good');toast(`${m.name} ${h.kind==='lava'?'plungeth into the lava':'tumbleth into the chasm'}!`,'gold')}continue}}
   if(m.dead){m.deadT+=dt;const k=Math.min(1,m.deadT/.5);m.model.g.rotation.x=-k*PI/2*.92;m.model.g.position.y=floorAt(m.x,m.z)+(m.deadT>2.5?-(m.deadT-2.5)*.5:0);if(m.deadT>4.8&&!m.gone){m.gone=true;world.remove(m.model.g)}continue}
   m.stunT=Math.max(0,m.stunT-dt);m.cdT-=dt;m.ignoreT-=dt;m.swingT=Math.max(0,m.swingT-dt);m.hurtT-=dt;m.specT-=dt;
   if(m.hexCd!=null)m.hexCd-=dt;if(m.kind==='goblin')m.throwCd=m.throwCd==null?1+Math.random()*1.5:m.throwCd-dt;m.hexRush=Math.max(0,(m.hexRush||0)-dt);m.flinchT=Math.max(0,(m.flinchT||0)-dt);
@@ -1994,7 +1994,7 @@ function hurtMonster(m,dmg,crit,heavy){
  if(m.hp<=0)killMonster(m)}
 function killMonster(m,fell){if(m.fireG)douse(m,true);m.dead=true;m.state='dead';m.hp=0;m.hb.visible=false;m.alert.visible=false;m.model.skin.emissive.setHex(0);stats.kills++;P.kills++;
  const xp=m.boss?150+li*40:m.kind==='orc'?40+li*6:18+li*3;
- if(m.boss){toast(m.name+' is slain! The portal awakens.','gold');map.portalActive=true;SFX.portal();addGroundItem({k:'coins',a:Math.round((60+Math.random()*40)*(1+li*.4))},m.x-1,m.z);addGroundItem(Math.random()<.5?{k:'weapon',id:rollWeapon(li*.9+1.6)}:{k:'gear',id:rollGear(li*.9+1.4)},m.x+1,m.z);addGroundItem({k:'potion',id:'greater',a:1},m.x,m.z+1.2);monsters.forEach(o=>{if(o.summon&&!o.dead)killMonster(o)})}
+ if(m.boss){toast(m.name+' is slain! The portal doth awaken.','gold');map.portalActive=true;SFX.portal();addGroundItem({k:'coins',a:Math.round((60+Math.random()*40)*(1+li*.4))},m.x-1,m.z);addGroundItem(Math.random()<.5?{k:'weapon',id:rollWeapon(li*.9+1.6)}:{k:'gear',id:rollGear(li*.9+1.4)},m.x+1,m.z);addGroundItem({k:'potion',id:'greater',a:1},m.x,m.z+1.2);monsters.forEach(o=>{if(o.summon&&!o.dead)killMonster(o)})}
  else if(!m.summon&&!fell){if(Math.random()<.6)addGroundItem({k:'coins',a:Math.round((3+Math.random()*9)*(1+li*.3))},m.x,m.z);else if(Math.random()<.25)addGroundItem({k:'potion',id:'minor',a:1},m.x,m.z)}
  gainXp(m.summon?6:xp)}
 function spawnWave(x,z,maxR,dmg,color){const mesh=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));mesh.rotation.x=-PI/2;mesh.position.set(x,floorAt(x,z)+.07,z);world.add(mesh);waves.push({x,z,r:.4,maxR,dmg,hit:dmg<=0,mesh,spd:8.5})}
@@ -2054,9 +2054,9 @@ function startHex(m){const px=pl.pos.x,pz=pl.pos.z,R=m.boss?2.05:1.7,form=m.boss
  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:fxTex(),color:HEX_COL,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));world.add(glow);
  HEX.c={m,x:px,z:pz,R,grp,disc,wall,glow,t:0,form,state:'form',trapT:0,f:0};
  m.move='hex';m.windT=m.windMax=form;m.hexCd=(m.boss?7:9)+Math.random()*4;
- hexL.position.set(px,floorAt(px,pz)+.6,pz);SFX.hexCast();popup('Spell circle!',px,floorAt(px,pz)+2,pz,'bad')}
+ hexL.position.set(px,floorAt(px,pz)+.6,pz);SFX.hexCast();popup('A binding circle!',px,floorAt(px,pz)+2,pz,'bad')}
 function hexEnd(kind){const c=HEX.c;if(!c||c.state==='fade')return;if(c.m)c.m.hexRush=0;c.state='fade';c.f=.45;c.glow.visible=false;
- if(kind==='miss')popup('Escaped!',pl.pos.x,pl.pos.y+2,pl.pos.z,'good');else if(kind==='free'){popup('Free!',pl.pos.x,pl.pos.y+2,pl.pos.z,'good');SFX.hexBreak()}}
+ if(kind==='miss')popup('Thou hast escaped!',pl.pos.x,pl.pos.y+2,pl.pos.z,'good');else if(kind==='free'){popup('Free at last!',pl.pos.x,pl.pos.y+2,pl.pos.z,'good');SFX.hexBreak()}}
 function hexKill(){const c=HEX.c;if(!c)return;if(world){world.remove(c.grp);world.remove(c.glow)}[c.disc,c.wall].forEach(o=>{o.geometry.dispose();o.material.dispose()});c.glow.material.dispose();HEX.c=null;hexL.intensity=0}
 function hexHolds(){return !!(HEX.c&&HEX.c.state==='trap')}
 function updateHex(dt){const c=HEX.c;if(!c)return;c.t+=dt;const m=c.m,now=c.t;
@@ -2065,7 +2065,7 @@ function updateHex(dt){const c=HEX.c;if(!c)return;c.t+=dt;const m=c.m,now=c.t;
   if(m.dead||m.stunT>0||m.state!=='fight'||m.fallT!=null){hexEnd('fizzle');return}
   if(c.t>=c.form){if(Math.hypot(pl.pos.x-c.x,pl.pos.z-c.z)<c.R-.12&&P.hp>0){c.state='trap';c.trapT=m.boss?4:3.4;c.glow.visible=false;
     m.hexRush=c.trapT;m.windT=0;m.cdT=0;m.hexBonus=true;SFX.hexTrap();shake=Math.max(shake,.3);addHitStop(.08);
-    toast(`Bound in a spell circle! ${m.name} closes in for the kill.`,'bad')}else hexEnd('miss')}}
+    toast(`Thou art bound within a spell circle! ${m.name} closeth in for the kill.`,'bad')}else hexEnd('miss')}}
  else if(c.state==='trap'){c.trapT-=dt;const w=Math.min(1,(c.t-c.form)/.18);c.wall.scale.y=w;c.wall.material.opacity=(.55+.2*Math.sin(now*11))*w;c.disc.material.opacity=.95;c.disc.rotation.z+=dt*1.2;
   c.wall.material.map.offset.x+=dt*.25;hexL.intensity=2.6+.6*Math.sin(now*9);if(c.trapT<=0||m.dead||m.fallT!=null)hexEnd('free')}
  else{c.f-=dt;const k=Math.max(0,c.f/.45);c.disc.material.opacity*=k>0?.9:0;c.wall.material.opacity*=k>0?.85:0;c.wall.scale.y=Math.max(.01,c.wall.scale.y*k);hexL.intensity*=.85;if(c.f<=0)hexKill()}}
@@ -2084,9 +2084,9 @@ function throwKnives(m){const fy=floorAt(m.x,m.z),sx=m.x+Math.sin(m.yaw)*.35*m.s
 function updateKnives(dt){for(let i=KN.list.length-1;i>=0;i--){const q=KN.list[i],o=q.o;q.t+=dt;
  if(q.st==='fly'){q.vy-=6*dt;const nx=o.position.x+q.vx*dt,ny=o.position.y+q.vy*dt,nz=o.position.z+q.vz*dt,hy=ny-pl.pos.y;q.k.rotation.x+=dt*22;
   if(Math.hypot(pl.pos.x-nx,pl.pos.z-nz)<.42&&hy>.15&&hy<1.85&&P.hp>0){
-   if(pl.parryT>0){pl.parryT=0;SFX.parry();popup('Deflected',pl.pos.x,pl.pos.y+2,pl.pos.z,'good');spawnSparks(nx,ny,nz,10,0xfff0c0,4);addHitStop(.07);q.st='drop';q.vx*=-.25;q.vz*=-.25;q.vy=2.5;continue}
+   if(pl.parryT>0){pl.parryT=0;SFX.parry();popup('Turned aside',pl.pos.x,pl.pos.y+2,pl.pos.z,'good');spawnSparks(nx,ny,nz,10,0xfff0c0,4);addHitStop(.07);q.st='drop';q.vx*=-.25;q.vz*=-.25;q.vy=2.5;continue}
    hurtPlayer(q.dmg,null);spawnSparks(nx,ny,nz,4,0x5a0a06,2,true);world.remove(o);KN.list.splice(i,1);
-   if(!KN.told){KN.told=true;toast('Goblins hurl daggers from range. Sidestep them, or Parry (Q) to knock them away.','bad')}continue}
+   if(!KN.told){KN.told=true;toast('Goblins hurl daggers from afar. Sidestep them, or Parry (Q) to strike them from the air.','bad')}continue}
   if(solidAt(nx,nz)){o.position.set(nx-q.vx*dt*.7,ny,nz-q.vz*dt*.7);q.st='stuck';q.t=0;q.k.rotation.x=PI/2;SFX.thunk();continue}
   const fy=floorAt(nx,nz);if(ny<=fy+.05){o.position.set(nx,fy+.07,nz);q.st='stuck';q.t=0;q.k.rotation.x=PI*.72;continue}
   if(q.t>3){world.remove(o);KN.list.splice(i,1);continue}
@@ -2097,14 +2097,14 @@ function updateKnives(dt){for(let i=KN.list.length-1;i>=0;i--){const q=KN.list[i
 const wieldsTorch=()=>P.equip.weapon==='flame_torch',torchInLeft=()=>pl.torchLit&&!wieldsTorch();
 function bestWeapon(){return P.weapons.filter(k=>k!=='flame_torch').reduce((a,k)=>WEAP[k].dmg*WEAP[k].spd>WEAP[a].dmg*WEAP[a].spd?k:a,'wood_spear')}
 function equipWeapon(id){if(id==='flame_torch'){if(wieldsTorch())return;
-  if(!pl.torchLit){if(pl.fuel<=0){if(P.torches<=0){toast('You need a torch to wield one. Take one from a wall sconce or loot one from the dead.');return}P.torches--;pl.fuel=TORCH_FUEL}pl.torchLit=true;SFX.crackle(1)}
-  P.prevWeapon=P.equip.weapon;toast('You wield a blazing torch. Strike goblins and orcs to set them alight.','gold')}
+  if(!pl.torchLit){if(pl.fuel<=0){if(P.torches<=0){toast('Thou hast no torch to wield. Take one from a wall sconce, or plunder one from the dead.');return}P.torches--;pl.fuel=TORCH_FUEL}pl.torchLit=true;SFX.crackle(1)}
+  P.prevWeapon=P.equip.weapon;toast('Thou wieldest a blazing brand. Smite goblins and orcs to set them aflame.','gold')}
  else if(wieldsTorch()&&!def.dark)pl.torchLit=false;
  P.equip.weapon=id;applyLook()}
-function unwieldTorch(){let id=P.prevWeapon;if(!id||id==='flame_torch'||!P.weapons.includes(id))id=bestWeapon();P.equip.weapon=id;applyLook();toast('Your torch is out. You draw your '+WEAP[id].n+'.')}
+function unwieldTorch(){let id=P.prevWeapon;if(!id||id==='flame_torch'||!P.weapons.includes(id))id=bestWeapon();P.equip.weapon=id;applyLook();toast('Thy torch is spent. Thou drawest thy '+WEAP[id].n+'.')}
 function ignite(m){const fresh=!(m.burnT>0);m.burnT=m.boss?2.5:4;m.burnTick=fresh?.35:m.burnTick;m.burnDps=(m.boss?3:4)+li*1.4;
  if(!m.fireG){const g=new THREE.Group();[[0,.35,0,1.1,0,.17],[0,.75,0,1.3,0,.2],[0,1.05,0,1.2,0,.16],[0,1.35,0,1.05,10,.1]].forEach((p,i)=>{const f=makeFlame(p[3]*(m.boss?1.3:1),{n:34,smoke:p[4],spread:p[5]*(m.boss?1.4:1),hot:1.9});if(i!==1)f.userData.glow.visible=false;f.position.set(p[0],p[1],p[2]);f.userData.base=p;f.userData.ph=i*1.7;g.add(f)});world.add(g);m.fireG=g}
- if(fresh){SFX.whoosh();SFX.growl(m.kind==='orc');popup('Ablaze!',m.x,1.5*m.sc+.6,m.z,'burn');spawnSparks(m.x,floorAt(m.x,m.z)+.9*m.sc,m.z,14,0xff8a2a,3);m.windT=0;m.charging=0;m.fleeA=null;m.panicT=0;if(HEX.c&&HEX.c.m===m)hexEnd('free')}}
+ if(fresh){SFX.whoosh();SFX.growl(m.kind==='orc');popup('Aflame!',m.x,1.5*m.sc+.6,m.z,'burn');spawnSparks(m.x,floorAt(m.x,m.z)+.9*m.sc,m.z,14,0xff8a2a,3);m.windT=0;m.charging=0;m.fleeA=null;m.panicT=0;if(HEX.c&&HEX.c.m===m)hexEnd('free')}}
 function douse(m,dead){if(m.fireG){world.remove(m.fireG);m.fireG=null}m.burnT=0;if(!dead){m.model.skin.emissive.setHex(0);SFX.sizzle()}}
 function burnTick(m,dt){m.burnT-=dt;const fy=floorAt(m.x,m.z),now=performance.now()/1000;
  if(m.fireG){m.fireG.position.set(m.x,fy,m.z);m.fireG.scale.setScalar(m.sc*(m.burnT<.6?Math.max(.05,m.burnT/.6):1));m.fireG.rotation.y=m.yaw}
@@ -2118,7 +2118,7 @@ function burnFlee(m,dx,dz,d,dt){m.windT=0;m.charging=0;m.lungeT=0;m.hexRush=0;co
  else if(m.panicT>.7&&Math.random()<dt*2.6)m.fleeA+=(Math.random()<.5?-1:1)*(.8+Math.random()*1.8);
  const a=m.fleeA+Math.sin(now*6+m.x*3)*.6+Math.sin(now*13.7)*.25,sp=m.spd*(m.boss?1.25:1.6),ox=m.x,oz=m.z;moveEnt(m,Math.sin(a)*sp*dt,Math.cos(a)*sp*dt);
  if(Math.hypot(m.x-ox,m.z-oz)<sp*dt*.35)m.fleeA+=PI*.6+Math.random()*1.4;m.yaw=turnTo(m.yaw,a,dt*12);
- if(m.panicT>.6&&Math.random()<dt*.9)popup(pick(['Aaargh!','Hot! Hot!','It burns!','Eeek!']),m.x,1.5*m.sc+.7,m.z,'burn');
+ if(m.panicT>.6&&Math.random()<dt*.9)popup(pick(['Aaargh!','Mercy! Mercy!','It burneth!','Woe is me!']),m.x,1.5*m.sc+.7,m.z,'burn');
  if(m.state!=='fight'&&m.state!=='chase')m.state='fight';return sp}
 function hexClamp(){const c=HEX.c;if(!c||c.state!=='trap')return;const dx=pl.pos.x-c.x,dz=pl.pos.z-c.z,d=Math.hypot(dx,dz),lim=c.R-.4;
  if(d>lim){pl.pos.x=c.x+dx/d*lim;pl.pos.z=c.z+dz/d*lim}}
@@ -2128,7 +2128,7 @@ function tryAttack(id,silent){
  if(!P.learned.includes(id))id='thrust';
  const A=ATT[id],W=WEAP[P.equip.weapon];
  if(pl.animT>0)return;
- if((pl.cd[id]||0)>0){if(!silent)toast(A.n+' is recovering…');return}
+ if((pl.cd[id]||0)>0){if(!silent)toast(A.n+' doth recover…');return}
  if(A.leap&&!pl.onGround)return;
  let tgt=null,td=1e9;for(const m of monsters){if(m.dead||m.fallT!=null)continue;const dx=m.x-pl.pos.x,dz=m.z-pl.pos.z,d=Math.hypot(dx,dz);if(d<W.reach+1.4+m.r&&d<td&&Math.abs(angDiff(Math.atan2(dx,dz),pl.yaw))<1.35&&los(pl.pos.x,pl.pos.z,m.x,m.z)){tgt=m;td=d}}
  if(tgt)pl.yaw=Math.atan2(tgt.x-pl.pos.x,tgt.z-pl.pos.z);
@@ -2149,7 +2149,7 @@ function hurtPlayer(dmg,src){
  if(P.hp<=0||pl.invT>0||modal==='endc')return false;
  if(pl.parryT>0){pl.parryT=0;SFX.parry();popup('Parried',pl.pos.x,2,pl.pos.z,'good');spawnSparks(pl.pos.x+Math.sin(pl.yaw)*.6,pl.pos.y+1.3,pl.pos.z+Math.cos(pl.yaw)*.6,14,0xfff0c0,4.5);addHitStop(.1);if(src){src.stunT=1.6;src.windT=0;src.charging=0;src.flinchT=.25}return false}
  const st=STANCE[P.stance];
- if(st.dodge&&Math.random()<st.dodge){popup('Dodged',pl.pos.x,2,pl.pos.z,'good');return false}
+ if(st.dodge&&Math.random()<st.dodge){popup('Evaded',pl.pos.x,2,pl.pos.z,'good');return false}
  const d=dmg*st.take*(30/(30+armor()))*(pl.ironT>0?.4:1)*(.9+Math.random()*.2);
  P.hp-=d;SFX.hurt();shake=Math.max(shake,.25);const h=$('hurt');h.style.transition='none';h.style.opacity=.9;requestAnimationFrame(()=>{h.style.transition='opacity .5s';h.style.opacity=0});
  popup('-'+Math.round(d),pl.pos.x,2,pl.pos.z,'bad');pl.invT=.25;addHitStop(.05);pl.flinchT=.22;
@@ -2160,38 +2160,38 @@ function pitFall(h){const kind=(h&&h.kind)||'lava',dmg=(kind==='lava'?16:10)+li*
  let tip='';if(typeof trapsOnFall==='function'){try{tip=trapsOnFall(h)||''}catch(e){console.error(e)}}
  if(HEX.c)hexEnd('fizzle');
  if(P.hp<=0){P.hp=0;die();return}
- toast((kind==='lava'?`You plunge into the lava and scramble out, badly burned! (-${dmg})`:`You tumble into the chasm and claw your way back up. (-${dmg})`)+(tip?' '+tip:''),'bad');
+ toast((kind==='lava'?`Thou plungest into the lava and scramblest forth, grievously burned! (-${dmg})`:`Thou tumblest into the chasm and clawest thy way back up. (-${dmg})`)+(tip?' '+tip:''),'bad');
  const s=pl.safe||map.start;pl.pos.set(s.x,floorAt(s.x,s.z),s.z);pl.vy=0;pl.onGround=true;pl.kbT=0;pl.dashT=0;pl.invT=1.2;camInit=false}
 function heal(n,quiet){const b=P.hp;P.hp=Math.min(maxHp(),P.hp+n);if(!quiet&&P.hp>b)popup('+'+Math.round(P.hp-b),pl.pos.x,2,pl.pos.z,'good')}
 function gainXp(n){P.xp+=n;let up=false;while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;up=true}
- if(up){P.hp=maxHp();SFX.level();toast(`Level ${P.lvl}! Your health is restored and grows.`,'gold');checkUnlocks()}}
+ if(up){P.hp=maxHp();SFX.level();toast(`Thou hast reached level ${P.lvl}! Thy vigour is restored and groweth.`,'gold');checkUnlocks()}}
 function learn(kind,id){
- if(kind==='a'&&!P.learned.includes(id)){P.learned.push(id);toast(`New attack learned: ${ATT[id].n}. Press ${ATT_ORDER.indexOf(id)+1} or pick it in the menu.`,'gold');return true}
- if(kind==='t'&&!P.techs.includes(id)){P.techs.push(id);toast(`New defence learned: ${TECH[id].n} (${TECH[id].key}).`,'gold');return true}
- if(kind==='s'&&!P.stances.includes(id)){P.stances.push(id);toast(`New stance learned: ${STANCE[id].n}.`,'gold');return true}return false}
+ if(kind==='a'&&!P.learned.includes(id)){P.learned.push(id);toast(`Thou hast learnt a new attack: ${ATT[id].n}. Press ${ATT_ORDER.indexOf(id)+1} or choose it from thy satchel.`,'gold');return true}
+ if(kind==='t'&&!P.techs.includes(id)){P.techs.push(id);toast(`Thou hast learnt a new defence: ${TECH[id].n} (${TECH[id].key}).`,'gold');return true}
+ if(kind==='s'&&!P.stances.includes(id)){P.stances.push(id);toast(`Thou hast learnt a new stance: ${STANCE[id].n}.`,'gold');return true}return false}
 function allSkills(){const a=[];ATT_ORDER.forEach(id=>a.push(['a',id,ATT[id].lv]));Object.keys(TECH).forEach(id=>a.push(['t',id,TECH[id].lv]));Object.keys(STANCE).forEach(id=>a.push(['s',id,STANCE[id].lv]));return a.sort((p,q)=>p[2]-q[2])}
 function checkUnlocks(){allSkills().forEach(([k,id,lv])=>{if(lv<=P.lvl)learn(k,id)});rebuildBar()}
 function learnScroll(){const nxt=allSkills().find(([k,id])=>!(k==='a'?P.learned:k==='t'?P.techs:P.stances).includes(id));
- if(nxt){toast('The scroll’s ancient words sink into your mind…','gold');learn(nxt[0],nxt[1]);rebuildBar()}else{P.coins+=60;toast('You already know every technique. The scroll sells for 60 gold.')}}
-function useTech(id){if(!P.techs.includes(id))return;if(pl.anim==='drink'&&pl.animT>0)return;if((pl.tcd[id]||0)>0){toast(TECH[id].n+' is not ready yet.');return}pl.tcd[id]=TECH[id].cd;
+ if(nxt){toast('The scroll’s ancient words sink deep into thy mind…','gold');learn(nxt[0],nxt[1]);rebuildBar()}else{P.coins+=60;toast('Thou knowest every art already. The scroll fetcheth 60 gold.')}}
+function useTech(id){if(!P.techs.includes(id))return;if(pl.anim==='drink'&&pl.animT>0)return;if((pl.tcd[id]||0)>0){toast(TECH[id].n+' is not yet ready.');return}pl.tcd[id]=TECH[id].cd;
  if(id==='parry'){pl.parryT=1.0;pl.anim='parry';pl.animT=pl.animDur=.35;SFX.parry()}
- if(id==='mend'){pl.mendT=5;SFX.solve();toast('Elven Mend: your wounds begin to close.')}
- if(id==='iron'){pl.ironT=8;SFX.slam();toast('Iron Skin! Blows glance off you.')}}
-function drink(kind){if(!kind)kind=P.potions.minor>0?'minor':'greater';if(!P.potions[kind]){toast('You have no health potions.');return}if(P.hp>=maxHp()){toast('You are already at full health.');return}
+ if(id==='mend'){pl.mendT=5;SFX.solve();toast('Elven Mend: thy wounds begin to close.')}
+ if(id==='iron'){pl.ironT=8;SFX.slam();toast('Iron Skin! Blows glance off thee.')}}
+function drink(kind){if(!kind)kind=P.potions.minor>0?'minor':'greater';if(!P.potions[kind]){toast('Thou hast no healing draughts.');return}if(P.hp>=maxHp()){toast('Thou art already hale and whole.');return}
  if(pl.anim==='drink'&&pl.animT>0)return;
  P.potions[kind]--;pl.hitQ=[];pl.anim='drink';pl.animT=pl.animDur=1.15;pl.drinkKind=kind;pl.drinkDone=false;elfPot.userData.glass.color.setHex(kind==='greater'?0x6a1aff:0xd0201a);SFX.pick()}
-function toggleTorch(){if(pl.torchLit){pl.torchLit=false;toast('You snuff out your torch.');return}
- if(pl.fuel<=0){if(P.torches<=0){toast('You have no torches. Take one from a wall sconce or loot one from the dead.');return}P.torches--;pl.fuel=TORCH_FUEL}
- pl.torchLit=true;SFX.crackle(1);toast('Torch lit.')}
+function toggleTorch(){if(pl.torchLit){pl.torchLit=false;toast('Thou snuffest out thy torch.');return}
+ if(pl.fuel<=0){if(P.torches<=0){toast('Thou hast no torches. Take one from a wall sconce, or plunder one from the dead.');return}P.torches--;pl.fuel=TORCH_FUEL}
+ pl.torchLit=true;SFX.crackle(1);toast('The torch is kindled.')}
 function grant(it){switch(it.k){
  case'coins':P.coins+=it.a;SFX.coin();toast(`+${it.a} gold`,'gold');break;
- case'potion':P.potions[it.id]=(P.potions[it.id]||0)+(it.a||1);SFX.pick();toast('Found a '+potName(it.id));break;
- case'torch':P.torches+=it.a||1;SFX.pick();toast(`+${it.a||1} torch${(it.a||1)>1?'es':''}`+(def.dark&&!pl.torchLit?' — press T to light one.':''));break;
- case'weapon':{const w=WEAP[it.id];if(P.weapons.includes(it.id)){const v=12*w.tier+8;P.coins+=v;SFX.coin();toast(`A spare ${w.n}, scrapped for ${v} gold.`);break}
-  P.weapons.push(it.id);SFX.pick();const cur=WEAP[P.equip.weapon];if(!wieldsTorch()&&w.dmg*w.spd>cur.dmg*cur.spd){P.equip.weapon=it.id;applyLook();toast(`You now wield the ${w.n} (${w.dmg} damage).`,'gold')}else toast(`Stowed the ${w.n}. Equip it from the menu.`);break}
+ case'potion':P.potions[it.id]=(P.potions[it.id]||0)+(it.a||1);SFX.pick();toast('Thou foundest a '+potName(it.id));break;
+ case'torch':P.torches+=it.a||1;SFX.pick();toast(`+${it.a||1} torch${(it.a||1)>1?'es':''}`+(def.dark&&!pl.torchLit?' — press T to kindle one.':''));break;
+ case'weapon':{const w=WEAP[it.id];if(P.weapons.includes(it.id)){const v=12*w.tier+8;P.coins+=v;SFX.coin();toast(`A spare ${w.n}, sold for scrap at ${v} gold.`);break}
+  P.weapons.push(it.id);SFX.pick();const cur=WEAP[P.equip.weapon];if(!wieldsTorch()&&w.dmg*w.spd>cur.dmg*cur.spd){P.equip.weapon=it.id;applyLook();toast(`Thou now wieldest the ${w.n} (${w.dmg} damage).`,'gold')}else toast(`The ${w.n} is stowed. Take it up from thy satchel.`);break}
  case'gear':{const g=GEAR[it.id];if(P.gear.includes(it.id)){const v=10*g.tier+6;P.coins+=v;SFX.coin();toast(`A spare ${g.n}, sold for ${v} gold.`);break}
-  P.gear.push(it.id);SFX.pick();const cur=P.equip[g.s];if(!cur||GEAR[cur].ar<g.ar){P.equip[g.s]=it.id;applyLook();toast(`You put on the ${g.n} (+${g.ar} armour).`,'gold')}else toast(`Stowed the ${g.n}. Change gear from the menu.`);break}
- case'relic':{const pz=map.puzzles[it.pz];pz.held[it.id]=true;SFX.pick();const n=Object.keys(pz.held).length;toast(`Found the ${RELICS[it.id].n}! Shrine relics: ${n}/${pz.ids.length}.`+(n===pz.ids.length?' Take them to the shrine.':''),'gold');break}
+  P.gear.push(it.id);SFX.pick();const cur=P.equip[g.s];if(!cur||GEAR[cur].ar<g.ar){P.equip[g.s]=it.id;applyLook();toast(`Thou donnest the ${g.n} (+${g.ar} armour).`,'gold')}else toast(`The ${g.n} is stowed. Change thy garb from thy satchel.`);break}
+ case'relic':{const pz=map.puzzles[it.pz];pz.held[it.id]=true;SFX.pick();const n=Object.keys(pz.held).length;toast(`Thou hast found the ${RELICS[it.id].n}! Shrine relics: ${n}/${pz.ids.length}.`+(n===pz.ids.length?' Bear them unto the shrine.':''),'gold');break}
  default:learnScroll()}}
 
 /* ---------- puzzles & secrets ---------- */
@@ -2200,9 +2200,9 @@ function solvePuzzle(pz){if(pz.solved)return;pz.solved=true;SFX.solve();const n=
  const s=gateObj.seals[n-1];if(s){s.material.color.setHex(0x9fefff);s.material.emissive.setHex(0x40d0ff);s.material.emissiveIntensity=2}
  if(pz.alt)pz.alt.userData.sp.material.opacity=.15;if(pz.it)pz.it.off=true;
  gainXp(25+li*6);
- if(n>=map.puzzles.length){toast('The last seal ignites! Far away, an iron gate grinds open.','gold');openGate()}else toast(`Puzzle solved. A seal on the iron gate ignites (${n}/${map.puzzles.length}).`,'gold')}
+ if(n>=map.puzzles.length){toast('The last seal is kindled! Far off, an iron gate groaneth open.','gold');openGate()}else toast(`The puzzle is solved. A seal upon the iron gate is kindled (${n}/${map.puzzles.length}).`,'gold')}
 function openGate(){SFX.grind();shake=.6;tween(gateObj.g.position,'y',3.6,3,()=>{map.g[map.gate[1]*map.GW+map.gate[0]]=0})}
-function openSecret(s){if(s.open)return;s.open=true;stats.secrets++;SFX.grind();shake=.5;toast('A hidden passage grinds open!','gold');gainXp(15+li*4);
+function openSecret(s){if(s.open)return;s.open=true;stats.secrets++;SFX.grind();shake=.5;toast('A hidden passage groaneth open!','gold');gainXp(15+li*4);
  tween(s.mesh.position,'y',s.mesh.position.y-WH-.05,2.2,()=>{map.g[s.door[1]*map.GW+s.door[0]]=0;s.mesh.visible=false})}
 
 /* ---------- UI: modals ---------- */
@@ -2215,37 +2215,37 @@ function closeModal(){MODALS.forEach(m=>$(m).hidden=true);pzWide(false);modal=nu
 function toast(msg,cls){const box=$('toasts');const d=document.createElement('div');d.className='toast '+(cls||'');d.textContent=msg;box.appendChild(d);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>d.remove(),3800)}
 function popup(txt,x,y,z,cls){tmpV.set(x,y,z).project(camera);if(tmpV.z>1)return;const d=document.createElement('div');d.className='pop '+(cls||'');d.textContent=txt;d.style.left=((tmpV.x*.5+.5)*innerWidth)+'px';d.style.top=((-tmpV.y*.5+.5)*innerHeight)+'px';$('pops').appendChild(d);setTimeout(()=>d.remove(),950)}
 function fleeChance(m){return clamp((m.boss?.32:m.kind==='orc'?.55:.72)+(P.stance==='evasive'?.12:0)+(gearSpd()-1),.1,.95)}
-function threat(m){const W=WEAP[P.equip.weapon],hits=m.hp/(W.dmg*STANCE[P.stance].deal),taken=hits*.8*m.dmg*30/(30+armor()),r=taken/Math.max(1,P.hp);return r<.25?['Low','low']:r<.6?['Even','even']:r<1?['Dangerous','high']:['Deadly','deadly']}
+function threat(m){const W=WEAP[P.equip.weapon],hits=m.hp/(W.dmg*STANCE[P.stance].deal),taken=hits*.8*m.dmg*30/(30+armor()),r=taken/Math.max(1,P.hp);return r<.25?['Meagre','low']:r<.6?['A fair match','even']:r<1?['Perilous','high']:['Most deadly','deadly']}
 function openEncounter(m){encM=m;
- $('ek').textContent=m.boss?'The warden of this maze':m.kind==='orc'?'An orc blocks your path':'A goblin creeps closer';
+ $('ek').textContent=m.boss?'The warden of this labyrinth':m.kind==='orc'?'An orc barreth thy path':'A goblin creepeth nigh';
  $('en').textContent=m.name;
- $('ed').textContent=`${m.boss?'Boss':m.kind==='orc'?'Orc':'Goblin'} · ${Math.ceil(m.hp)} health · strikes for about ${Math.round(m.dmg)}${m.boss?' · beware its ground slam: jump with Shift'+(m.kind==='orc'?' · it casts binding circles':''):m.kind==='orc'?' · its slam sends a shockwave: jump it · it casts binding circles: step out before they close':' · it hurls daggers from range: sidestep or parry them'}`;
+ $('ed').textContent=`${m.boss?'Boss':m.kind==='orc'?'Orc':'Goblin'} · ${Math.ceil(m.hp)} health · striketh for about ${Math.round(m.dmg)}${m.boss?' · beware its ground slam: leap with Shift'+(m.kind==='orc'?' · it casteth binding circles':''):m.kind==='orc'?' · its slam sendeth forth a shockwave: leap it · it casteth binding circles: step forth ere they close':' · it hurleth daggers from afar: sidestep or parry them'}`;
  const t=threat(m);$('et').textContent=t[0];$('et').className=t[1];
  $('efl').textContent=`Flee (${Math.round(fleeChance(m)*100)}% chance)`;
  SFX.growl(m.kind==='orc'||m.boss);openModal('enc')}
 function chooseBattle(){const m=encM;closeModal();if(!m||m.dead)return;m.state='fight';m.cdT=.7;m.windT=0;if(m.boss){$('bossbar').hidden=false}}
 function chooseFlee(){const m=encM;closeModal();if(!m||m.dead)return;
- if(Math.random()<fleeChance(m)){pl.boostT=3;toast('You slip away into the shadows.');if(m.boss){m.state='dormant';m.ignoreT=6}else{m.state='confused';m.confT=8;m.ignoreT=11;m.wt=null}}
- else{toast(`${m.name} cuts off your escape!`,'bad');m.state='fight';m.cdT=.9;const pt=pl.parryT;pl.parryT=0;hurtPlayer(m.dmg*1.15,m);pl.parryT=pt;if(m.boss)$('bossbar').hidden=false}}
+ if(Math.random()<fleeChance(m)){pl.boostT=3;toast('Thou slippest away into the shadows.');if(m.boss){m.state='dormant';m.ignoreT=6}else{m.state='confused';m.confT=8;m.ignoreT=11;m.wt=null}}
+ else{toast(`${m.name} cutteth off thine escape!`,'bad');m.state='fight';m.cdT=.9;const pt=pl.parryT;pl.parryT=0;hurtPlayer(m.dmg*1.15,m);pl.parryT=pt;if(m.boss)$('bossbar').hidden=false}}
 function openLoot(title,items){lootCtx=items;$('lt').textContent=title;
- $('ll').innerHTML=items.length?items.map(it=>`<li><span class="ic ${it.k}"></span>${esc(itemLabel(it))}</li>`).join(''):'<li class="empty">Nothing of value remains.</li>';openModal('loot')}
+ $('ll').innerHTML=items.length?items.map(it=>`<li><span class="ic ${it.k}"></span>${esc(itemLabel(it))}</li>`).join(''):'<li class="empty">Naught of worth remaineth.</li>';openModal('loot')}
 function takeAll(){const it=lootCtx||[];lootCtx=null;closeModal();it.forEach(grant);it.length=0}
 function openRiddle(title,onOk){const tok=++puzToken;const r=RIDDLES[Math.floor(Math.random()*RIDDLES.length)];const opts=r[1].map((t,i)=>({t,ok:i===0})).sort(()=>Math.random()-.5);
- $('pzt').textContent=title;$('pzq').textContent='“'+r[0]+'”';$('pzs').textContent='Answer with a click or keys 1–3. A wrong answer springs a trap.';
+ $('pzt').textContent=title;$('pzq').textContent='“'+r[0]+'”';$('pzs').textContent='Answer with a click or keys 1–3. A false answer springeth a trap.';
  $('pzb').className='opts';$('pzb').innerHTML=opts.map((o,i)=>`<button class="btn" data-i="${i}"><span class="k">${i+1}</span>${esc(o.t)}</button>`).join('');
  openModal('puz');puzToken=tok;
- puzCtx={pick(i){const o=opts[i];if(!o)return;if(o.ok){closeModal();onOk()}else{SFX.fail();toast('Wrong! Darts hiss from the walls.','bad');closeModal();hurtPlayer(8+li*2,null);if(P.hp>0&&modal===null)openRiddle(title,onOk)}}}}
+ puzCtx={pick(i){const o=opts[i];if(!o)return;if(o.ok){closeModal();onOk()}else{SFX.fail();toast('Thou art mistaken! Darts hiss forth from the walls.','bad');closeModal();hurtPlayer(8+li*2,null);if(P.hp>0&&modal===null)openRiddle(title,onOk)}}}}
 function openRunes(pz){const n=Math.min(7,3+Math.floor(li/2)),seq=Array.from({length:n},()=>Math.floor(Math.random()*6));let inp=0,phase='show';
- $('pzt').textContent='The rune altar';$('pzq').textContent='Watch the runes flare, then touch them in the same order.';
+ $('pzt').textContent='The rune altar';$('pzq').textContent='Mark the runes as they flare, then touch them in the selfsame order.';
  $('pzb').className='runes';$('pzb').innerHTML=RUNES.map((d,i)=>`<button class="rune" data-i="${i}" disabled aria-label="Rune ${i+1}"><svg viewBox="0 0 40 40"><path d="${d}"/></svg></button>`).join('');
  openModal('puz');const tok=++puzToken;const btns=[...$('pzb').children];
  const flash=i=>{btns[i].classList.add('lit');SFX.rune(i);setTimeout(()=>btns[i].classList.remove('lit'),380)};
- const play=()=>{phase='show';$('pzs').textContent=`Watch closely… (${seq.length} runes)`;btns.forEach(b=>b.disabled=true);
+ const play=()=>{phase='show';$('pzs').textContent=`Watch thou closely… (${seq.length} runes)`;btns.forEach(b=>b.disabled=true);
   seq.forEach((r,k)=>setTimeout(()=>{if(tok===puzToken)flash(r)},700+k*640));
-  setTimeout(()=>{if(tok!==puzToken)return;phase='input';inp=0;$('pzs').textContent='Your turn: touch the runes in order (or keys 1–6).';btns.forEach(b=>b.disabled=false)},700+seq.length*640)};
+  setTimeout(()=>{if(tok!==puzToken)return;phase='input';inp=0;$('pzs').textContent='Thy turn: touch the runes in order (or keys 1–6).';btns.forEach(b=>b.disabled=false)},700+seq.length*640)};
  puzCtx={pick(i){if(phase!=='input'||i<0||i>5)return;flash(i);
-  if(seq[inp]===i){inp++;if(inp===seq.length){phase='done';$('pzs').textContent='The runes hum in harmony.';setTimeout(()=>{if(tok!==puzToken)return;closeModal();solvePuzzle(pz)},500)}}
-  else{phase='fail';SFX.fail();$('pzs').textContent='Wrong rune! The altar flares and burns you.';hurtPlayer(5+li*2,null);if(P.hp<=0)return;setTimeout(()=>{if(tok!==puzToken)return;for(let k=0;k<seq.length;k++)seq[k]=Math.floor(Math.random()*6);play()},1200)}}};
+  if(seq[inp]===i){inp++;if(inp===seq.length){phase='done';$('pzs').textContent='The runes hum in sweet harmony.';setTimeout(()=>{if(tok!==puzToken)return;closeModal();solvePuzzle(pz)},500)}}
+  else{phase='fail';SFX.fail();$('pzs').textContent='A false rune! The altar flareth and burneth thee.';hurtPlayer(5+li*2,null);if(P.hp<=0)return;setTimeout(()=>{if(tok!==puzToken)return;for(let k=0;k<seq.length;k++)seq[k]=Math.floor(Math.random()*6);play()},1200)}}};
  play()}
 const pzStatus=t=>{$('pzs').textContent=t};
 function pzShake(el){el.classList.remove('no');void el.getBoundingClientRect();el.classList.add('no')}
@@ -2253,19 +2253,19 @@ function openRelics(pz){const n=pz.ids.length,have=pz.ids.filter(r=>pz.held[r]).
  $('pzt').textContent='The shrine of relics';$('pzq').textContent=pz.hint;
  const render=()=>{$('pzb').className='relics';
   $('pzb').innerHTML=`<div class="sockets">${Array.from({length:n},(_,j)=>`<div class="sock${placed[j]?' full':''}"><span class="ord">${j===n-1?'Last':ORD[j]}</span>${placed[j]?relicIcon(placed[j]):''}</div>`).join('')}</div>`+
-   `<div class="tray">${pz.ids.map((r,i)=>pz.held[r]?`<button class="piece" data-p="${i}" ${!all||busy||placed.includes(r)?'disabled':''}>${relicIcon(r)}<small><span class="k">${i+1}</span>${RELICS[r].n}</small></button>`:'<div class="piece miss"><b>?</b><small>Not found yet</small></div>').join('')}</div>`+
-   (all?`<div class="btns"><button class="btn" data-x="clear" ${placed.length&&!busy?'':'disabled'}>Take the relics back</button></div>`:'')};
+   `<div class="tray">${pz.ids.map((r,i)=>pz.held[r]?`<button class="piece" data-p="${i}" ${!all||busy||placed.includes(r)?'disabled':''}>${relicIcon(r)}<small><span class="k">${i+1}</span>${RELICS[r].n}</small></button>`:'<div class="piece miss"><b>?</b><small>Not yet found</small></div>').join('')}</div>`+
+   (all?`<div class="btns"><button class="btn" data-x="clear" ${placed.length&&!busy?'':'disabled'}>Take back the relics</button></div>`:'')};
  openModal('puz');const tok=++puzToken;render();
- pzStatus(all?`Click the relics (or keys 1–${n}) to set them into the sockets from left to right.`:`You have found ${have} of ${n} relics. The others lie somewhere in this maze: look for the gold marks on your map.`);
+ pzStatus(all?`Click the relics (or keys 1–${n}) to set them in the sockets, from left to right.`:`Thou hast found ${have} of ${n} relics. The rest lie hidden in this labyrinth: seek the golden marks upon thy map.`);
  puzCtx={piece(i){const r=pz.ids[i];if(!all||busy||!r||placed.includes(r))return;placed.push(r);SFX.rune(placed.length+1);render();
    if(placed.length<n)return;busy=true;render();
-   if(placed.every((x,j)=>x===pz.order[j])){pzStatus('The relics blaze with light!');setTimeout(()=>{if(tok!==puzToken)return;closeModal();placeRelics3D(pz);solvePuzzle(pz)},900)}
-   else{SFX.fail();pzStatus('The relics flicker and fall dark. That is not the order the shrine asks for.');
-    setTimeout(()=>{if(tok!==puzToken)return;placed=[];busy=false;render();pzStatus('Read the inscription again and try once more.')},1500)}},
+   if(placed.every((x,j)=>x===pz.order[j])){pzStatus('The relics blaze with holy light!');setTimeout(()=>{if(tok!==puzToken)return;closeModal();placeRelics3D(pz);solvePuzzle(pz)},900)}
+   else{SFX.fail();pzStatus('The relics flicker and fall dark. That is not the order the shrine demandeth.');
+    setTimeout(()=>{if(tok!==puzToken)return;placed=[];busy=false;render();pzStatus('Read thou the inscription anew, and try once more.')},1500)}},
   pick(i){this.piece(i)},extra(x){if(x==='clear'&&!busy){placed=[];render()}}}}
 function placeRelics3D(pz){pz.spin=pz.spin||[];const S=pz.obj.userData.sockets;pz.order.forEach((r,j)=>{const o=makeRelic(r);o.position.set(S[j],1.2,.42);pz.obj.add(o);pz.spin.push({o,v:1.3,ax:'y'})})}
 function openMosaic(pz){const C=pz.cols,Rw=pz.rows,N=C*Rw,url=mosaicURL(pz.pic),tray=shuffleM(Array.from({length:N},(_,i)=>i)),done=new Array(N).fill(false);let sel=-1,fin=false;
- $('pzt').textContent='The broken mosaic';$('pzq').textContent=`“${MOSAICS[pz.pic].n}” lies shattered. Pick up a tile, then set it into its place in the frame.`;
+ $('pzt').textContent='The broken mosaic';$('pzq').textContent=`“${MOSAICS[pz.pic].n}” lieth shattered. Take up a tile, then set it in its rightful place within the frame.`;
  const box=$('pzb');box.className='mosaic';
  box.innerHTML=`<div class="mframe" style="grid-template-columns:repeat(${C},1fr);grid-template-rows:repeat(${Rw},1fr)"><img alt="">${Array.from({length:N},(_,i)=>`<button class="mslot" data-s="${i}" aria-label="Empty space ${i+1}"></button>`).join('')}</div>`+
   `<div class="tray">${tray.map((p,k)=>`<button class="mpiece" data-p="${p}" style="aspect-ratio:${(300/C)/(200/Rw)};width:${C<3?128:96}px" aria-label="Tile ${k+1}"><span class="k">${k+1}</span></button>`).join('')}</div>`;
@@ -2273,24 +2273,24 @@ function openMosaic(pz){const C=pz.cols,Rw=pz.rows,N=C*Rw,url=mosaicURL(pz.pic),
  const bg=(el,p)=>{el.style.backgroundImage=`url("${url}")`;el.style.backgroundSize=`${C*100}% ${Rw*100}%`;el.style.backgroundPosition=`${C>1?(p%C)/(C-1)*100:0}% ${Rw>1?Math.floor(p/C)/(Rw-1)*100:0}%`};
  box.querySelectorAll('.mpiece').forEach(el=>bg(el,+el.dataset.p));
  openModal('puz');pzWide(true);const tok=++puzToken;
- pzStatus(`The faint picture shows where each tile belongs. Keys 1–${N} pick up a tile.`);
+ pzStatus(`The faint picture showeth where each tile belongeth. Keys 1–${N} take up a tile.`);
  puzCtx={piece(p){if(fin||done[p])return;sel=sel===p?-1:p;box.querySelectorAll('.mpiece').forEach(el=>el.classList.toggle('sel',+el.dataset.p===sel));SFX.pick()},
   pick(k){if(k<N)this.piece(tray[k])},
-  slot(s){if(fin||done[s])return;if(sel<0){pzStatus('Pick up a tile from below first.');return}
+  slot(s){if(fin||done[s])return;if(sel<0){pzStatus('First take up a tile from below.');return}
    const el=box.querySelector(`.mslot[data-s="${s}"]`);
-   if(sel!==s){SFX.fail();pzShake(el);pzStatus('That tile does not fit there. Compare it with the faint picture.');return}
+   if(sel!==s){SFX.fail();pzShake(el);pzStatus('That tile fitteth not there. Compare it with the faint picture.');return}
    done[s]=true;bg(el,s);el.classList.add('full');el.setAttribute('aria-label','Placed tile');
    const pe=box.querySelector(`.mpiece[data-p="${s}"]`);pe.disabled=true;pe.classList.remove('sel');pe.classList.add('used');sel=-1;SFX.rune(s);
    const left=done.filter(x=>!x).length;
-   if(left){pzStatus(`It fits! ${left} tile${left>1?'s':''} to go.`);return}
-   fin=true;box.querySelector('.mframe').classList.add('whole');pzStatus('The mosaic is whole again!');
+   if(left){pzStatus(`It fitteth! ${left} tile${left>1?'s':''} to go.`);return}
+   fin=true;box.querySelector('.mframe').classList.add('whole');pzStatus('The mosaic is made whole once more!');
    setTimeout(()=>{if(tok!==puzToken)return;closeModal();finishMosaic(pz);solvePuzzle(pz)},1100)}}}
 function finishMosaic(pz){const t=muralTex(pz,true);pz.mat.map=t;pz.mat.emissiveMap=t;pz.mat.emissiveIntensity=.3;pz.mat.needsUpdate=true}
 function openGears(pz){const L=gearLayout(pz),K=pz.sizes.length,placed=new Array(K).fill(false);let sel=-1,fin=false;
  let pool=pz.sizes.slice();if(pz.decoy){const d=[16,22,28,34,40].find(s=>!pz.sizes.includes(s));if(d)pool.push(d)}
  pool=shuffleM(pool.map((r,id)=>({r,id,used:false})));
  const SC=1.25,maxR=Math.max(...L.rs),W=L.span+12,H=maxR*2+12;
- $('pzt').textContent='The gear mechanism';$('pzq').textContent='The crank turns, but its gears lie scattered. Rebuild the gear train outward from the crank. Each gear must fill its worn outline.';
+ $('pzt').textContent='The gear mechanism';$('pzq').textContent='The crank turneth, but its gears lie scattered. Rebuild the gear train outward from the crank; each gear must fill its worn outline.';
  const box=$('pzb');box.className='gearsP';
  box.innerHTML=`<svg class="gtrain" viewBox="${-W/2} ${-H/2} ${W} ${H}" style="width:${Math.round(W*SC)}px">`+
   `<g transform="translate(${L.xs[0]} 0)"><g class="spin" style="--d:2.5s">${gearSVG(20,'#a4a4ac')}</g><circle r="2.5" fill="#eee"/></g>`+
@@ -2298,43 +2298,43 @@ function openGears(pz){const L=gearLayout(pz),K=pz.sizes.length,placed=new Array
   `<div class="tray">${pool.map((g,k)=>`<button class="gpiece" data-p="${g.id}" aria-label="Gear ${k+1}"><svg viewBox="${-g.r-2} ${-g.r-2} ${2*g.r+4} ${2*g.r+4}" style="width:${Math.round((2*g.r+4)*SC)}px">${gearSVG(g.r)}</svg><span class="k">${k+1}</span></button>`).join('')}</div>`;
  const mark=()=>box.querySelectorAll('.gpiece').forEach(el=>{const g=pool.find(o=>o.id===+el.dataset.p);el.classList.toggle('sel',g.id===sel);el.disabled=g.used||fin;el.classList.toggle('used',g.used)});
  openModal('puz');pzWide(true);const tok=++puzToken;
- pzStatus(`Pick up a gear (or keys 1–${pool.length}), then click the peg it belongs on.`);
+ pzStatus(`Take up a gear (or keys 1–${pool.length}), then click the peg whereon it belongeth.`);
  const bad=(el,msg)=>{SFX.fail();pzShake(el.querySelector('.ghost'));pzStatus(msg)};
  puzCtx={piece(id){if(fin)return;const g=pool.find(o=>o.id===id);if(!g||g.used)return;sel=sel===id?-1:id;mark();SFX.pick()},
   pick(k){if(pool[k])this.piece(pool[k].id)},
-  slot(j){if(fin||placed[j])return;if(sel<0){pzStatus('Pick up a gear from the pile first.');return}
+  slot(j){if(fin||placed[j])return;if(sel<0){pzStatus('First take up a gear from the pile.');return}
    const g=pool.find(o=>o.id===sel),next=placed.indexOf(false),el=box.querySelector(`.slotg[data-s="${j}"]`);
-   if(j!==next){bad(el,'Power flows from the crank. Fill the empty peg closest to the turning gears first.');return}
-   if(g.r!==pz.sizes[j]){bad(el,g.r>pz.sizes[j]?'Too big: it jams against its neighbours.':'Too small: its teeth cannot reach.');return}
+   if(j!==next){bad(el,'Power floweth from the crank. Fill first the empty peg nearest the turning gears.');return}
+   if(g.r!==pz.sizes[j]){bad(el,g.r>pz.sizes[j]?'Too great: it jammeth against its neighbours.':'Too small: its teeth cannot reach.');return}
    placed[j]=true;g.used=true;sel=-1;el.classList.add('on');mark();SFX.lever();
    const left=placed.filter(x=>!x).length;
-   if(left){pzStatus(`It meshes and turns! ${left} more peg${left>1?'s':''} to fill.`);return}
-   fin=true;mark();pzStatus('Clank… whirr… the whole mechanism spins to life!');
+   if(left){pzStatus(`It mesheth and turneth! ${left} more peg${left>1?'s':''} to fill.`);return}
+   fin=true;mark();pzStatus('Clank… whirr… the whole contraption spinneth to life!');
    setTimeout(()=>{if(tok!==puzToken)return;closeModal();gears3D(pz);solvePuzzle(pz)},1300)}}}
 function gears3D(pz){const L=pz.L;pz.spin=pz.spin||[];pz.spin.push({o:pz.crank,v:-1.6,ax:'z'});
  pz.sizes.forEach((s,j)=>{const r=s/100,g=makeGear3D(r);g.position.set(L.xs[j+1]/100,1.6,.14);g.rotation.z=j*.3;pz.obj.add(g);pz.spin.push({o:g,v:(j%2?-1:1)*1.6*.2/r,ax:'z'})})}
 function pzWide(on){$('puz').firstElementChild.classList.toggle('wide',!!on)}
 function shuffleM(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  if(a.length>1&&a.every((v,i)=>v===i))a.push(a.shift());return a}
-function die(){SFX.die();$('endt').textContent='You have fallen';$('endb').innerHTML=`<p class="sub">The dungeon claims another wanderer… but elves are stubborn. Rise again at the entrance of <b>${esc(def.n)}</b> with the gear you carried when you entered.</p>`;$('endbtn').textContent='Rise again';endAction='retry';openModal('endc')}
+function die(){SFX.die();$('endt').textContent='Thou hast fallen';$('endb').innerHTML=`<p class="sub">The dungeon claimeth another wanderer… yet elves are a stubborn folk. Rise once more at the threshold of <b>${esc(def.n)}</b> bearing the gear thou hadst when first thou camest in.</p>`;$('endbtn').textContent='Rise once more';endAction='retry';openModal('endc')}
 function completeLevel(){SFX.portal();const tsec=(performance.now()-stats.t0)/1000,nd=levelDef(li+1);
- $('endt').textContent='Maze escaped';
- $('endb').innerHTML=`<p class="sub">You step through the portal and leave <b>${esc(def.n)}</b> behind.</p><ul class="sum"><li><span>Time</span><b>${fmtT(tsec)}</b></li><li><span>Foes slain</span><b>${stats.kills}</b></li><li><span>Secret rooms</span><b>${stats.secrets}/${map.secrets.length}</b></li><li><span>Gold gathered</span><b>${P.coins-stats.coins0}</b></li></ul><p class="sub">Next: <b>${esc(nd.n)}</b>${nd.dark?'. A dark maze; bring torches.':'.'}</p>`;
- $('endbtn').textContent='Descend deeper';endAction='next';openModal('endc')}
+ $('endt').textContent='Thou hast escaped the labyrinth';
+ $('endb').innerHTML=`<p class="sub">Thou steppest through the portal and leavest <b>${esc(def.n)}</b> behind.</p><ul class="sum"><li><span>Time</span><b>${fmtT(tsec)}</b></li><li><span>Foes slain</span><b>${stats.kills}</b></li><li><span>Secret chambers</span><b>${stats.secrets}/${map.secrets.length}</b></li><li><span>Gold amassed</span><b>${P.coins-stats.coins0}</b></li></ul><p class="sub">Hereafter: <b>${esc(nd.n)}</b>${nd.dark?'. A lightless labyrinth; bring torches.':'.'}</p>`;
+ $('endbtn').textContent='Descend ever deeper';endAction='next';openModal('endc')}
 function renderMenu(){
  const W=WEAP[P.equip.weapon];
  $('mstats').textContent=`Level ${P.lvl} · ${Math.ceil(P.hp)}/${maxHp()} health · ${W.n} (${W.dmg} damage) · Armour ${armor()} · ${P.coins} gold`;
  [...$('mtabs').children].forEach(b=>b.classList.toggle('on',b.dataset.a==='tab:'+mtab));
  let h='';
- if(mtab==='combat'){h='<h3>Choose the attack your left click unleashes</h3>'+ATT_ORDER.map((id,i)=>{const a=ATT[id],has=P.learned.includes(id),on=P.attack===id;
-  return `<button class="opt ${on?'on':''}" ${has?`data-a="att:${id}"`:'disabled'}><span class="k">${i+1}</span><span class="t"><b>${a.n}</b><small>${has?`${a.desc} ${Math.round(a.mult*100)}% power${a.hits.length>1?' ×'+a.hits.length:''}, ${(a.cd/W.spd).toFixed(1)}s recovery.`:`Learned at level ${a.lv}, or sooner from a technique scroll.`}</small></span>${on?'<em>Active</em>':''}</button>`}).join('')}
- else if(mtab==='defense'){h='<h3>Stance</h3>'+Object.keys(STANCE).map(id=>{const s=STANCE[id],has=P.stances.includes(id),on=P.stance===id;return `<button class="opt ${on?'on':''}" ${has?`data-a="st:${id}"`:'disabled'}><span class="t"><b>${s.n}</b><small>${has?s.desc:'Learned at level '+s.lv+'.'}</small></span>${on?'<em>Active</em>':''}</button>`}).join('')
-  +'<h3>Techniques (use now)</h3>'+Object.keys(TECH).map(id=>{const t=TECH[id],has=P.techs.includes(id),cd=pl.tcd[id]||0;return `<button class="opt" ${has&&cd<=0?`data-a="tech:${id}"`:'disabled'}><span class="k">${t.key}</span><span class="t"><b>${t.n}</b><small>${has?t.desc+(cd>0?` Ready in ${Math.ceil(cd)}s.`:''):'Learned at level '+t.lv+'.'}</small></span>${has&&cd<=0?'<em>Use</em>':''}</button>`}).join('')}
- else if(mtab==='potions'){h=['minor','greater'].map(k=>`<button class="opt" ${P.potions[k]>0?`data-a="pot:${k}"`:'disabled'}><span class="k">${P.potions[k]||0}</span><span class="t"><b>${potName(k)}</b><small>Restores ${k==='greater'?80:35} health.${P.potions[k]>0?'':' You have none.'}</small></span>${P.potions[k]>0?'<em>Drink</em>':''}</button>`).join('')
-  +`<h3>Light</h3><button class="opt" data-a="torch"><span class="k">${P.torches}</span><span class="t"><b>${pl.torchLit?'Snuff out your torch':'Light a torch'}</b><small>${pl.torchLit?`Your torch has about ${Math.ceil(pl.fuel)}s of flame left.`:P.torches>0||pl.fuel>0?'Each torch burns for almost three minutes. Dark mazes are deadly without one.':'You carry no torches. Take burning ones from wall sconces with Enter.'}</small></span><em>${pl.torchLit?'Snuff':'Light'}</em></button>`}
- else{h='<h3>Weapons</h3>'+P.weapons.map(id=>{const w=WEAP[id],on=P.equip.weapon===id;return `<button class="opt ${on?'on':''}" data-a="eqw:${id}"><span class="t"><b>${w.n}</b><small>${w.dmg} damage · reach ${w.reach} · speed ${Math.round(w.spd*100)}%${w.fire?' · sets goblins and orcs ablaze · burns your torches':''}</small></span>${on?'<em>Wielded</em>':''}</button>`}).join('')
-  +'<h3>Clothing</h3>'+(P.gear.length?P.gear.map(id=>{const g=GEAR[id],on=P.equip[g.s]===id;return `<button class="opt ${on?'on':''}" data-a="eqg:${id}"><span class="t"><b>${g.n}</b><small>${g.s==='head'?'Head':g.s==='body'?'Body':'Feet'} · +${g.ar} armour${g.spd?' · +'+Math.round(g.spd*100)+'% speed':''}${g.hp?' · +'+g.hp+' max health':''}</small></span><em>${on?'Worn (click to remove)':'Wear'}</em></button>`}).join(''):'<p class="sub">No clothing yet. Search skeletons and secret chests.</p>')
-  +`<p class="sub">Monsters slain in total: ${P.kills}. Experience: ${Math.floor(P.xp)} / ${xpNeed(P.lvl)} to level ${P.lvl+1}.</p>`}
+ if(mtab==='combat'){h='<h3>Choose the attack thy left click unleasheth</h3>'+ATT_ORDER.map((id,i)=>{const a=ATT[id],has=P.learned.includes(id),on=P.attack===id;
+  return `<button class="opt ${on?'on':''}" ${has?`data-a="att:${id}"`:'disabled'}><span class="k">${i+1}</span><span class="t"><b>${a.n}</b><small>${has?`${a.desc} ${Math.round(a.mult*100)}% power${a.hits.length>1?' ×'+a.hits.length:''}, ${(a.cd/W.spd).toFixed(1)}s recovery.`:`Learnt at level ${a.lv}, or sooner from a scroll of ancient arts.`}</small></span>${on?'<em>Active</em>':''}</button>`}).join('')}
+ else if(mtab==='defense'){h='<h3>Stance</h3>'+Object.keys(STANCE).map(id=>{const s=STANCE[id],has=P.stances.includes(id),on=P.stance===id;return `<button class="opt ${on?'on':''}" ${has?`data-a="st:${id}"`:'disabled'}><span class="t"><b>${s.n}</b><small>${has?s.desc:'Learnt at level '+s.lv+'.'}</small></span>${on?'<em>Active</em>':''}</button>`}).join('')
+  +'<h3>Arts (wield them now)</h3>'+Object.keys(TECH).map(id=>{const t=TECH[id],has=P.techs.includes(id),cd=pl.tcd[id]||0;return `<button class="opt" ${has&&cd<=0?`data-a="tech:${id}"`:'disabled'}><span class="k">${t.key}</span><span class="t"><b>${t.n}</b><small>${has?t.desc+(cd>0?` Ready in ${Math.ceil(cd)}s.`:''):'Learnt at level '+t.lv+'.'}</small></span>${has&&cd<=0?'<em>Use</em>':''}</button>`}).join('')}
+ else if(mtab==='potions'){h=['minor','greater'].map(k=>`<button class="opt" ${P.potions[k]>0?`data-a="pot:${k}"`:'disabled'}><span class="k">${P.potions[k]||0}</span><span class="t"><b>${potName(k)}</b><small>Restoreth ${k==='greater'?80:35} health.${P.potions[k]>0?'':' Thou hast none.'}</small></span>${P.potions[k]>0?'<em>Quaff</em>':''}</button>`).join('')
+  +`<h3>Torchlight</h3><button class="opt" data-a="torch"><span class="k">${P.torches}</span><span class="t"><b>${pl.torchLit?'Snuff out thy torch':'Kindle a torch'}</b><small>${pl.torchLit?`Thy torch hath about ${Math.ceil(pl.fuel)}s of flame left.`:P.torches>0||pl.fuel>0?'Each torch burneth nigh on three minutes. Dark labyrinths are deadly without one.':'Thou carriest no torches. Take burning ones from the wall sconces with Enter.'}</small></span><em>${pl.torchLit?'Snuff':'Kindle'}</em></button>`}
+ else{h='<h3>Arms</h3>'+P.weapons.map(id=>{const w=WEAP[id],on=P.equip.weapon===id;return `<button class="opt ${on?'on':''}" data-a="eqw:${id}"><span class="t"><b>${w.n}</b><small>${w.dmg} damage · reach ${w.reach} · speed ${Math.round(w.spd*100)}%${w.fire?' · setteth goblins and orcs aflame · burneth thy torches':''}</small></span>${on?'<em>Wielded</em>':''}</button>`}).join('')
+  +'<h3>Garb</h3>'+(P.gear.length?P.gear.map(id=>{const g=GEAR[id],on=P.equip[g.s]===id;return `<button class="opt ${on?'on':''}" data-a="eqg:${id}"><span class="t"><b>${g.n}</b><small>${g.s==='head'?'Head':g.s==='body'?'Body':'Feet'} · +${g.ar} armour${g.spd?' · +'+Math.round(g.spd*100)+'% speed':''}${g.hp?' · +'+g.hp+' max health':''}</small></span><em>${on?'Worn (click to doff)':'Don'}</em></button>`}).join(''):'<p class="sub">Thou hast no garb yet. Search the bones of the dead and secret coffers.</p>')
+  +`<p class="sub">Beasts slain in all: ${P.kills}. Experience: ${Math.floor(P.xp)} / ${xpNeed(P.lvl)} to level ${P.lvl+1}.</p>`}
  $('mbody').innerHTML=h}
 function menuAct(a){const [k,v]=a.split(':');
  if(k==='close')return closeModal();
@@ -2363,17 +2363,17 @@ function setHtml(id,v){if(hudCache[id]!==v){hudCache[id]=v;$(id).innerHTML=v}}
 function updateHUD(){
  const mh=maxHp();setTxt('plv','Lv '+P.lvl);$('hpb').style.width=(P.hp/mh*100)+'%';setTxt('hpt',Math.ceil(P.hp)+' / '+mh);$('xpb').style.width=(P.xp/xpNeed(P.lvl)*100)+'%';
  setTxt('coins',P.coins);setTxt('pots',(P.potions.minor||0)+(P.potions.greater||0));setTxt('tch',P.torches);
- const bf=[];if(pl.torchLit)bf.push(`<span class="lit">Torch ${Math.ceil(pl.fuel)}s</span>`);if(P.stance!=='balanced')bf.push(`<span>${STANCE[P.stance].n.replace(' stance','')}</span>`);if(pl.parryT>0)bf.push('<span class="lit">Parry ready</span>');if(pl.ironT>0)bf.push(`<span class="lit">Iron Skin ${Math.ceil(pl.ironT)}s</span>`);if(pl.mendT>0)bf.push('<span class="lit">Mending</span>');if(pl.boostT>0)bf.push('<span>Fleeing</span>');setHtml('buffs',bf.join(''));
+ const bf=[];if(pl.torchLit)bf.push(`<span class="lit">Torch ${Math.ceil(pl.fuel)}s</span>`);if(P.stance!=='balanced')bf.push(`<span>${STANCE[P.stance].n.replace(' stance','')}</span>`);if(pl.parryT>0)bf.push('<span class="lit">Parry at the ready</span>');if(pl.ironT>0)bf.push(`<span class="lit">Iron Skin ${Math.ceil(pl.ironT)}s</span>`);if(pl.mendT>0)bf.push('<span class="lit">Mending</span>');if(pl.boostT>0)bf.push('<span>Fleeing</span>');setHtml('buffs',bf.join(''));
  setTxt('lvname',`${li+1}. ${def.n}`);
  const K=map.puzzles.length,sv=solvedN(),gOpen=map.g[map.gate[1]*map.GW+map.gate[0]]===0;
- setHtml('goals',`<div>Seals lit <b class="${sv===K?'ok':''}">${sv}/${K}</b></div><div>Secret rooms <b>${stats.secrets}/${map.secrets.length}</b></div><div>Warden <b class="${boss&&boss.dead?'ok':''}">${boss&&boss.dead?'slain: find the portal':gOpen?'awaits beyond the gate':'behind the iron gate'}</b></div>`);
+ setHtml('goals',`<div>Seals kindled <b class="${sv===K?'ok':''}">${sv}/${K}</b></div><div>Secret chambers <b>${stats.secrets}/${map.secrets.length}</b></div><div>Warden <b class="${boss&&boss.dead?'ok':''}">${boss&&boss.dead?'slain: seek the portal':gOpen?'awaiteth beyond the gate':'behind the iron gate'}</b></div>`);
  const bb=boss&&!boss.dead&&boss.state==='fight';$('bossbar').hidden=!bb;if(bb){setTxt('bossn',boss.name);$('bossb').style.width=(boss.hp/boss.maxHp*100)+'%'}
  barEls.forEach(s=>{const id=s.dataset.id,t=s.dataset.t;let f;if(id){s.classList.toggle('on',P.attack===id);f=(pl.cd[id]||0)/(ATT[id].cd/WEAP[P.equip.weapon].spd)}else f=(pl.tcd[t]||0)/TECH[t].cd;s.firstChild.style.height=(clamp(f,0,1)*100)+'%'});
  const hint=$('hint');if(focus&&!modal){setHtml('hint','<kbd>Enter</kbd>'+esc(focus.label()));hint.hidden=false}else hint.hidden=true;
  let lore='';const cx=tl(pl.pos.x),cz=tl(pl.pos.z);
  for(const pz of map.puzzles)if((pz.type==='levers'||pz.type==='relics')&&!pz.solved&&pz.cell.tx===cx&&pz.cell.ty===cz)lore=pz.hint;
- if(!lore&&def.dark&&!pl.torchLit)lore=P.torches>0?'It is too dark to see. Press T to light a torch.':'Darkness… find a torch: burning wall sconces (Enter) or the pockets of the dead.';
- if(!lore&&map.portalActive&&inBossRoom())lore='The portal at the back of the chamber shimmers. Step into it to escape.';
+ if(!lore&&def.dark&&!pl.torchLit)lore=P.torches>0?'’Tis too dark to see. Press T to kindle a torch.':'Darkness… seek a torch: the burning wall sconces (Enter), or the pockets of the dead.';
+ if(!lore&&map.portalActive&&inBossRoom())lore='The portal at the chamber’s end shimmereth. Step within to make thine escape.';
  setTxt('lore',lore);$('lore').hidden=!lore||!!modal;
  $('lockhint').hidden=!!modal||locked||lockFailed}
 const mini=$('mini'),mctx=mini.getContext('2d');
@@ -2417,7 +2417,7 @@ function updatePlayer(dt){
  for(let i=pl.hitQ.length-1;i>=0;i--){const h=pl.hitQ[i];h.t-=dt;if(h.t<=0){pl.hitQ.splice(i,1);resolveHit(h.a)}}
  if(mouseHeld)tryAttack(P.attack,true);
  if(pl.moving&&pl.onGround){pl.stepT-=dt;if(pl.stepT<=0){pl.stepT=.36;SFX.step()}}
- if(pl.torchLit){pl.fuel-=dt;if(pl.fuel<=0){if(P.torches>0){P.torches--;pl.fuel=TORCH_FUEL;toast('Your torch burns out. You light a fresh one.')}else{pl.torchLit=false;pl.fuel=0;toast('Your torch gutters and dies. Darkness closes in.','bad')}}
+ if(pl.torchLit){pl.fuel-=dt;if(pl.fuel<=0){if(P.torches>0){P.torches--;pl.fuel=TORCH_FUEL;toast('Thy torch burneth out. Thou kindlest a fresh one.')}else{pl.torchLit=false;pl.fuel=0;toast('Thy torch guttereth and dieth. Darkness closeth in.','bad')}}
   if(Math.random()<dt*3)SFX.crackle(.6)}
  for(const id in pl.cd)pl.cd[id]=Math.max(0,pl.cd[id]-dt);for(const id in pl.tcd)pl.tcd[id]=Math.max(0,pl.tcd[id]-dt);
  pl.parryT=Math.max(0,pl.parryT-dt);pl.ironT=Math.max(0,pl.ironT-dt);pl.boostT=Math.max(0,pl.boostT-dt);pl.invT=Math.max(0,pl.invT-dt);
@@ -2509,8 +2509,8 @@ function startLevel(i,preview){
  applyLook();rebuildBar();
  if(preview)return;
  running=true;save();$('hud').hidden=false;
- const b=$('banner');b.hidden=true;$('bn1').textContent='Maze '+(i+1);$('bn2').textContent=def.n;
- $('bn3').textContent=def.dark?'A dark maze. Light a torch with T and take burning torches from the walls with Enter.':i===0?'Solve the puzzles to light the seals on the iron gate, find the hidden rooms, then defeat the warden beyond.':`${map.puzzles.length} seals to light, ${map.secrets.length} secret rooms, and ${def.boss.n} waiting at the end.`;
+ const b=$('banner');b.hidden=true;$('bn1').textContent=(o=>o?'The '+o+' Labyrinth':'Labyrinth '+(i+1))(['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth'][i]);$('bn2').textContent=def.n;
+ $('bn3').textContent=def.dark?'A lightless labyrinth. Kindle a torch with T, and take burning torches from the walls with Enter.':i===0?'Solve the puzzles to kindle the seals upon the iron gate, find the hidden chambers, then vanquish the warden beyond.':`${map.puzzles.length} seals to kindle, ${map.secrets.length} secret chambers, and ${def.boss.n} awaiting thee at the end.`;
  const th=typeof trapHint==='function'?trapHint():'';if(th)$('bn3').textContent+=' '+th;
  void b.offsetWidth;b.hidden=false;clearTimeout(startLevel.bt);startLevel.bt=setTimeout(()=>b.hidden=true,5600)}
 function saveData(){return levelStartP?{v:1,li,P:levelStartP,seed:runSeed}:null}
@@ -2529,10 +2529,10 @@ addEventListener('keydown',e=>{const c=e.code;if(BLOCK.includes(c))e.preventDefa
  if(!running||e.repeat)return;
  if(c==='ShiftLeft'||c==='ShiftRight')pl.jumpQ=true;
  else if((c==='Enter'||c==='NumpadEnter')&&focus){initAudio();focus.act()}
- else if(/^Digit[1-6]$/.test(c)){const id=ATT_ORDER[+c.slice(5)-1];if(P.learned.includes(id)){P.attack=id;rebuildBar();toast(ATT[id].n+' ready.')}else toast(`${ATT[id].n} is not learned yet (level ${ATT[id].lv}).`)}
- else if(c==='KeyQ')P.techs.includes('parry')?useTech('parry'):toast('Parry is learned at level 2.');
- else if(c==='KeyE')P.techs.includes('mend')?useTech('mend'):toast('Elven Mend is learned at level 4.');
- else if(c==='KeyR')P.techs.includes('iron')?useTech('iron'):toast('Iron Skin is learned at level 6.');
+ else if(/^Digit[1-6]$/.test(c)){const id=ATT_ORDER[+c.slice(5)-1];if(P.learned.includes(id)){P.attack=id;rebuildBar();toast(ATT[id].n+' ready.')}else toast(`${ATT[id].n} is not yet learnt (level ${ATT[id].lv}).`)}
+ else if(c==='KeyQ')P.techs.includes('parry')?useTech('parry'):toast('Parry is learnt at level 2.');
+ else if(c==='KeyE')P.techs.includes('mend')?useTech('mend'):toast('Elven Mend is learnt at level 4.');
+ else if(c==='KeyR')P.techs.includes('iron')?useTech('iron'):toast('Iron Skin is learnt at level 6.');
  else if(c==='KeyT')toggleTorch();
  else if(c==='KeyP')drink();
  else if(c==='Escape'){mtab='combat';openModal('menu');renderMenu()}});
@@ -2552,7 +2552,7 @@ const cv=renderer.domElement,SENS=.0024;
 function reqLock(probe){if(locked||lockFailed||document.body.classList.contains('touch')||!cv.requestPointerLock)return;lockProbe=!!probe;
  try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{if(probe)failLock()})}catch(e){if(probe)failLock()}
  if(probe)setTimeout(()=>{if(lockProbe&&!locked)failLock()},700)}
-function failLock(){if(lockFailed)return;lockFailed=true;lockProbe=false;toast('Mouse look is on: move the mouse to turn, and push the cursor to the screen edge to keep turning.')}
+function failLock(){if(lockFailed)return;lockFailed=true;lockProbe=false;toast('Mouse look is upon thee: move the mouse to turn, and push the cursor to the screen’s edge to keep turning.')}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked)lockProbe=false});
 document.addEventListener('pointerlockerror',()=>{if(lockProbe)failLock()});
 addEventListener('mousemove',e=>{if(!running||modal){edgeX=0;return}
@@ -2779,13 +2779,13 @@ function trapLocal(t){const dx=pl.pos.x-t.x,dz=pl.pos.z-t.z;if(t.rot){t.lx=-dz;t
 function trapKick(t,lx,lz){pl.kbT=.2;pl.kb=t.rot?[lz,-lx]:[lx,lz]}
 function trapSetLocal(t,lx,lz){pl.pos.x=t.x+(t.rot?lz:lx);pl.pos.z=t.z+(t.rot?-lx:lz)}
 function trapTip(k){switch(k){
- case'spikes':return 'Spikes! A loose plate clicks before they stab. Keep moving, jump it, or step around it.';
- case'darts':return 'Darts! The pressure plate clicks before they fly. Jump (Shift) or keep running.';
- case'blade':return 'The blade catches you! Wait until it swings away, then dash past.';
- case'crusher':return 'Crushed! Dust falls just before the block drops. Wait for it to rise.';
- case'flame':return 'Burned! The nozzles sputter just before they blast. Time your dash.';
- case'fallLava':return 'Glowing cracks warn before a floor slides open. Leap the gap with Shift.';
- case'fallChasm':return 'Cracked floors crumble a moment after you step on them. Keep moving or jump.'}return ''}
+ case'spikes':return 'Spikes! A loose plate clicketh ere they stab. Keep moving, leap it, or step around it.';
+ case'darts':return 'Darts! The plate clicketh ere they fly. Leap (Shift), or keep running.';
+ case'blade':return 'The blade catcheth thee! Bide until it swingeth away, then dash past.';
+ case'crusher':return 'Crushed! Dust falleth just ere the block drops. Bide until it riseth.';
+ case'flame':return 'Burned! The nozzles sputter just ere they blast. Time thy dash well.';
+ case'fallLava':return 'Glowing cracks give warning ere a floor slideth open. Leap the gap with Shift.';
+ case'fallChasm':return 'Cracked floors crumble a moment after thou treadest upon them. Keep moving, or leap.'}return ''}
 function trapTell(k){if(TRAP&&!TRAP.told[k]){TRAP.told[k]=1;const m=trapTip(k);if(m)toast(m,'bad')}}
 function trapHurt(k,mult){const ok=hurtPlayer((8+li*3)*mult,null);if(ok)trapTell(k);return ok}
 
@@ -2909,14 +2909,14 @@ function updateTraps(dt){
 
 function trapHint(){
  if(!map||!map.traps||!map.traps.length)return '';
- const H=['Beware: loose plates click a moment before iron spikes stab up.',
-  'Beware: the floors here slide open over lava. Watch for glowing cracks and jump the gaps (Shift).',
-  'Beware: pressure plates loose darts from the walls. Jump them or keep moving.',
-  'Beware: great blades swing across the corridors. Time your dash.',
-  'Beware: cracked floors crumble into the chasm a moment after you step on them.',
-  'Beware: iron crushers slam down from the ceilings. Falling dust gives them away.',
-  'Beware: wall nozzles sputter, then blast fire across the corridor.',
-  'Beware: the king guards his throne with every trap you have survived so far.'];
+ const H=['Beware: loose plates click a moment ere iron spikes stab upward.',
+  'Beware: the floors hereabouts slide open over lava. Watch for glowing cracks and leap the gaps (Shift).',
+  'Beware: pressure plates loose darts from the walls. Leap them, or keep moving.',
+  'Beware: great blades swing across the passages. Time thy dash.',
+  'Beware: cracked floors crumble into the chasm a moment after thou treadest upon them.',
+  'Beware: iron crushers slam down from on high. Falling dust betrayeth them.',
+  'Beware: wall nozzles sputter, then blast fire across the passage.',
+  'Beware: the king guardeth his throne with every trap thou hast survived thus far.'];
  if(li<H.length)return H[li];
  const N={spikes:'spike plates',lava:'lava floors',darts:'dart walls',blade:'swinging blades',crumble:'crumbling floors',crusher:'ceiling crushers',flame:'flame jets'};
  const ts=[...new Set(map.traps.map(t=>t.type))].map(k=>N[k]);
