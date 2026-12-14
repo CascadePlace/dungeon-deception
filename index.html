@@ -433,7 +433,10 @@ const SFX={
  crackle:v=>noise(.04,.07*v,2600,1,'highpass'),
  hexCast:()=>{tone(160,1.1,'sine',.12,520);tone(240,1.1,'triangle',.05,780,.06);noise(1,.07,1600,4,'bandpass',3800)},
  hexTrap:()=>{tone(85,.7,'sawtooth',.15,42);noise(.5,.32,700,1,'lowpass',110);tone(700,.6,'sine',.08,350,.04)},
- hexBreak:()=>{noise(.3,.18,3000,1,'highpass');tone(900,.25,'triangle',.06,1600)}
+ hexBreak:()=>{noise(.3,.18,3000,1,'highpass');tone(900,.25,'triangle',.06,1600)},
+ throwK:()=>noise(.2,.2,1600,2,'bandpass',4200),
+ thunk:()=>{noise(.08,.35,500,1,'lowpass',120);tone(190,.1,'square',.06,90)},
+ gulp:()=>{tone(330,.12,'sine',.12,180);tone(310,.12,'sine',.1,170,.17);tone(295,.12,'sine',.08,160,.34)}
 };
 
 /* ---------- three setup ---------- */
@@ -778,15 +781,16 @@ function elf_assets(){if(ELF.G)return ELF;const tx=elf_tex(),G={};
  ELF.M={skinH:S(0xe6b896,{roughness:.6,vertexColors:true}),skin:S(0xe6b896,{roughness:.6}),eye:S(0xffffff,{roughness:.18,map:tx.eye}),
   hair:S(0xe2c27a,{roughness:.5,map:tx.hair,vertexColors:true}),pants:S(0x4a3826,{roughness:.92,map:tx.cloth,bumpMap:tx.cloth,bumpScale:ELF_BS}),
   cloak:S(0x2f1c6a,{roughness:.95,map:tx.cloth,bumpMap:tx.cloth,bumpScale:ELF_BS,side:THREE.DoubleSide}),leather:S(0x5a3a1e,{roughness:.7,map:tx.leather,bumpMap:tx.leather,bumpScale:ELF_BS}),
-  gold:S(0xc89a48,{metalness:.8,roughness:.32}),sole:S(0x1e140c,{roughness:.9}),hood:S(0x2f5a34,{roughness:.93,map:tx.cloth,bumpMap:tx.cloth,bumpScale:ELF_BS,side:THREE.DoubleSide}),
+  gold:S(0xc89a48,{metalness:.8,roughness:.32}),sole:S(0x1e140c,{roughness:.9}),hood:S(0x1d1c21,{roughness:.93,map:tx.cloth,bumpMap:tx.cloth,bumpScale:ELF_BS,side:THREE.DoubleSide}),
   helm:S(0xa2a8b0,{metalness:.7,roughness:.35}),cap:S(0x6a4428,{roughness:.72,map:tx.leather,bumpMap:tx.leather,bumpScale:ELF_BS,side:THREE.DoubleSide}),
   feather:S(0xeae2d2,{roughness:.8,side:THREE.DoubleSide}),wood:S(0x4a2e18,{roughness:.85,map:tx.leather}),wrap:S(0x2a1a0e,{roughness:.95,map:tx.cloth})};
  return ELF}
 
 function makeElf(){
  const A=elf_assets(),G=A.G,X=A.M,mk=(geo,mat)=>new THREE.Mesh(geo,mat);
- const tunic=M(0x3f6b35,{flatShading:false,roughness:.9,map:A.tx.cloth,bumpMap:A.tx.cloth,bumpScale:ELF_BS,side:THREE.DoubleSide}),
+ const tunic=M(0x1c1b1f,{flatShading:false,roughness:.9,map:A.tx.cloth,bumpMap:A.tx.cloth,bumpScale:ELF_BS,side:THREE.DoubleSide}),
        boot=M(0x3a2616,{flatShading:false,roughness:.7,map:A.tx.leather,bumpMap:A.tx.leather,bumpScale:ELF_BS});
+ const sleeveM=tunic.clone();sleeveM.color.setHex(0x34206e);
  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
  /* legs: hip -> leg (hip joint) -> knee */
  const hip=new THREE.Group();hip.position.y=.86;b.add(hip);
@@ -797,8 +801,8 @@ function makeElf(){
  b.add(mk(G.torso,tunic),mk(G.skirt,tunic),mk(G.neck,X.skin),mk(G.leather,X.leather),mk(G.gold,X.gold),mk(G.cloak,X.cloak));
  /* arms: arm (shoulder pivot, game drives .x) -> sh (fixed slight A-pose splay) -> elbow */
  const arm=s=>{const p=new THREE.Group();p.position.set(.29*s,1.46,0);b.add(p);
-  const sh=new THREE.Group();sh.rotation.set(s>0?0:.275,0,s>0?.06:-.12);p.add(sh);sh.add(mk(G.upperArm,tunic));
-  const e=new THREE.Group();e.position.y=-.27;sh.add(e);e.add(mk(G.foreArm,tunic),mk(G.bracer,X.leather));
+  const sh=new THREE.Group();sh.rotation.set(s>0?0:.275,0,s>0?.06:-.12);p.add(sh);sh.add(mk(G.upperArm,sleeveM));
+  const e=new THREE.Group();e.position.y=-.27;sh.add(e);e.add(mk(G.foreArm,sleeveM),mk(G.bracer,X.leather));
   const h=mk(s>0?G.handL:G.handR,X.skin);h.position.set(.004*s,-.205,0);h.rotation.x=s>0?-.47:-1.0;e.add(h);return [p,e,h]};
  const [armL,elbowL,handL]=arm(1),[armR,elbowR,handR]=arm(-1);
  /* head */
@@ -1545,7 +1549,7 @@ function makePortal(){const g=new THREE.Group();
 function makeItemModel(it){const g=new THREE.Group();
  if(it.k==='weapon'){const w=makeWeapon(it.id);w.rotation.z=PI/2;w.position.set(.55,.05,0);w.scale.setScalar(.85);g.add(w)}
  else if(it.k==='gear'){const G=GEAR[it.id];
-  if(G.s==='head')g.add(put(new THREE.Mesh(new THREE.SphereGeometry(.22,10,8,0,PI*2,0,PI*.5),mc(it.id.indexOf('helm')>=0?0x9aa0a8:it.id==='elven_hood'?0x2f5a34:0x6a4428,{metalness:it.id.indexOf('helm')>=0?.6:0})),0,.02,0));
+  if(G.s==='head')g.add(put(new THREE.Mesh(new THREE.SphereGeometry(.22,10,8,0,PI*2,0,PI*.5),mc(it.id.indexOf('helm')>=0?0x9aa0a8:it.id==='elven_hood'?0x1d1c21:0x6a4428,{metalness:it.id.indexOf('helm')>=0?.6:0})),0,.02,0));
   else if(G.s==='feet'){g.add(put(bx(.16,.22,.3,mc(G.c||0x3a2616)),-.12,.11,0));g.add(put(bx(.16,.22,.3,mc(G.c||0x3a2616)),.12,.11,.05,0,.3))}
   else{g.add(put(bx(.6,.12,.45,mc(G.c||0x6a5a3a)),0,.06,0));g.add(put(bx(.5,.1,.38,mc(G.c||0x6a5a3a)),0,.16,0,0,.3))}}
  else if(it.k==='potion'){const m=mc(it.id==='greater'?0x6a1aff:0xd0201a,{roughness:.2,metalness:.1});g.add(put(sph(.14,m,10,8),0,.15,0));g.add(put(cyl(.045,.05,.14,m),0,.32,0));g.add(put(cyl(.05,.05,.05,mc(0x8a6a3a)),0,.41,0))}
@@ -1567,10 +1571,15 @@ const xpNeed=l=>Math.floor(70*Math.pow(l,1.45));
 const potName=id=>id==='greater'?'Greater Health Potion':'Minor Health Potion';
 const pl={pos:new THREE.Vector3(),yaw:0,vy:0,onGround:true,jumpQ:false,anim:'',animT:0,animDur:1,hitQ:[],cd:{},tcd:{},dashT:0,kbT:0,kb:[0,0],boostT:0,parryT:0,ironT:0,mendT:0,invT:0,torchLit:false,fuel:0,walkPh:0,walkAmp:0,stepT:0,moving:0};
 const elf=makeElf();scene.add(elf.g);
+const elfPot=(()=>{const g=new THREE.Group(),glass=new THREE.MeshStandardMaterial({color:0xd0201a,roughness:.12,metalness:.1,transparent:true,opacity:.88});
+ const bl=new THREE.Mesh(new THREE.SphereGeometry(.058,14,10),glass);bl.scale.set(1,1.08,1);const nk=new THREE.Mesh(new THREE.CylinderGeometry(.018,.024,.075,10),glass);nk.position.y=.075;
+ const ck=new THREE.Mesh(new THREE.CylinderGeometry(.022,.019,.03,8),mc(0x8a6a3a));ck.position.y=.125;g.add(bl,nk,ck);g.userData.glass=glass;g.visible=false;
+ (elf.elbowL||elf.armL).add(g);g.position.set(0,-.3,.05);return g})();
+const DRINK={ax:-1.35,az:-1.15,el:-1.75,et:-.25,hx:-.45,px:.4,pt:.4,pz:1.4};
 try{mon_geo('goblin');mon_geo('orc')}catch(e){console.error(e)}
 function applyLook(){
  const b=P.equip.body,f=P.equip.feet,h=P.equip.head;
- elf.tunic.color.setHex(b?GEAR[b].c:0x3f6b35);elf.boot.color.setHex(f?GEAR[f].c:0x3a2616);
+ elf.tunic.color.setHex(b?GEAR[b].c:0x1c1b1f);elf.boot.color.setHex(f?GEAR[f].c:0x3a2616);
  elf.hood.visible=h==='elven_hood';elf.helm.visible=h==='iron_helm'||h==='warden_helm';elf.cap.visible=h==='leather_cap';
  while(elf.wpn.children.length)elf.wpn.remove(elf.wpn.children[0]);elf.wpn.add(makeWeapon(P.equip.weapon))}
 
@@ -1708,7 +1717,7 @@ function wloc(f,lx,lz){const nx=Math.sin(f.yaw),nz=Math.cos(f.yaw);return [f.x+l
 function gearLayout(pz){const rs=[20].concat(pz.sizes),xs=[0];for(let k=1;k<rs.length;k++)xs.push(xs[k-1]+rs[k-1]+rs[k]-3);
  const span=xs[xs.length-1]+rs[rs.length-1]+rs[0];return {rs,span,xs:xs.map(x=>x+rs[0]-span/2)}}
 function tween(obj,key,to,dur,done){tweens.push({obj,key,from:obj[key],to,t:0,dur,done})}
-function clearWorld(){if(!world)return;hexKill();hitStop=0;if(FX.trail)FX.trail.pts=[];scene.remove(world);world.traverse(o=>{if(o.geometry&&!o.isSprite&&!o.geometry.userData.keep)o.geometry.dispose()});curTex.forEach(t=>t.dispose());curTex=[];world=null;
+function clearWorld(){if(!world)return;hexKill();hitStop=0;KN.list=[];if(FX.trail)FX.trail.pts=[];scene.remove(world);world.traverse(o=>{if(o.geometry&&!o.isSprite&&!o.geometry.userData.keep)o.geometry.dispose()});curTex.forEach(t=>t.dispose());curTex=[];world=null;
  monsters=[];interacts=[];props=[];sconcesW=[];litList=[];waves=[];drops=[];ripples=[];dripPts=[];items3=[];tweens=[];dropPool=[];boss=null}
 
 function buildWorld(){
@@ -1864,6 +1873,7 @@ function strike(m,d){
  if(m.move==='swing'){m.swingT=.25;m.lungeT=.16;SFX.swing();const bonus=m.hexBonus?1.3:1;m.hexBonus=false;
   if(d<=m.range+.65){const a=Math.abs(angDiff(Math.atan2(pl.pos.x-m.x,pl.pos.z-m.z),m.yaw));if(a<1.3)hurtPlayer(m.dmg*bonus,m)}m.cdT=(m.boss?1.0:m.kind==='orc'?1.5:1.15)+Math.random()*.5}
  else if(m.move==='hex'){m.cdT=.5}
+ else if(m.move==='throw'){m.swingT=.25;throwKnives(m);m.cdT=Math.max(m.cdT,.6)}
  else if(m.move==='slam'){m.swingT=.2;SFX.slam();shake=Math.max(shake,.45);spawnWave(m.x,m.z,m.boss?9:5.5,m.dmg*1.1,0xff7a2a);m.cdT=1.5}
  else if(m.move==='charge'){m.charging=.75;const dx=pl.pos.x-m.x,dz=pl.pos.z-m.z,d2=Math.hypot(dx,dz)||1;m.chDir=[dx/d2,dz/d2];m.chHit=false;SFX.growl(true);m.cdT=1.3}
  else if(m.move==='summon'){SFX.growl(false);toast(m.name+' calls for help!','bad');for(let i=0;i<2;i++){let sx=m.x,sz=m.z;for(let k=0;k<10;k++){const a=Math.random()*PI*2,r=2+Math.random()*2,x=m.x+Math.cos(a)*r,z=m.z+Math.sin(a)*r;if(!collides(x,z,.4)&&tl(x)>map.gateX){sx=x;sz=z;break}}const s=spawnMonster('goblin',sx,sz,{summon:true});s.hb.visible=true;m.summoned++}m.cdT=1.2}
@@ -1877,7 +1887,7 @@ function updateMonsters(dt){
    const ds=Math.hypot(pl.pos.x-m.x,pl.pos.z-m.z);if(ds<16){SFX.growl(m.kind==='orc');popup(h.kind==='lava'?'Into the lava!':'Into the chasm!',m.x,floorAt(m.x,m.z)+1.6,m.z,'good');toast(`${m.name} ${h.kind==='lava'?'plunges into the lava':'tumbles into the chasm'}!`,'gold')}continue}}
   if(m.dead){m.deadT+=dt;const k=Math.min(1,m.deadT/.5);m.model.g.rotation.x=-k*PI/2*.92;m.model.g.position.y=floorAt(m.x,m.z)+(m.deadT>2.5?-(m.deadT-2.5)*.5:0);if(m.deadT>4.8&&!m.gone){m.gone=true;world.remove(m.model.g)}continue}
   m.stunT=Math.max(0,m.stunT-dt);m.cdT-=dt;m.ignoreT-=dt;m.swingT=Math.max(0,m.swingT-dt);m.hurtT-=dt;m.specT-=dt;
-  if(m.hexCd!=null)m.hexCd-=dt;m.hexRush=Math.max(0,(m.hexRush||0)-dt);m.flinchT=Math.max(0,(m.flinchT||0)-dt);
+  if(m.hexCd!=null)m.hexCd-=dt;if(m.kind==='goblin')m.throwCd=m.throwCd==null?1+Math.random()*1.5:m.throwCd-dt;m.hexRush=Math.max(0,(m.hexRush||0)-dt);m.flinchT=Math.max(0,(m.flinchT||0)-dt);
   if(m.kbx||m.kbz){moveEnt(m,m.kbx*dt,m.kbz*dt);const dk=Math.exp(-dt*9);m.kbx*=dk;m.kbz*=dk;if(Math.abs(m.kbx)+Math.abs(m.kbz)<.05)m.kbx=m.kbz=0}
   if(m.flashT>0){m.flashT-=dt;if(m.flashT<=0)m.model.skin.emissive.setHex(0)}
   const dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);let moving=0;
@@ -1885,8 +1895,10 @@ function updateMonsters(dt){
    if(m.state==='confused'){m.confT-=dt;if(m.confT<=0)m.state='wander'}
    else if(m.ignoreT<=0&&d<detectR(m)&&los(m.x,m.z,px,pz)){m.state='chase';m.alertT=1.2;SFX.growl(m.kind==='orc')}}
   else if(m.state==='chase'){
-   if(d>22){m.state='wander';m.next=null}
+   if(m.windT>0&&m.move==='throw'){m.windT-=dt;m.yaw=turnTo(m.yaw,Math.atan2(dx,dz),dt*8);if(m.windT<=0)strike(m,d)}
+   else if(d>22){m.state='wander';m.next=null}
    else if(d<4.8){m.yaw=turnTo(m.yaw,Math.atan2(dx,dz),dt*6);if(!modal)openEncounter(m)}
+   else if(canThrow(m,d))startThrow(m);
    else moving=seek(m,px,pz,dt,m.spd)}
   else if(m.state==='dormant'){m.yaw=turnTo(m.yaw,Math.atan2(dx,dz),dt*2);
    if(Math.hypot(m.home.x-m.x,m.home.z-m.z)>.6)moving=seek(m,m.home.x,m.home.z,dt,m.spd*.6);
@@ -1902,6 +1914,7 @@ function updateMonsters(dt){
     if(m.lungeT>0){m.lungeT-=dt;if(d>m.r+.6)moveEnt(m,dx/d*5.5*dt,dz/d*5.5*dt)}
     if(m.windT>0){m.windT-=dt;if(m.windT<=0)strike(m,d)}
     else if(m.kind==='orc'&&!HEX.c&&m.hexCd<=0&&!m.hexRush&&d>1.6&&d<11&&los(m.x,m.z,px,pz))startHex(m);
+    else if(canThrow(m,d))startThrow(m);
     else if(d>m.range&&!(m.boss&&m.specT<=0&&d<12)){moving=seek(m,px,pz,dt,m.spd*(m.hexRush>0?1.7:1.1))}
     else if(m.cdT<=0||m.hexBonus)startWind(m)}}
   for(const o of monsters){if(o===m||o.dead)continue;const ex=m.x-o.x,ez=m.z-o.z,e=Math.hypot(ex,ez),mn=m.r+o.r;if(e<mn&&e>.001){const p=(mn-e)*.5;moveEnt(m,ex/e*p,ez/e*p)}}
@@ -1959,7 +1972,7 @@ const TRAIL_N=12,TIP_Y={spear:1.86,sword:1.34,axe:1.0,glaive:2.3},trailA=new THR
 function trailInit(){const g=new THREE.BufferGeometry(),idx=[];for(let i=0;i<TRAIL_N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(idx);
  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TRAIL_N*6),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(TRAIL_N*6),3));
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.frustumCulled=false;m.visible=false;scene.add(m);FX.trail={m,pts:[]}}
-function updateTrail(){if(!FX.trail)trailInit();const T=FX.trail,on=pl.animT>0&&pl.anim&&pl.anim!=='parry'&&elf.g.visible;
+function updateTrail(){if(!FX.trail)trailInit();const T=FX.trail,on=pl.animT>0&&pl.anim&&pl.anim!=='parry'&&pl.anim!=='drink'&&elf.g.visible;
  if(on){const ty=TIP_Y[WEAP[P.equip.weapon].k]||1.5;elf.wpn.updateMatrixWorld(true);trailA.set(0,ty,0).applyMatrix4(elf.wpn.matrixWorld);trailB.set(0,ty*.5,0).applyMatrix4(elf.wpn.matrixWorld);
   T.pts.unshift([trailA.x,trailA.y,trailA.z,trailB.x,trailB.y,trailB.z]);if(T.pts.length>TRAIL_N)T.pts.length=TRAIL_N}
  else if(T.pts.length)T.pts.pop();
@@ -1971,7 +1984,7 @@ function updateTrail(){if(!FX.trail)trailInit();const T=FX.trail,on=pl.animT>0&&
 function updateFx(dt){
  for(let i=FX.sparks.length-1;i>=0;i--){const p=FX.sparks[i],s=p.s;p.t+=dt;p.vy-=(p.blood?11:7)*dt;s.position.x+=p.vx*dt;s.position.y+=p.vy*dt;s.position.z+=p.vz*dt;const k=1-p.t/p.life;
   if(k<=0||s.position.y<floorAt(s.position.x,s.position.z)){scene.remove(s);FX.sparks.splice(i,1);continue}s.scale.setScalar(p.sz*(.35+.65*k))}
- updateTrail();updateHex(dt)}
+ updateTrail();updateHex(dt);updateKnives(dt)}
 function impactFx(m,heavy,crit){const dx=m.x-pl.pos.x,dz=m.z-pl.pos.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,hx=m.x-ux*m.r*.8,hz=m.z-uz*m.r*.8,hy=floorAt(m.x,m.z)+.95*m.sc;
  spawnSparks(hx,hy,hz,heavy||crit?12:7,0xffd9a0,3.5,false,[-ux,-uz]);spawnSparks(hx,hy,hz,heavy?9:5,m.kind==='orc'?0x3a0806:0x4a0a06,2.4,true,[ux,uz]);
  addHitStop(heavy?.12:crit?.09:.055);shake=Math.max(shake,heavy?.22:crit?.16:.09)}
@@ -2010,6 +2023,30 @@ function updateHex(dt){const c=HEX.c;if(!c)return;c.t+=dt;const m=c.m,now=c.t;
  else if(c.state==='trap'){c.trapT-=dt;const w=Math.min(1,(c.t-c.form)/.18);c.wall.scale.y=w;c.wall.material.opacity=(.55+.2*Math.sin(now*11))*w;c.disc.material.opacity=.95;c.disc.rotation.z+=dt*1.2;
   c.wall.material.map.offset.x+=dt*.25;hexL.intensity=2.6+.6*Math.sin(now*9);if(c.trapT<=0||m.dead||m.fallT!=null)hexEnd('free')}
  else{c.f-=dt;const k=Math.max(0,c.f/.45);c.disc.material.opacity*=k>0?.9:0;c.wall.material.opacity*=k>0?.85:0;c.wall.scale.y=Math.max(.01,c.wall.scale.y*k);hexL.intensity*=.85;if(c.f<=0)hexKill()}}
+/* goblin throwing daggers: a short overhand wind-up, then a spinning blade that sticks where it lands; Parry knocks it away */
+const KN={list:[],geo:null,told:false};
+function knifeGeo(){if(KN.geo)return KN.geo;const blade=new THREE.ConeGeometry(.04,.28,4);blade.scale(1,1,.35);blade.translate(0,.18,0);
+ const grip=new THREE.CylinderGeometry(.018,.021,.12,6);grip.translate(0,-.02,0);const guard=new THREE.BoxGeometry(.1,.02,.03);guard.translate(0,.045,0);
+ [blade,grip,guard].forEach(g=>g.userData.keep=1);KN.geo={blade,grip,guard};return KN.geo}
+function makeKnife(){const G=knifeGeo(),g=new THREE.Group();g.add(new THREE.Mesh(G.blade,mc(0xc4c8d0,{metalness:.85,roughness:.28})),new THREE.Mesh(G.grip,mc(0x3a2614)),new THREE.Mesh(G.guard,mc(0x6a6458,{metalness:.6,roughness:.4})));return g}
+function canThrow(m,d){return m.kind==='goblin'&&m.throwCd!=null&&m.throwCd<=0&&d>3.6&&d<13&&los(m.x,m.z,pl.pos.x,pl.pos.z)}
+function startThrow(m){m.move='throw';m.windT=m.windMax=m.boss?.6:.5;m.throwCd=(m.boss?4:3.5)+Math.random()*2}
+function throwKnives(m){const fy=floorAt(m.x,m.z),sx=m.x+Math.sin(m.yaw)*.35*m.sc,sz=m.z+Math.cos(m.yaw)*.35*m.sc,sy=fy+1.2*m.sc,n=m.boss?3:1;SFX.throwK();
+ for(let i=0;i<n;i++){const dx=pl.pos.x-sx,dz=pl.pos.z-sz,dh=Math.hypot(dx,dz)||1,a=Math.atan2(dx,dz)+(i-(n-1)/2)*.2+(Math.random()-.5)*.05,spd=15,T=dh/spd;
+  const o=new THREE.Group(),k=makeKnife();o.add(k);o.position.set(sx,sy,sz);o.rotation.y=a;world.add(o);
+  KN.list.push({o,k,vx:Math.sin(a)*spd,vz:Math.cos(a)*spd,vy:(pl.pos.y+1.05-sy)/T+3*T,dmg:m.dmg*.75,st:'fly',t:0})}}
+function updateKnives(dt){for(let i=KN.list.length-1;i>=0;i--){const q=KN.list[i],o=q.o;q.t+=dt;
+ if(q.st==='fly'){q.vy-=6*dt;const nx=o.position.x+q.vx*dt,ny=o.position.y+q.vy*dt,nz=o.position.z+q.vz*dt,hy=ny-pl.pos.y;q.k.rotation.x+=dt*22;
+  if(Math.hypot(pl.pos.x-nx,pl.pos.z-nz)<.42&&hy>.15&&hy<1.85&&P.hp>0){
+   if(pl.parryT>0){pl.parryT=0;SFX.parry();popup('Deflected',pl.pos.x,pl.pos.y+2,pl.pos.z,'good');spawnSparks(nx,ny,nz,10,0xfff0c0,4);addHitStop(.07);q.st='drop';q.vx*=-.25;q.vz*=-.25;q.vy=2.5;continue}
+   hurtPlayer(q.dmg,null);spawnSparks(nx,ny,nz,4,0x5a0a06,2,true);world.remove(o);KN.list.splice(i,1);
+   if(!KN.told){KN.told=true;toast('Goblins hurl daggers from range. Sidestep them, or Parry (Q) to knock them away.','bad')}continue}
+  if(solidAt(nx,nz)){o.position.set(nx-q.vx*dt*.7,ny,nz-q.vz*dt*.7);q.st='stuck';q.t=0;q.k.rotation.x=PI/2;SFX.thunk();continue}
+  const fy=floorAt(nx,nz);if(ny<=fy+.05){o.position.set(nx,fy+.07,nz);q.st='stuck';q.t=0;q.k.rotation.x=PI*.72;continue}
+  if(q.t>3){world.remove(o);KN.list.splice(i,1);continue}
+  o.position.set(nx,ny,nz)}
+ else if(q.st==='drop'){q.vy-=14*dt;o.position.x+=q.vx*dt;o.position.y+=q.vy*dt;o.position.z+=q.vz*dt;q.k.rotation.x+=dt*14;const fy=floorAt(o.position.x,o.position.z);if(o.position.y<=fy+.07){o.position.y=fy+.07;q.k.rotation.x=PI/2;q.st='stuck';q.t=0}}
+ else if(q.t>2.5){world.remove(o);KN.list.splice(i,1)}}}
 function hexClamp(){const c=HEX.c;if(!c||c.state!=='trap')return;const dx=pl.pos.x-c.x,dz=pl.pos.z-c.z,d=Math.hypot(dx,dz),lim=c.R-.4;
  if(d>lim){pl.pos.x=c.x+dx/d*lim;pl.pos.z=c.z+dz/d*lim}}
 
@@ -2063,11 +2100,13 @@ function allSkills(){const a=[];ATT_ORDER.forEach(id=>a.push(['a',id,ATT[id].lv]
 function checkUnlocks(){allSkills().forEach(([k,id,lv])=>{if(lv<=P.lvl)learn(k,id)});rebuildBar()}
 function learnScroll(){const nxt=allSkills().find(([k,id])=>!(k==='a'?P.learned:k==='t'?P.techs:P.stances).includes(id));
  if(nxt){toast('The scroll’s ancient words sink into your mind…','gold');learn(nxt[0],nxt[1]);rebuildBar()}else{P.coins+=60;toast('You already know every technique. The scroll sells for 60 gold.')}}
-function useTech(id){if(!P.techs.includes(id))return;if((pl.tcd[id]||0)>0){toast(TECH[id].n+' is not ready yet.');return}pl.tcd[id]=TECH[id].cd;
+function useTech(id){if(!P.techs.includes(id))return;if(pl.anim==='drink'&&pl.animT>0)return;if((pl.tcd[id]||0)>0){toast(TECH[id].n+' is not ready yet.');return}pl.tcd[id]=TECH[id].cd;
  if(id==='parry'){pl.parryT=1.0;pl.anim='parry';pl.animT=pl.animDur=.35;SFX.parry()}
  if(id==='mend'){pl.mendT=5;SFX.solve();toast('Elven Mend: your wounds begin to close.')}
  if(id==='iron'){pl.ironT=8;SFX.slam();toast('Iron Skin! Blows glance off you.')}}
-function drink(kind){if(!kind)kind=P.potions.minor>0?'minor':'greater';if(!P.potions[kind]){toast('You have no health potions.');return}if(P.hp>=maxHp()){toast('You are already at full health.');return}P.potions[kind]--;heal(kind==='greater'?80:35);SFX.pick()}
+function drink(kind){if(!kind)kind=P.potions.minor>0?'minor':'greater';if(!P.potions[kind]){toast('You have no health potions.');return}if(P.hp>=maxHp()){toast('You are already at full health.');return}
+ if(pl.anim==='drink'&&pl.animT>0)return;
+ P.potions[kind]--;pl.hitQ=[];pl.anim='drink';pl.animT=pl.animDur=1.15;pl.drinkKind=kind;pl.drinkDone=false;elfPot.userData.glass.color.setHex(kind==='greater'?0x6a1aff:0xd0201a);SFX.pick()}
 function toggleTorch(){if(pl.torchLit){pl.torchLit=false;toast('You snuff out your torch.');return}
  if(pl.fuel<=0){if(P.torches<=0){toast('You have no torches. Take one from a wall sconce or loot one from the dead.');return}P.torches--;pl.fuel=TORCH_FUEL}
  pl.torchLit=true;SFX.crackle(1);toast('Torch lit.')}
@@ -2107,7 +2146,7 @@ function threat(m){const W=WEAP[P.equip.weapon],hits=m.hp/(W.dmg*STANCE[P.stance
 function openEncounter(m){encM=m;
  $('ek').textContent=m.boss?'The warden of this maze':m.kind==='orc'?'An orc blocks your path':'A goblin creeps closer';
  $('en').textContent=m.name;
- $('ed').textContent=`${m.boss?'Boss':m.kind==='orc'?'Orc':'Goblin'} · ${Math.ceil(m.hp)} health · strikes for about ${Math.round(m.dmg)}${m.boss?' · beware its ground slam: jump with Shift'+(m.kind==='orc'?' · it casts binding circles':''):m.kind==='orc'?' · its slam sends a shockwave: jump it · it casts binding circles: step out before they close':''}`;
+ $('ed').textContent=`${m.boss?'Boss':m.kind==='orc'?'Orc':'Goblin'} · ${Math.ceil(m.hp)} health · strikes for about ${Math.round(m.dmg)}${m.boss?' · beware its ground slam: jump with Shift'+(m.kind==='orc'?' · it casts binding circles':''):m.kind==='orc'?' · its slam sends a shockwave: jump it · it casts binding circles: step out before they close':' · it hurls daggers from range: sidestep or parry them'}`;
  const t=threat(m);$('et').textContent=t[0];$('et').className=t[1];
  $('efl').textContent=`Flee (${Math.round(fleeChance(m)*100)}% chance)`;
  SFX.growl(m.kind==='orc'||m.boss);openModal('enc')}
@@ -2230,7 +2269,7 @@ function menuAct(a){const [k,v]=a.split(':');
  else if(k==='att'){P.attack=v;rebuildBar()}
  else if(k==='st'){P.stance=v;toast(STANCE[v].n+' taken.')}
  else if(k==='tech'){closeModal();useTech(v);return}
- else if(k==='pot')drink(v);
+ else if(k==='pot'){closeModal();drink(v);return}
  else if(k==='torch')toggleTorch();
  else if(k==='eqw'){P.equip.weapon=v;applyLook()}
  else if(k==='eqg'){const g=GEAR[v];P.equip[g.s]=P.equip[g.s]===v?null:v;P.hp=Math.min(P.hp,maxHp());applyLook()}
@@ -2301,6 +2340,7 @@ function updatePlayer(dt){
  if(pl.onGround&&!hh&&!map.holes.has(tl(pl.pos.z)*map.GW+tl(pl.pos.x)))pl.safe={x:pl.pos.x,z:pl.pos.z};
  if(pl.pos.y<floorAt(pl.pos.x,pl.pos.z)-1.4){pitFall(pl.lastHole);return}
  if(pl.animT>0)pl.animT-=dt;
+ if(pl.anim==='drink'&&!pl.drinkDone&&(pl.animT<=0||1-pl.animT/pl.animDur>=.55)){pl.drinkDone=true;heal(pl.drinkKind==='greater'?80:35);SFX.gulp()}
  for(let i=pl.hitQ.length-1;i>=0;i--){const h=pl.hitQ[i];h.t-=dt;if(h.t<=0){pl.hitQ.splice(i,1);resolveHit(h.a)}}
  if(mouseHeld)tryAttack(P.attack,true);
  if(pl.moving&&pl.onGround){pl.stepT-=dt;if(pl.stepT<=0){pl.stepT=.36;SFX.step()}}
@@ -2337,6 +2377,10 @@ function animElf(dt){const e=elf;
  if(stance>0&&pl.onGround&&pl.walkAmp<.4){const st=stance*(1-pl.walkAmp/.4);e.legL.rotation.x=lerp(e.legL.rotation.x,-.42,st);e.legR.rotation.x=lerp(e.legR.rotation.x,.32,st);
   if(e.kneeL){e.kneeL.rotation.x=lerp(e.kneeL.rotation.x,.38,st);e.kneeR.rotation.x=lerp(e.kneeR.rotation.x,.3,st)}}
  if(e.elbowR&&pl.animT>0)e.elbowR.rotation.x=elR;
+ if(pl.anim==='drink'&&pl.animT>0){const p=1-pl.animT/pl.animDur,u=sm01(p/.28)*(1-sm01((p-.8)/.2)),tip=sm01((p-.3)/.15)*(1-sm01((p-.72)/.12));
+  e.armL.rotation.x=lerp(e.armL.rotation.x,DRINK.ax,u);e.armL.rotation.z=DRINK.az*u;if(e.elbowL)e.elbowL.rotation.x=DRINK.el*u+DRINK.et*tip;
+  e.head.rotation.x=DRINK.hx*tip;elfPot.rotation.set(DRINK.px+DRINK.pt*tip,0,DRINK.pz);elfPot.visible=u>.04}
+ else{e.armL.rotation.z=0;e.head.rotation.x=0;elfPot.visible=false}
  e.wpn.rotation.x=wrx;e.wpn.position.set(wx,wy,wz);e.armR.rotation.x=arx;
  e.g.position.copy(pl.pos);e.g.rotation.y=pl.yaw}
 
@@ -2360,7 +2404,7 @@ function updateLights(t){const px=pl.pos.x,pz=pl.pos.z;
  for(let i=0;i<pool.length;i++){const l=pool[i],s=litList[i];if(s&&s.d2<1100){l.position.set(s.lx,s.ly||2.45,s.lz);l.intensity=(def.dark?2.0:2.4)*(.82+.18*Math.sin(t*13+s.ph)*Math.sin(t*4.7+s.ph*2))}else l.intensity=0}
  for(const s of litList)if(s.d2<1600)flick(s.flame,t,s.ph);
  if(pl.torchLit){elf.flame.getWorldPosition(tmpV);ptl.position.copy(tmpV);ptl.intensity=2.7*(.86+.14*Math.sin(t*15)*Math.sin(t*6.1));flick(elf.flame,t,1)}else ptl.intensity=0;
- elf.torchG.visible=pl.torchLit;
+ elf.torchG.visible=pl.torchLit&&!(pl.anim==='drink'&&pl.animT>0);
  if(map.portalActive){portalL.intensity=2.6+Math.sin(t*3)*.6;portalObj.disc.material.opacity=Math.min(1,portalObj.disc.material.opacity+.02);portalObj.disc.rotation.z=-t*1.4}
  if(litList.length&&litList[0].d2<20&&Math.random()<.04)SFX.crackle(1-litList[0].d2/20)}
 const ripMatBase=new THREE.MeshBasicMaterial({color:0x9ab8c8,transparent:true,opacity:.5,depthWrite:false});
@@ -2600,7 +2644,7 @@ function buildTraps(){
  T.mPitLava=lm(0x1e1612,{map:T.stoneTex,emissive:0xffffff,emissiveMap:T.gradLava,side:THREE.BackSide});
  T.mPitDark=lm(hexOf(def.pal,1.1),{map:T.gradDark,side:THREE.BackSide});
  for(const t of trapList){
-  t.fy=floorAt(t.x,t.z);t.ceil=WH-t.fy;t.heat=0;t.lx=t.lz=99;t.d2=1e9;t.ph=0;
+  t.fy=floorAt(t.x,t.z);t.ceil=WH-t.fy;t.heat=0;t.lx=t.lz=99;t.d2=1e9;if(t.phase==null)t.phase=t.ph||0;t.ph=0;
   const g=new THREE.Group();g.position.set(t.x,0,t.z);if(t.rot)g.rotation.y=PI/2;world.add(g);t.g=g;
   switch(t.type){
    case'spikes':trapBuildSpikes(t,g,T);break;case'lava':trapBuildLava(t,g,T);break;case'crumble':trapBuildCrumble(t,g,T);break;
@@ -2618,7 +2662,7 @@ function trapBuildLava(t,g,T){const L=t.L;
  t.seam=new THREE.Mesh(trapMerge([{g:new THREE.PlaneGeometry(.09,L),m:trapMx(0,.012,0,-PI/2)},{g:new THREE.PlaneGeometry(4,.07),m:trapMx(0,.012,L/2-.035,-PI/2)},{g:new THREE.PlaneGeometry(4,.07),m:trapMx(0,.012,-L/2+.035,-PI/2)}]),t.seamM);g.add(t.seam);
  t.glow=new THREE.Sprite(T.lavaGlow);t.glow.position.y=.1;t.glow.visible=false;g.add(t.glow);
  t.parts=trapParts(g,T.emberMat,12);
- t.st='closed';t.o=0;t.tm=t.mode==='step'?0:.5+t.ph*3;t.pit.visible=t.lava.visible=false}
+ t.st='closed';t.o=0;t.tm=t.mode==='step'?0:.5+t.phase*3;t.pit.visible=t.lava.visible=false}
 function trapBuildCrumble(t,g,T){const L=t.L;
  t.pit=new THREE.Mesh(new THREE.BoxGeometry(4,6,L),T.mPitDark);t.pit.position.y=-3;g.add(t.pit);
  const bot=new THREE.Mesh(new THREE.PlaneGeometry(4,L),T.voidMat);bot.rotation.x=-PI/2;bot.position.y=-2.9;t.pit.add(bot);
@@ -2646,14 +2690,14 @@ function trapBuildCrusher(t,g,T){
  const sh=new THREE.Mesh(T.shadowGeo,t.shM);sh.position.y=.016;g.add(sh);
  t.yUp=Math.max(2,t.ceil-1.45);t.yb=t.yUp;t.blk.position.y=t.yb;t.vy=0;
  t.parts=trapParts(g,T.dustMat,12);
- t.st='up';t.tm=.5+t.ph*2.5;t.hitDone=false}
+ t.st='up';t.tm=.5+t.phase*2.5;t.hitDone=false}
 function trapBuildFlame(t,g,T){const s=t.side,ry=s>0?PI:0;
  const so=new THREE.Mesh(T.shadowGeo,T.sootMat);so.position.y=.014;g.add(so);
  t.jets=[];t.pilots=[];
  for(const jz of [-.6,.6]){g.add(put(new THREE.Mesh(T.nozzleGeo,T.bronze),s*2,1.0,jz,0,ry));
   const pi=new THREE.Sprite(T.pilotMat);pi.position.set(s*1.62,1.0,jz);pi.scale.set(.2,.2,1);g.add(pi);t.pilots.push(pi);
   for(let i=0;i<8;i++){const f=i/7,x=s*(1.72-f*3.6),a=new THREE.Sprite(T.fireMat),c=new THREE.Sprite(flameMat);a.position.set(x,1.0,jz);c.position.set(x,1.0,jz);a.visible=c.visible=false;g.add(a,c);t.jets.push({s:a,c,f,base:.6+f*.55})}}
- t.st='rest';t.tm=.4+t.ph*t.rest;t.cd=0;t.bt=0}
+ t.st='rest';t.tm=.4+t.phase*t.rest;t.cd=0;t.bt=0}
 
 /* ---- runtime helpers ---- */
 function trapLocal(t){const dx=pl.pos.x-t.x,dz=pl.pos.z-t.z;if(t.rot){t.lx=-dz;t.lz=dx}else{t.lx=dx;t.lz=dz}t.d2=dx*dx+dz*dz;t.ph=pl.pos.y-t.fy}
@@ -2695,7 +2739,7 @@ function trapUpdLava(t,dt,near,v,T){
  const jit=warn?(Math.random()-.5)*.03:0,e=t.o*t.o*(3-2*t.o);
  t.hA.position.x=-1-2.05*e+jit;t.hB.position.x=1+2.05*e-jit;t.hA.visible=t.hB.visible=t.o<.999;
  t.pit.visible=t.lava.visible=t.o>.001||warn>0;
- t.seam.visible=t.o<.03;t.seamM.opacity=warn?.5+.45*Math.abs(Math.sin(T.time*16)):(step?.1:.16)+.06*Math.sin(T.time*2+t.ph*6);
+ t.seam.visible=t.o<.03;t.seamM.opacity=warn?.5+.45*Math.abs(Math.sin(T.time*16)):(step?.1:.16)+.06*Math.sin(T.time*2+t.phase*6);
  t.glow.visible=t.o>.02;if(t.glow.visible){const s=5*t.o;t.glow.scale.set(s,s*.8,1)}
  if(t.o>.05){if(Math.random()<dt*16*t.o)trapEmit(t.parts,(Math.random()-.5)*3.6,-2.2,(Math.random()-.5)*(t.L-.2),(Math.random()-.5)*.3,1.2+Math.random()*1.6,(Math.random()-.5)*.3,1.4+Math.random()*1.2,.09+Math.random()*.1,0);
   if(Math.random()<dt*2.5*t.o)trapSfx('bubble',v);if(Math.random()<dt*.5*t.o)trapSfx('hiss',v)}}
@@ -2729,7 +2773,7 @@ function trapUpdDarts(t,dt,near,v){
   else if(d.st==='stuck'){d.tm-=dt;if(d.tm<=0){d.st='off';d.m.visible=false}}
   if(d.m.visible)d.m.position.set(d.x,.7,d.z)}}
 function trapUpdBlade(t,dt,near,v,T){
- const a=T.time*2*PI/t.per+t.ph*2*PI,th=t.A*Math.sin(a),dth=Math.cos(a);
+ const a=T.time*2*PI/t.per+t.phase*2*PI,th=t.A*Math.sin(a),dth=Math.cos(a);
  t.piv.rotation.z=th;
  const xb=t.Lc*Math.sin(th),yc=t.pivY-t.Lc*Math.cos(th);t.cd-=dt;
  if(t.cd<=0&&Math.abs(t.lz)<.42&&Math.abs(t.lx-xb)<.75&&t.ph<yc+.3&&t.ph>yc-2.35&&t.ph>-.3){t.cd=1;if(trapHurt('blade',1.1)){trapKick(t,(dth>=0?1:-1)*4,(t.lz>=0?1:-1)*6);shake=Math.max(shake,.3)}}
