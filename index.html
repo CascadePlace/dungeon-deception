@@ -62,6 +62,12 @@ body.touch #lockhint{display:none}
 .slot .n{position:relative;font-size:12px;line-height:1.1}
 .slot.on{border-color:var(--ember);box-shadow:0 0 0 1px var(--ember),0 0 14px rgba(255,138,42,.35)}
 .slot.tech .k{color:#9fd6ff}
+.slot.spell .k{color:#c8b0ff}
+.slot.spell .mc{position:absolute;top:4px;right:6px;font-size:10.5px;font-weight:700;color:#8fc0ff}
+.slot.spell.low{opacity:.5;filter:grayscale(.75)}
+.bar.mp{height:11px}
+.bar.mp i{background:linear-gradient(#6ab4ff,#1d3f9a)}
+.bar.mp span{font-size:9.5px;line-height:9px}
 #toasts{top:calc(118px + var(--sat));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:min(520px,60vw)}
 .toast{padding:7px 14px;background:var(--panel);border:1px solid var(--edge);border-radius:6px;font-size:15px;text-align:center;animation:tin 3.8s forwards}
 .toast.gold{border-color:var(--gold);color:#ffe2a6}
@@ -197,6 +203,8 @@ body.touch #stats{width:min(40vw,230px);padding:5px 7px}
 body.touch #stats .who{font-size:12px;margin-bottom:2px}
 body.touch #stats .bar{height:12px;margin-top:3px}
 body.touch #stats .bar.xp{height:4px}
+body.touch #stats .bar.mp{height:9px}
+body.touch #stats .bar.mp span{font-size:8px;line-height:7px}
 body.touch #stats .bar span{font-size:9.5px;line-height:10px}
 body.touch #stats .row{font-size:11px;gap:1px 8px;margin-top:4px}
 body.touch #buffs{margin-top:4px;gap:3px}
@@ -221,8 +229,9 @@ body.touch #lore{bottom:calc(226px + var(--sab))}
   <div id="stats" class="plate hud">
     <div class="who"><span class="cz">Elf Ranger</span><span id="plv" class="cz">Lv 1</span></div>
     <div class="bar"><i id="hpb"></i><span id="hpt">100 / 100</span></div>
+    <div class="bar mp" id="mpw" hidden><i id="mpb"></i><span id="mpt"></span></div>
     <div class="bar xp"><i id="xpb"></i></div>
-    <div class="row"><span>Gold <b id="coins">0</b></span><span>Draughts <b id="pots">0</b></span><span>Torches <b id="tch">0</b></span></div>
+    <div class="row"><span>Gold <b id="coins">0</b></span><span>Potions <b id="pots">0</b></span><span>Torches <b id="tch">0</b></span></div>
     <div id="buffs"></div>
   </div>
   <div id="obj" class="plate hud">
@@ -249,10 +258,11 @@ body.touch #lore{bottom:calc(226px + var(--sab))}
       <tr><td>Arrow keys</td><td>Up and Down go forth and back, Left and Right step aside</td></tr>
       <tr><td>Shift</td><td>Leap (o’er shockwaves)</td></tr>
       <tr><td>Left click</td><td>Strike with thy chosen attack (hold to keep smiting)</td></tr>
-      <tr><td>Right click</td><td>Thy satchel: attacks, defence, draughts, plunder and garb</td></tr>
+      <tr><td>Right click</td><td>Thy satchel: attacks, defence, potions, weapons and loot</td></tr>
       <tr><td>Enter</td><td>Plunder, take up, pull levers, press bricks, read altars</td></tr>
       <tr class="x"><td>1–6 · Q E R</td><td>Swift keys: choose an attack · parry, mend, iron skin</td></tr>
-      <tr class="x"><td>T · P</td><td>Kindle or snuff a torch · quaff a healing draught</td></tr>
+      <tr class="x"><td>T · P · M</td><td>Kindle or snuff a torch · quaff a health potion · silence or summon the minstrels</td></tr>
+      <tr class="x"><td>Z X C V</td><td>Cast thy spells: forcefield, light, wormhole, mirror (learnt as thou growest)</td></tr>
     </table>
   </div>
 </div>
@@ -271,7 +281,7 @@ body.touch #lore{bottom:calc(226px + var(--sab))}
   <div class="card wide">
     <div class="mhead"><h2>Satchel &amp; Skills</h2><button class="btn sm" data-a="close">Close</button></div>
     <p id="mstats" class="sub"></p>
-    <div class="tabs" id="mtabs"><button data-a="tab:combat">Attacks</button><button data-a="tab:defense">Defence</button><button data-a="tab:potions">Draughts</button><button data-a="tab:gear">Plunder &amp; Garb</button></div>
+    <div class="tabs" id="mtabs"><button data-a="tab:combat">Attacks</button><button data-a="tab:defense">Defence</button><button data-a="tab:potions">Potions</button><button data-a="tab:gear">Weapons &amp; Loot</button><button data-a="tab:spells">Spells</button></div>
     <div id="mbody"></div>
     <p class="sub">Right-click or Esc to close. The dungeon holdeth its breath whilst this lieth open.</p>
   </div>
@@ -293,7 +303,7 @@ body.touch #lore{bottom:calc(226px + var(--sab))}
 
 <div id="touch" hidden>
   <div class="joy" id="joy" role="application" aria-label="Movement joystick"><div class="joyk" id="joyk"></div></div>
-  <div class="tact"><button data-t="use">Enter</button><button data-t="menu">Menu</button><button data-t="jump">Jump</button><button data-t="atk">Attack</button></div>
+  <div class="tact"><button data-t="use">Enter</button><button data-t="menu">Menu</button><button data-t="jump">Jump</button><button data-t="atk">Attack</button><button data-t="spell" hidden>Spell</button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1604,13 +1614,13 @@ function makeItemModel(it){const g=new THREE.Group();
 
 /* ---------- player data ---------- */
 let P=null,levelStartP=null,runSeed=1,li=0,def=LV[0],map=null,world=null,curTex=[],wallMat=null;
-function newPlayer(){return {lvl:1,xp:0,hp:100,coins:0,potions:{minor:2,greater:0},torches:1,weapons:['wood_spear','flame_torch'],gear:[],equip:{weapon:'wood_spear',head:null,body:null,feet:null},learned:['thrust'],techs:[],stances:['balanced','guarded'],attack:'thrust',stance:'balanced',kills:0}}
+function newPlayer(){return {lvl:1,xp:0,hp:100,coins:0,potions:{minor:2,greater:0},torches:1,weapons:['wood_spear','flame_torch'],gear:[],equip:{weapon:'wood_spear',head:null,body:null,feet:null},learned:['thrust'],techs:[],stances:['balanced','guarded'],attack:'thrust',stance:'balanced',kills:0,spells:[]}}
 const SLOTS=['head','body','feet'];
 const armor=()=>SLOTS.reduce((s,k)=>s+(P.equip[k]?GEAR[P.equip[k]].ar:0),0);
 const gearSpd=()=>1+SLOTS.reduce((s,k)=>s+((P.equip[k]&&GEAR[P.equip[k]].spd)||0),0);
 const maxHp=()=>100+(P.lvl-1)*15+SLOTS.reduce((s,k)=>s+((P.equip[k]&&GEAR[P.equip[k]].hp)||0),0);
 const xpNeed=l=>Math.floor(70*Math.pow(l,1.45));
-const potName=id=>id==='greater'?'Greater Healing Draught':'Lesser Healing Draught';
+const potName=id=>id==='greater'?'Greater Health Potion':'Minor Health Potion';
 const pl={pos:new THREE.Vector3(),yaw:0,vy:0,onGround:true,jumpQ:false,anim:'',animT:0,animDur:1,hitQ:[],cd:{},tcd:{},dashT:0,kbT:0,kb:[0,0],boostT:0,parryT:0,ironT:0,mendT:0,invT:0,torchLit:false,fuel:0,walkPh:0,walkAmp:0,stepT:0,moving:0};
 const elf=makeElf();scene.add(elf.g);
 const elfPot=(()=>{const g=new THREE.Group(),glass=new THREE.MeshStandardMaterial({color:0xd0201a,roughness:.12,metalness:.1,transparent:true,opacity:.88});
@@ -1759,7 +1769,7 @@ function wloc(f,lx,lz){const nx=Math.sin(f.yaw),nz=Math.cos(f.yaw);return [f.x+l
 function gearLayout(pz){const rs=[20].concat(pz.sizes),xs=[0];for(let k=1;k<rs.length;k++)xs.push(xs[k-1]+rs[k-1]+rs[k]-3);
  const span=xs[xs.length-1]+rs[rs.length-1]+rs[0];return {rs,span,xs:xs.map(x=>x+rs[0]-span/2)}}
 function tween(obj,key,to,dur,done){tweens.push({obj,key,from:obj[key],to,t:0,dur,done})}
-function clearWorld(){if(!world)return;hexKill();hitStop=0;KN.list=[];if(FX.trail)FX.trail.pts=[];scene.remove(world);world.traverse(o=>{if(o.geometry&&!o.isSprite&&!o.geometry.userData.keep)o.geometry.dispose()});curTex.forEach(t=>t.dispose());curTex=[];world=null;
+function clearWorld(){if(!world)return;hexKill();spellsClear();hitStop=0;KN.list=[];if(FX.trail)FX.trail.pts=[];scene.remove(world);world.traverse(o=>{if(o.geometry&&!o.isSprite&&!o.geometry.userData.keep)o.geometry.dispose()});curTex.forEach(t=>t.dispose());curTex=[];world=null;
  monsters=[];interacts=[];props=[];sconcesW=[];litList=[];waves=[];drops=[];ripples=[];dripPts=[];items3=[];tweens=[];dropPool=[];boss=null}
 
 function buildWorld(){
@@ -1840,7 +1850,7 @@ function buildWorld(){
  for(const d of Mp.drips){dripPts.push({x:d.x,z:d.z,t:d.t,fy:floorAt(d.x,d.z)});const st=put(cone(.07,.34,stM,5),d.x,WH-.17,d.z,PI);st.userData.noLift=1;world.add(st);const p=new THREE.Mesh(new THREE.CircleGeometry(.4+R()*.5,18),pudM);p.rotation.x=-PI/2;p.position.set(d.x,.012,d.z);world.add(p)}
  // monsters
  for(const m of Mp.mons)spawnMonster(m.kind,m.x,m.z,{});
- boss=spawnMonster(def.boss.k,Mp.bossHome.x,Mp.bossHome.z,{boss:def.boss});boss.yaw=-PI/2;
+ boss=spawnMonster(def.boss.k,Mp.bossHome.x,Mp.bossHome.z,{boss:def.boss});boss.yaw=-PI/2;spawnGuards();
  // level modules: booby traps and themed decor
  if(typeof buildTraps==='function'){try{buildTraps()}catch(e){console.error(e)}}
  if(typeof buildDecor==='function'){try{buildDecor()}catch(e){console.error(e)}}
@@ -1923,6 +1933,7 @@ function strike(m,d){
 function updateMonsters(dt){
  const px=pl.pos.x,pz=pl.pos.z;
  for(const m of monsters){
+  if(m.swT!=null)continue;
   if(m.fallT!=null&&!m.dead){m.fallT+=dt;m.fallV+=19*dt;m.fallY-=m.fallV*dt;const g=m.model.g;g.position.y=floorAt(m.x,m.z)+m.fallY;g.rotation.x=-Math.min(1,m.fallT*2.2)*.9;g.rotation.z=Math.sin(m.fallT*9)*.25;
    if(m.fallT>1.1){killMonster(m,true);m.gone=true;world.remove(g)}continue}
   if(!m.dead&&!m.boss){const h=holeAt(m.x,m.z);if(h&&h.open){m.fallT=0;m.fallV=0;m.fallY=0;m.windT=0;m.charging=0;m.hb.visible=false;m.alert.visible=false;if(encM===m&&modal==='enc')closeModal();
@@ -1933,8 +1944,9 @@ function updateMonsters(dt){
   if(m.burnT>0){burnTick(m,dt);if(m.dead)continue}
   if(m.kbx||m.kbz){moveEnt(m,m.kbx*dt,m.kbz*dt);const dk=Math.exp(-dt*9);m.kbx*=dk;m.kbz*=dk;if(Math.abs(m.kbx)+Math.abs(m.kbz)<.05)m.kbx=m.kbz=0}
   if(m.flashT>0){m.flashT-=dt;if(m.flashT<=0)m.model.skin.emissive.setHex(0)}
-  const dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);let moving=0;
+  const dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);let moving=0;if(m.guard)guardTick(m,d);
   if(m.burnT>0)moving=burnFlee(m,dx,dz,d,dt);
+  else if(m.wormT>0||m.bwT>0||m.foe)moving=spellBAI(m,dt);
   else if(m.state==='wander'||m.state==='confused'){moving=wander(m,dt);
    if(m.state==='confused'){m.confT-=dt;if(m.confT<=0)m.state='wander'}
    else if(m.ignoreT<=0&&d<detectR(m)&&los(m.x,m.z,px,pz)){m.state='chase';m.alertT=1.2;SFX.growl(m.kind==='orc')}}
@@ -1949,7 +1961,7 @@ function updateMonsters(dt){
    if(inBossRoom()&&m.ignoreT<=0&&!modal)openEncounter(m)}
   else if(m.state==='fight'){
    if(m.boss&&!inBossRoom()){m.windT=0;m.charging=0;moving=seek(m,m.home.x,m.home.z,dt,m.spd);if(Math.hypot(m.home.x-m.x,m.home.z-m.z)<1){m.state='dormant';m.ignoreT=1.5}}
-   else if(!m.boss&&!m.summon&&d>26){m.state='chase';m.windT=0}
+   else if(!m.boss&&!m.summon&&!m.guard&&d>26){m.state='chase';m.windT=0}
    else if(m.stunT>0){}
    else if(m.charging>0){m.charging-=dt;const sp=13;const ox=m.x,oz=m.z;moveEnt(m,m.chDir[0]*sp*dt,m.chDir[1]*sp*dt);if(Math.hypot(m.x-ox,m.z-oz)<.01)m.charging=0;moving=sp*.4;
     if(!m.chHit&&Math.hypot(px-m.x,pz-m.z)<m.r+.75){m.chHit=true;if(hurtPlayer(m.dmg*1.3,m)){pl.kbT=.25;pl.kb=[m.chDir[0]*9,m.chDir[1]*9]}}}
@@ -1994,7 +2006,7 @@ function hurtMonster(m,dmg,crit,heavy){
  if(m.hp<=0)killMonster(m)}
 function killMonster(m,fell){if(m.fireG)douse(m,true);m.dead=true;m.state='dead';m.hp=0;m.hb.visible=false;m.alert.visible=false;m.model.skin.emissive.setHex(0);stats.kills++;P.kills++;
  const xp=m.boss?150+li*40:m.kind==='orc'?40+li*6:18+li*3;
- if(m.boss){toast(m.name+' is slain! The portal doth awaken.','gold');map.portalActive=true;SFX.portal();addGroundItem({k:'coins',a:Math.round((60+Math.random()*40)*(1+li*.4))},m.x-1,m.z);addGroundItem(Math.random()<.5?{k:'weapon',id:rollWeapon(li*.9+1.6)}:{k:'gear',id:rollGear(li*.9+1.4)},m.x+1,m.z);addGroundItem({k:'potion',id:'greater',a:1},m.x,m.z+1.2);monsters.forEach(o=>{if(o.summon&&!o.dead)killMonster(o)})}
+ if(m.boss){toast(m.name+' is slain! The portal doth awaken.','gold');map.portalActive=true;SFX.portal();addGroundItem({k:'coins',a:Math.round((60+Math.random()*40)*(1+li*.4))},m.x-1,m.z);addGroundItem(Math.random()<.5?{k:'weapon',id:rollWeapon(li*.9+1.6)}:{k:'gear',id:rollGear(li*.9+1.4)},m.x+1,m.z);addGroundItem({k:'potion',id:'greater',a:1},m.x,m.z+1.2);monsters.forEach(o=>{if(o.summon&&!o.dead)killMonster(o)});guardsFall()}
  else if(!m.summon&&!fell){if(Math.random()<.6)addGroundItem({k:'coins',a:Math.round((3+Math.random()*9)*(1+li*.3))},m.x,m.z);else if(Math.random()<.25)addGroundItem({k:'potion',id:'minor',a:1},m.x,m.z)}
  gainXp(m.summon?6:xp)}
 function spawnWave(x,z,maxR,dmg,color){const mesh=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));mesh.rotation.x=-PI/2;mesh.position.set(x,floorAt(x,z)+.07,z);world.add(mesh);waves.push({x,z,r:.4,maxR,dmg,hit:dmg<=0,mesh,spd:8.5})}
@@ -2027,7 +2039,7 @@ function updateTrail(){if(!FX.trail)trailInit();const T=FX.trail,on=pl.animT>0&&
  for(let i=0;i<TRAIL_N;i++){const q=T.pts[Math.min(i,n-1)],k=i<n?Math.pow(1-i/(TRAIL_N-1),1.6):0;
   P_.set(q,i*6);C[i*6]=.95*k*.5;C[i*6+1]=.88*k*.5;C[i*6+2]=.7*k*.5;C[i*6+3]=C[i*6+4]=C[i*6+5]=0}
  T.m.geometry.attributes.position.needsUpdate=true;T.m.geometry.attributes.color.needsUpdate=true}
-function updateFx(dt){
+function updateFx(dt){spellsUpdate(dt);
  for(let i=FX.sparks.length-1;i>=0;i--){const p=FX.sparks[i],s=p.s;p.t+=dt;p.vy-=(p.blood?11:7)*dt;s.position.x+=p.vx*dt;s.position.y+=p.vy*dt;s.position.z+=p.vz*dt;const k=1-p.t/p.life;
   if(k<=0||s.position.y<floorAt(s.position.x,s.position.z)){scene.remove(s);FX.sparks.splice(i,1);continue}s.scale.setScalar(p.sz*(.35+.65*k))}
  updateTrail();updateHex(dt);updateKnives(dt)}
@@ -2150,6 +2162,7 @@ function hurtPlayer(dmg,src){
  if(pl.parryT>0){pl.parryT=0;SFX.parry();popup('Parried',pl.pos.x,2,pl.pos.z,'good');spawnSparks(pl.pos.x+Math.sin(pl.yaw)*.6,pl.pos.y+1.3,pl.pos.z+Math.cos(pl.yaw)*.6,14,0xfff0c0,4.5);addHitStop(.1);if(src){src.stunT=1.6;src.windT=0;src.charging=0;src.flinchT=.25}return false}
  const st=STANCE[P.stance];
  if(st.dodge&&Math.random()<st.dodge){popup('Evaded',pl.pos.x,2,pl.pos.z,'good');return false}
+ dmg=spellsHurtFilter(dmg,src);if(!(dmg>0))return false;
  const d=dmg*st.take*(30/(30+armor()))*(pl.ironT>0?.4:1)*(.9+Math.random()*.2);
  P.hp-=d;SFX.hurt();shake=Math.max(shake,.25);const h=$('hurt');h.style.transition='none';h.style.opacity=.9;requestAnimationFrame(()=>{h.style.transition='opacity .5s';h.style.opacity=0});
  popup('-'+Math.round(d),pl.pos.x,2,pl.pos.z,'bad');pl.invT=.25;addHitStop(.05);pl.flinchT=.22;
@@ -2164,7 +2177,7 @@ function pitFall(h){const kind=(h&&h.kind)||'lava',dmg=(kind==='lava'?16:10)+li*
  const s=pl.safe||map.start;pl.pos.set(s.x,floorAt(s.x,s.z),s.z);pl.vy=0;pl.onGround=true;pl.kbT=0;pl.dashT=0;pl.invT=1.2;camInit=false}
 function heal(n,quiet){const b=P.hp;P.hp=Math.min(maxHp(),P.hp+n);if(!quiet&&P.hp>b)popup('+'+Math.round(P.hp-b),pl.pos.x,2,pl.pos.z,'good')}
 function gainXp(n){P.xp+=n;let up=false;while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;up=true}
- if(up){P.hp=maxHp();SFX.level();toast(`Thou hast reached level ${P.lvl}! Thy vigour is restored and groweth.`,'gold');checkUnlocks()}}
+ if(up){P.hp=maxHp();SFX.level();toast(`Thou hast reached level ${P.lvl}! Thy vigour is restored and groweth.`,'gold');checkUnlocks();spellsLevelUp()}}
 function learn(kind,id){
  if(kind==='a'&&!P.learned.includes(id)){P.learned.push(id);toast(`Thou hast learnt a new attack: ${ATT[id].n}. Press ${ATT_ORDER.indexOf(id)+1} or choose it from thy satchel.`,'gold');return true}
  if(kind==='t'&&!P.techs.includes(id)){P.techs.push(id);toast(`Thou hast learnt a new defence: ${TECH[id].n} (${TECH[id].key}).`,'gold');return true}
@@ -2177,7 +2190,7 @@ function useTech(id){if(!P.techs.includes(id))return;if(pl.anim==='drink'&&pl.an
  if(id==='parry'){pl.parryT=1.0;pl.anim='parry';pl.animT=pl.animDur=.35;SFX.parry()}
  if(id==='mend'){pl.mendT=5;SFX.solve();toast('Elven Mend: thy wounds begin to close.')}
  if(id==='iron'){pl.ironT=8;SFX.slam();toast('Iron Skin! Blows glance off thee.')}}
-function drink(kind){if(!kind)kind=P.potions.minor>0?'minor':'greater';if(!P.potions[kind]){toast('Thou hast no healing draughts.');return}if(P.hp>=maxHp()){toast('Thou art already hale and whole.');return}
+function drink(kind){if(!kind)kind=P.potions.minor>0?'minor':'greater';if(!P.potions[kind]){toast('Thou hast no health potions.');return}if(P.hp>=maxHp()){toast('Thou art already hale and whole.');return}
  if(pl.anim==='drink'&&pl.animT>0)return;
  P.potions[kind]--;pl.hitQ=[];pl.anim='drink';pl.animT=pl.animDur=1.15;pl.drinkKind=kind;pl.drinkDone=false;elfPot.userData.glass.color.setHex(kind==='greater'?0x6a1aff:0xd0201a);SFX.pick()}
 function toggleTorch(){if(pl.torchLit){pl.torchLit=false;toast('Thou snuffest out thy torch.');return}
@@ -2217,7 +2230,7 @@ function popup(txt,x,y,z,cls){tmpV.set(x,y,z).project(camera);if(tmpV.z>1)return
 function fleeChance(m){return clamp((m.boss?.32:m.kind==='orc'?.55:.72)+(P.stance==='evasive'?.12:0)+(gearSpd()-1),.1,.95)}
 function threat(m){const W=WEAP[P.equip.weapon],hits=m.hp/(W.dmg*STANCE[P.stance].deal),taken=hits*.8*m.dmg*30/(30+armor()),r=taken/Math.max(1,P.hp);return r<.25?['Meagre','low']:r<.6?['A fair match','even']:r<1?['Perilous','high']:['Most deadly','deadly']}
 function openEncounter(m){encM=m;
- $('ek').textContent=m.boss?'The warden of this labyrinth':m.kind==='orc'?'An orc barreth thy path':'A goblin creepeth nigh';
+ $('ek').textContent=m.boss?'The warden of this labyrinth'+guardNote():m.kind==='orc'?'An orc barreth thy path':'A goblin creepeth nigh';
  $('en').textContent=m.name;
  $('ed').textContent=`${m.boss?'Boss':m.kind==='orc'?'Orc':'Goblin'} · ${Math.ceil(m.hp)} health · striketh for about ${Math.round(m.dmg)}${m.boss?' · beware its ground slam: leap with Shift'+(m.kind==='orc'?' · it casteth binding circles':''):m.kind==='orc'?' · its slam sendeth forth a shockwave: leap it · it casteth binding circles: step forth ere they close':' · it hurleth daggers from afar: sidestep or parry them'}`;
  const t=threat(m);$('et').textContent=t[0];$('et').className=t[1];
@@ -2332,6 +2345,7 @@ function renderMenu(){
   +'<h3>Arts (wield them now)</h3>'+Object.keys(TECH).map(id=>{const t=TECH[id],has=P.techs.includes(id),cd=pl.tcd[id]||0;return `<button class="opt" ${has&&cd<=0?`data-a="tech:${id}"`:'disabled'}><span class="k">${t.key}</span><span class="t"><b>${t.n}</b><small>${has?t.desc+(cd>0?` Ready in ${Math.ceil(cd)}s.`:''):'Learnt at level '+t.lv+'.'}</small></span>${has&&cd<=0?'<em>Use</em>':''}</button>`}).join('')}
  else if(mtab==='potions'){h=['minor','greater'].map(k=>`<button class="opt" ${P.potions[k]>0?`data-a="pot:${k}"`:'disabled'}><span class="k">${P.potions[k]||0}</span><span class="t"><b>${potName(k)}</b><small>Restoreth ${k==='greater'?80:35} health.${P.potions[k]>0?'':' Thou hast none.'}</small></span>${P.potions[k]>0?'<em>Quaff</em>':''}</button>`).join('')
   +`<h3>Torchlight</h3><button class="opt" data-a="torch"><span class="k">${P.torches}</span><span class="t"><b>${pl.torchLit?'Snuff out thy torch':'Kindle a torch'}</b><small>${pl.torchLit?`Thy torch hath about ${Math.ceil(pl.fuel)}s of flame left.`:P.torches>0||pl.fuel>0?'Each torch burneth nigh on three minutes. Dark labyrinths are deadly without one.':'Thou carriest no torches. Take burning ones from the wall sconces with Enter.'}</small></span><em>${pl.torchLit?'Snuff':'Kindle'}</em></button>`}
+ else if(mtab==='spells')h=spellsMenuHtml();
  else{h='<h3>Arms</h3>'+P.weapons.map(id=>{const w=WEAP[id],on=P.equip.weapon===id;return `<button class="opt ${on?'on':''}" data-a="eqw:${id}"><span class="t"><b>${w.n}</b><small>${w.dmg} damage · reach ${w.reach} · speed ${Math.round(w.spd*100)}%${w.fire?' · setteth goblins and orcs aflame · burneth thy torches':''}</small></span>${on?'<em>Wielded</em>':''}</button>`}).join('')
   +'<h3>Garb</h3>'+(P.gear.length?P.gear.map(id=>{const g=GEAR[id],on=P.equip[g.s]===id;return `<button class="opt ${on?'on':''}" data-a="eqg:${id}"><span class="t"><b>${g.n}</b><small>${g.s==='head'?'Head':g.s==='body'?'Body':'Feet'} · +${g.ar} armour${g.spd?' · +'+Math.round(g.spd*100)+'% speed':''}${g.hp?' · +'+g.hp+' max health':''}</small></span><em>${on?'Worn (click to doff)':'Don'}</em></button>`}).join(''):'<p class="sub">Thou hast no garb yet. Search the bones of the dead and secret coffers.</p>')
   +`<p class="sub">Beasts slain in all: ${P.kills}. Experience: ${Math.floor(P.xp)} / ${xpNeed(P.lvl)} to level ${P.lvl+1}.</p>`}
@@ -2343,6 +2357,7 @@ function menuAct(a){const [k,v]=a.split(':');
  else if(k==='st'){P.stance=v;toast(STANCE[v].n+' taken.')}
  else if(k==='tech'){closeModal();useTech(v);return}
  else if(k==='pot'){closeModal();drink(v);return}
+ else if(k==='spell'){closeModal();castSpell(v);return}
  else if(k==='torch')toggleTorch();
  else if(k==='eqw')equipWeapon(v);
  else if(k==='eqg'){const g=GEAR[v];P.equip[g.s]=P.equip[g.s]===v?null:v;P.hp=Math.min(P.hp,maxHp());applyLook()}
@@ -2357,13 +2372,13 @@ $('endbtn').onclick=()=>{closeModal();if(endAction==='next'){startLevel(li+1)}el
 /* ---------- HUD ---------- */
 let barEls=[],miniN=0,hudCache={};
 function rebuildBar(){const el=$('abar');const at=ATT_ORDER.filter(id=>P.learned.includes(id)),tc=Object.keys(TECH).filter(id=>P.techs.includes(id));
- el.innerHTML=at.map(id=>`<div class="slot ${P.attack===id?'on':''}" data-id="${id}"><i></i><span class="k">${ATT_ORDER.indexOf(id)+1}</span><span class="n">${ATT[id].n}</span></div>`).join('')+tc.map(id=>`<div class="slot tech" data-t="${id}"><i></i><span class="k">${TECH[id].key}</span><span class="n">${TECH[id].n}</span></div>`).join('');barEls=[...el.children]}
+ el.innerHTML=at.map(id=>`<div class="slot ${P.attack===id?'on':''}" data-id="${id}"><i></i><span class="k">${ATT_ORDER.indexOf(id)+1}</span><span class="n">${ATT[id].n}</span></div>`).join('')+tc.map(id=>`<div class="slot tech" data-t="${id}"><i></i><span class="k">${TECH[id].key}</span><span class="n">${TECH[id].n}</span></div>`).join('');barEls=[...el.children];spellsBar(el)}
 function setTxt(id,v){if(hudCache[id]!==v){hudCache[id]=v;$(id).textContent=v}}
 function setHtml(id,v){if(hudCache[id]!==v){hudCache[id]=v;$(id).innerHTML=v}}
 function updateHUD(){
  const mh=maxHp();setTxt('plv','Lv '+P.lvl);$('hpb').style.width=(P.hp/mh*100)+'%';setTxt('hpt',Math.ceil(P.hp)+' / '+mh);$('xpb').style.width=(P.xp/xpNeed(P.lvl)*100)+'%';
  setTxt('coins',P.coins);setTxt('pots',(P.potions.minor||0)+(P.potions.greater||0));setTxt('tch',P.torches);
- const bf=[];if(pl.torchLit)bf.push(`<span class="lit">Torch ${Math.ceil(pl.fuel)}s</span>`);if(P.stance!=='balanced')bf.push(`<span>${STANCE[P.stance].n.replace(' stance','')}</span>`);if(pl.parryT>0)bf.push('<span class="lit">Parry at the ready</span>');if(pl.ironT>0)bf.push(`<span class="lit">Iron Skin ${Math.ceil(pl.ironT)}s</span>`);if(pl.mendT>0)bf.push('<span class="lit">Mending</span>');if(pl.boostT>0)bf.push('<span>Fleeing</span>');setHtml('buffs',bf.join(''));
+ const bf=[];if(pl.torchLit)bf.push(`<span class="lit">Torch ${Math.ceil(pl.fuel)}s</span>`);if(P.stance!=='balanced')bf.push(`<span>${STANCE[P.stance].n.replace(' stance','')}</span>`);if(pl.parryT>0)bf.push('<span class="lit">Parry at the ready</span>');if(pl.ironT>0)bf.push(`<span class="lit">Iron Skin ${Math.ceil(pl.ironT)}s</span>`);if(pl.mendT>0)bf.push('<span class="lit">Mending</span>');if(pl.boostT>0)bf.push('<span>Fleeing</span>');spellsHud(bf);setHtml('buffs',bf.join(''));
  setTxt('lvname',`${li+1}. ${def.n}`);
  const K=map.puzzles.length,sv=solvedN(),gOpen=map.g[map.gate[1]*map.GW+map.gate[0]]===0;
  setHtml('goals',`<div>Seals kindled <b class="${sv===K?'ok':''}">${sv}/${K}</b></div><div>Secret chambers <b>${stats.secrets}/${map.secrets.length}</b></div><div>Warden <b class="${boss&&boss.dead?'ok':''}">${boss&&boss.dead?'slain: seek the portal':gOpen?'awaiteth beyond the gate':'behind the iron gate'}</b></div>`);
@@ -2444,6 +2459,7 @@ function animElf(dt){const e=elf;
    case'sweep':{const w=sm01(p/.25),k=sm01((p-.25)/.35),r=sm01((p-.62)/.38);wrx=PI/2;wy=1.18;wz=.45;arx=-1.4;e.b.rotation.y=(1.4*w*(1-k)-1.45*k)*(1-r);lean=.1*k*(1-r);dip=.1*k*(1-r);stance=w*(1-r);break}
    case'spin':{const w=sm01(p/.12),k=sm01((p-.12)/.78);wrx=PI/2;wy=1.15;wz=.45;arx=-1.4;e.b.rotation.y=.5*w*(1-k)-k*PI*4;dip=.12*Math.sin(Math.min(1,p*1.1)*PI);stance=1-sm01((p-.9)/.1);break}
    case'sky':wrx=p<.6?-.4:PI/2+.5;wy=p<.6?1.6:1.0;wz=.3;arx=p<.6?-2.8:-1.2;dip=(p<.14?.18*sm01(p/.14):0)+(p>.62&&p<.85?.2*Math.sin((p-.62)/.23*PI):0);lean=p>.6?.25*(1-sm01((p-.75)/.25)):-.08;break;
+   case'cast':{const u=sm01(p/.22)*(1-sm01((p-.72)/.28)),k=Math.sin(clamp((p-.18)/.3,0,1)*PI);arx=lerp(-.35,-1.85,u)-.3*k;e.armL.rotation.x=lerp(e.armL.rotation.x,-1.85-.3*k,u);if(e.elbowL)e.elbowL.rotation.x=lerp(e.elbowL.rotation.x,-.1,u);elR=-.1*u;wrx=.12+.35*u;wy=.95+.3*u;wz=.14+.25*u;lean=.1*u+.06*k;dip=.04*k;stance=u;break}
    case'parry':wrx=.1;wy=1.25;wz=.45;arx=-1.2;e.b.rotation.y=.5;stance=.6;break}}
  if(pl.flinchT>0){const f=pl.flinchT/.22;lean-=.28*f;dip+=.04*f}
  e.b.rotation.x=lean;e.b.position.y-=dip;
@@ -2500,7 +2516,7 @@ function startLevel(i,preview){
  pl.pos.set(map.start.x,0,map.start.z);pl.safe=null;pl.lastHole=null;pl.yaw=map.start.yaw;pl.vy=0;pl.onGround=true;pl.animT=0;pl.hitQ=[];pl.cd={};pl.tcd={};pl.dashT=pl.kbT=pl.boostT=pl.parryT=pl.ironT=pl.mendT=0;pl.invT=1;
  if(!def.dark&&pl.torchLit&&!wieldsTorch())pl.torchLit=false;
  if(def.dark&&pl.fuel>0)pl.torchLit=true;
- camInit=false;focus=null;
+ camInit=false;focus=null;spellsLevelStart();
  P.hp=maxHp();levelStartP=JSON.parse(JSON.stringify(P));
  stats={kills:0,secrets:0,coins0:P.coins,t0:performance.now()};
  hemi.intensity=def.dark?.05:.34;scene.fog.color.setHex(def.dark?0x000000:0x080605);scene.background.setHex(def.dark?0x000000:0x050302);scene.fog.near=def.dark?1.5:5;scene.fog.far=def.dark?21:44;
@@ -2533,6 +2549,7 @@ addEventListener('keydown',e=>{const c=e.code;if(BLOCK.includes(c))e.preventDefa
  else if(c==='KeyQ')P.techs.includes('parry')?useTech('parry'):toast('Parry is learnt at level 2.');
  else if(c==='KeyE')P.techs.includes('mend')?useTech('mend'):toast('Elven Mend is learnt at level 4.');
  else if(c==='KeyR')P.techs.includes('iron')?useTech('iron'):toast('Iron Skin is learnt at level 6.');
+ else if(spellByKey(c)){initAudio();castSpell(spellByKey(c))}
  else if(c==='KeyT')toggleTorch();
  else if(c==='KeyP')drink();
  else if(c==='Escape'){mtab='combat';openModal('menu');renderMenu()}});
@@ -2577,7 +2594,7 @@ $('touch').addEventListener('pointerdown',e=>{const b=e.target.closest('button')
  if(t==='menu'){if(modal==='menu')closeModal();else if(!modal&&running){openModal('menu');renderMenu()}return}
  if(modal||!running)return;
  if(t==='atk'){mouseHeld=true;tryAttack(P.attack,false);const up=()=>{mouseHeld=false;b.removeEventListener('pointerup',up)};b.addEventListener('pointerup',up)}
- else if(t==='jump')pl.jumpQ=true;else if(t==='use'&&focus)focus.act()});
+ else if(t==='spell')castSpell(spellSel);else if(t==='jump')pl.jumpQ=true;else if(t==='use'&&focus)focus.act()});
 
 /* ---------- level modules ---------- */
 /* ===== traps module ===== */
@@ -3311,6 +3328,513 @@ function updateDecor(dt,t){const S=decorS;if(!S||!world||S.world!==world)return;
 const modHook={traps:typeof updateTraps==='function'?updateTraps:null,decor:typeof updateDecor==='function'?updateDecor:null},modErr={};
 function runHook(k,dt,t){try{modHook[k](dt,t)}catch(e){if(!modErr[k]){modErr[k]=1;console.error(e)}}}
 
+/*@@SPELLCORE*/
+/* ===== spell core: mana, learning, casting, spell HUD (spell modules register via defSpell) ===== */
+const SPELLS={};            // id -> def
+const SPELL_ORDER=[];       // ids in registration order
+function defSpell(id,def){if(!SPELLS[id])SPELL_ORDER.push(id);SPELLS[id]=def}
+const MANA_BASE=60,MANA_PER_LVL=8,MANA_REGEN=4,MANA_REGEN_CALM=9,CAST_DUR=.5;
+pl.mana=MANA_BASE;pl.scd={};
+let spellSel=null,spellEls=[];const spellHudC={},spellErrs={};
+const CF={t:-1,col:0xb0a0ff,fired:false,spr:null},CFa=new THREE.Vector3(),CFb=new THREE.Vector3();
+function maxMana(){return MANA_BASE+MANA_PER_LVL*(((P&&P.lvl)||1)-1)}
+function spellErr(id,e){if(!spellErrs[id]){spellErrs[id]=1;console.error('spell '+id,e)}}
+function spellKeyLbl(d){return d.keyLabel||String(d.key||'').replace(/^Key|^Digit/,'')}
+function spellHex(c){return '#'+((c==null?0xb0a0ff:c)>>>0).toString(16).padStart(6,'0').slice(-6)}
+function spellIds(){return SPELL_ORDER.filter(id=>SPELLS[id]).sort((a,b)=>(SPELLS[a].lv||0)-(SPELLS[b].lv||0))}
+function spellByKey(c){if(!c)return null;for(const id of SPELL_ORDER)if(SPELLS[id]&&SPELLS[id].key===c)return id;return null}
+function knowsSpell(id){return !!(P&&Array.isArray(P.spells)&&P.spells.includes(id))}
+function learnSpells(quiet){if(!P)return 0;if(!Array.isArray(P.spells))P.spells=[];let n=0;
+ for(const id of spellIds()){const d=SPELLS[id];if((d.lv||1)<=P.lvl&&!P.spells.includes(id)){P.spells.push(id);n++;spellSel=id;
+  if(!quiet)toast(d.learnMsg||`Thou hast learnt the spell of ${d.n}! Press ${spellKeyLbl(d)} to cast it.`,'gold')}}
+ if(spellSel&&!knowsSpell(spellSel))spellSel=null;if(!spellSel)spellSel=P.spells.find(id=>SPELLS[id])||null;
+ return n}
+function spellsLevelStart(){if(!P)return;learnSpells(false);pl.scd={};pl.mana=maxMana();CF.t=-1;if(CF.spr)CF.spr.visible=false}
+function spellsLevelUp(){pl.mana=maxMana();if(learnSpells(false))rebuildBar()}
+function castSpell(id){
+ if(!P||!running||modal||P.hp<=0)return false;
+ if(!id||!SPELLS[id]){toast('Thou knowest no spells as yet. They shall come to thee as thou growest in might.');return false}
+ const d=SPELLS[id];
+ if(!knowsSpell(id)){toast(`Thou knowest not the spell of ${d.n}. ’Tis learnt at level ${d.lv}.`,'bad');return false}
+ if(pl.anim==='drink'&&pl.animT>0){toast('Thou canst not weave a spell whilst quaffing a potion.');return false}
+ const cd=pl.scd[id]||0;if(cd>0){toast(`${d.n} gathereth its power anew. Wait ${Math.ceil(cd)}s more.`);return false}
+ if(pl.mana<(d.mana||0)){toast(`Thou lackest the mana for ${d.n}: it costeth ${d.mana}, and thou hast but ${Math.floor(pl.mana)}.`,'bad');return false}
+ const ctx={x:pl.pos.x,y:pl.pos.y,z:pl.pos.z,yaw:pl.yaw,fx:Math.sin(pl.yaw),fz:Math.cos(pl.yaw)};
+ let ok=false;try{ok=d.cast(ctx)}catch(e){spellErr(id,e);ok=false}
+ if(!ok)return false;
+ spellSel=id;pl.mana=Math.max(0,pl.mana-(d.mana||0));pl.scd[id]=d.cd||0;
+ pl.anim='cast';pl.animT=pl.animDur=CAST_DUR;CF.t=0;CF.fired=false;CF.col=d.color==null?0xb0a0ff:d.color;
+ SFX.cast();return true}
+function castFx(dt){if(CF.t<0)return;CF.t+=dt;const p=CF.t/CAST_DUR,fx=Math.sin(pl.yaw),fz=Math.cos(pl.yaw);
+ if(p>=.3){
+  if(elf.elbowL&&elf.elbowR){elf.elbowL.updateWorldMatrix(true,false);elf.elbowR.updateWorldMatrix(true,false);CFa.set(0,-.24,0);elf.elbowL.localToWorld(CFa);CFb.set(0,-.24,0);elf.elbowR.localToWorld(CFb)}
+  else{CFa.set(pl.pos.x+fx*.5-fz*.2,pl.pos.y+1.45,pl.pos.z+fz*.5+fx*.2);CFb.set(pl.pos.x+fx*.5+fz*.2,pl.pos.y+1.45,pl.pos.z+fz*.5-fx*.2)}
+  if(!CF.fired){CF.fired=true;spawnSparks(CFa.x,CFa.y,CFa.z,9,CF.col,2.6,false,[fx,fz]);spawnSparks(CFb.x,CFb.y,CFb.z,9,CF.col,2.6,false,[fx,fz]);
+   if(!CF.spr){CF.spr=new THREE.Sprite(new THREE.SpriteMaterial({map:fxTex(),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));scene.add(CF.spr)}
+   CF.spr.material.color.setHex(CF.col);CF.spr.visible=true}
+  const q=clamp((p-.3)/.7,0,1),s=.3+1.2*sm01(q*2.2);
+  CF.spr.position.set((CFa.x+CFb.x)/2+fx*.12,(CFa.y+CFb.y)/2,(CFa.z+CFb.z)/2+fz*.12);CF.spr.scale.set(s,s,1);CF.spr.material.opacity=.95*(1-q*q)}
+ if(p>=1){CF.t=-1;if(CF.spr)CF.spr.visible=false}}
+function spellsUpdate(dt){if(!P)return;
+ for(const id in pl.scd)pl.scd[id]=Math.max(0,pl.scd[id]-dt);
+ const mm=maxMana();
+ if(pl.mana>mm)pl.mana=mm;
+ else if(P.hp>0&&pl.mana<mm){let fight=false;for(const m of monsters)if(!m.dead&&(m.state==='chase'||m.state==='fight')){fight=true;break}
+  pl.mana=Math.min(mm,pl.mana+(fight?MANA_REGEN:MANA_REGEN_CALM)*dt)}
+ for(const id of SPELL_ORDER){const d=SPELLS[id];if(d&&d.update){try{d.update(dt)}catch(e){spellErr(id,e)}}}
+ castFx(dt)}
+function spellsClear(){for(const id of SPELL_ORDER){const d=SPELLS[id];if(d&&d.clear){try{d.clear()}catch(e){spellErr(id,e)}}}
+ CF.t=-1;if(CF.spr)CF.spr.visible=false}
+function spellsHurtFilter(dmg,src){for(const id of SPELL_ORDER){const d=SPELLS[id];if(!d||!d.hurtFilter)continue;
+  try{const r=d.hurtFilter(dmg,src);if(typeof r==='number'&&!isNaN(r))dmg=Math.max(0,r)}catch(e){spellErr(id,e)}
+  if(!(dmg>0))return 0}
+ return dmg}
+function spellsBar(el){spellEls=[];if(!P||!Array.isArray(P.spells))return;
+ for(const id of spellIds()){if(!P.spells.includes(id))continue;const d=SPELLS[id],s=document.createElement('div');s.className='slot spell';s.dataset.s=id;s.style.borderBottom='2px solid '+spellHex(d.color);
+  s.innerHTML=`<i></i><span class="k">${esc(spellKeyLbl(d))}</span><b class="mc">${d.mana||0}</b><span class="n">${esc(d.n)}</span>`;el.appendChild(s);spellEls.push([s,id,d])}}
+function spellsHud(bf){if(!P)return;const has=Array.isArray(P.spells)&&P.spells.some(id=>SPELLS[id]),mm=maxMana();
+ if(spellHudC.has!==has){spellHudC.has=has;const w=$('mpw');if(w)w.hidden=!has;const tb=document.querySelector('#touch [data-t="spell"]');if(tb)tb.hidden=!has}
+ if(has){$('mpb').style.width=(clamp(pl.mana/mm,0,1)*100)+'%';setTxt('mpt',Math.floor(pl.mana)+' / '+mm+' mana')}
+ for(const [s,id,d] of spellEls){s.firstChild.style.height=(clamp((pl.scd[id]||0)/(d.cd||1),0,1)*100)+'%';const low=pl.mana<(d.mana||0);if(s._low!==low){s._low=low;s.classList.toggle('low',low)}}
+ for(const id of SPELL_ORDER){const d=SPELLS[id];if(!d||!d.active)continue;let a=false;try{a=d.active()}catch(e){spellErr(id,e)}
+  if(a)bf.push(`<span class="lit" style="border-color:${spellHex(d.color)}">${esc(d.n)}${typeof a==='number'?' '+Math.ceil(a)+'s':''}</span>`)}}
+function spellsMenuHtml(){const ids=spellIds();
+ if(!ids.length)return '<p class="sub">No spells are yet inscribed in this realm.</p>';
+ return `<h3>Spells · thy mana ${Math.floor(pl.mana)} / ${maxMana()}</h3>`+ids.map(id=>{const d=SPELLS[id],has=knowsSpell(id),cd=pl.scd[id]||0,ok=has&&cd<=0&&pl.mana>=(d.mana||0);
+  const info=has?`${esc(d.desc||'')} Costeth ${d.mana||0} mana · ${d.cd||0}s ere it may be cast again.${cd>0?` Ready in ${Math.ceil(cd)}s.`:pl.mana<(d.mana||0)?' Thy mana runneth too low.':''}`:`Learnt at level ${d.lv}. ${esc(d.desc||'')}`;
+  return `<button class="opt ${has&&spellSel===id?'on':''}" ${ok?`data-a="spell:${id}"`:'disabled'}><span class="k">${esc(spellKeyLbl(d))}</span><span class="t"><b>${esc(d.n)}</b><small>${info}</small></span>${ok?'<em>Cast</em>':''}</button>`}).join('')
+  +'<p class="sub">Mana returneth slowly in battle and swiftly in quiet, and is wholly restored with each new labyrinth and each level gained.</p>'}
+SFX.cast=()=>{[392,494,587,784].forEach((f,i)=>{tone(f,.6,'sine',.08,f*1.5,i*.045);tone(f*2.005,.5,'triangle',.025,f*3,i*.045+.02)});noise(.6,.07,2400,3,'bandpass',7200)};
+/* ===== end spell core ===== */
+/*@@SPELLS_A*/
+/* ---------- spells A: Forcefield (Z) and Light Burst (X) ---------- */
+const SPA={ff:{st:'off',mesh:null,mat:null,R:1.25,t:0,dur:6,pool:0,max:0,f:0},
+ lb:{st:'off',t:0,ring:null,dome:null,glare:null,ox:0,oy:0,oz:0,tg:[]},
+ FF_DUR:6,FF_POOL:40,FF_POOL_LV:6,FF_R:1.25,LB_R:7,LB_DUR:.9,LB_KB:34,LB_STUN:1.1,LB_STUN_BOSS:.45};
+/* one persistent light for the nova, added at load so no shader recompiles later */
+const SPA_LT=new THREE.PointLight(0xffe2a8,0,16,2);scene.add(SPA_LT);
+const SPA_SND={
+ wardUp:()=>{tone(220,.9,'sine',.12,660);tone(330,.9,'triangle',.06,990,.05);noise(.8,.1,1200,6,'bandpass',4200);tone(1320,.5,'sine',.05,1760,.2)},
+ ward:()=>{tone(1250,.22,'sine',.1,700);tone(1870,.18,'triangle',.05,1100);noise(.12,.14,3000,3,'bandpass')},
+ bump:()=>tone(520,.12,'sine',.05,380),
+ deflect:()=>{tone(2100,.25,'square',.05,1200);noise(.1,.25,4500,2,'highpass')},
+ shatter:()=>{noise(.5,.4,5000,1,'highpass',1500);[2637,2093,1760,1319,1047].forEach((f,i)=>tone(f*(1+Math.random()*.03),.35,'triangle',.07,f*.7,i*.035));tone(110,.4,'sine',.15,55)},
+ fade:()=>tone(660,.5,'sine',.06,330),
+ burst:()=>{noise(.7,.38,500,.8,'lowpass',6000);noise(.9,.12,6000,1,'highpass',9000,.05);[1047,1319,1568,2093,2637].forEach((f,i)=>{tone(f,1.3,'sine',.09,0,i*.045);tone(f*2.003,.9,'triangle',.025,0,i*.045+.02)});tone(180,.5,'sine',.12,90)}};
+const SPA_FF_VS='uniform float uT;varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vP=position;vec3 p=position*(1.+.012*sin(uT*7.+position.y*5.));vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(p,1.);vV=mv.xyz;gl_Position=projectionMatrix*mv;}';
+const SPA_FF_FS='uniform float uT;uniform float uA;uniform float uHitT;uniform float uFlash;uniform vec3 uCol;uniform vec3 uHit;varying vec3 vN;varying vec3 vV;varying vec3 vP;'
+ +'float sq(float x){return x*x;}float hexD(vec2 p){p=abs(p);return max(dot(p,vec2(.5,.8660254)),p.x);}'
+ +'void main(){vec3 n=normalize(vN);vec3 v=normalize(-vV);float fr=pow(1.-abs(dot(n,v)),2.2);vec3 p=normalize(vP);'
+ +'vec2 uv=vec2(atan(p.z,p.x)*3.1830989+10.,asin(clamp(p.y,-1.,1.))*3.1830989);uv.y+=uT*.35;'
+ +'vec2 r=vec2(1.,1.7320508);vec2 h=r*.5;vec2 a=mod(uv,r)-h;vec2 b=mod(uv-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;'
+ +'float e=smoothstep(.38,.49,hexD(g));float pulse=.7+.3*sin(uT*5.);'
+ +'float band=exp(-sq((p.y-(fract(uT*.7)*2.4-1.2))*6.));'
+ +'float rk=clamp(uHitT,0.,1.);float ang=acos(clamp(dot(p,uHit),-1.,1.));float rip=(1.-rk)*exp(-sq((ang-rk*3.)*5.));float spot=(1.-rk)*exp(-ang*ang*8.);'
+ +'float al=(.05+fr*.9+e*(.18+fr*.7)*pulse+band*e*.6+rip*(.5+e*1.5)+spot*.6)*uA+uFlash*(.25+fr*.8);'
+ +'vec3 c=mix(uCol,vec3(1.),clamp(rip+spot*.5+uFlash*.5,0.,1.)*.6);gl_FragColor=vec4(c*al,1.);}';
+const SPA_RING_VS='varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const SPA_RING_FS='uniform float uR;uniform float uA;uniform float uT;varying vec2 vU;float sq(float x){return x*x;}void main(){float d=length(vU);if(d>1.)discard;float ang=atan(vU.y,vU.x);'
+ +'float band=exp(-sq((d-uR)*18.));float trail=d<uR?pow(d/max(uR,.001),3.)*.55:0.;float rays=.6+.4*sin(ang*14.+uT*3.)*sin(ang*9.-uT*2.);'
+ +'vec3 col=mix(vec3(1.,.78,.35),vec3(1.,.97,.85),clamp(band,0.,1.));float a=(band*1.6+trail*rays)*uA*(1.-smoothstep(.9,1.,d));gl_FragColor=vec4(col*a,1.);}';
+const SPA_DOME_VS='varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vP=position;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=mv.xyz;gl_Position=projectionMatrix*mv;}';
+const SPA_DOME_FS='uniform float uA;uniform float uT;varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vec3 n=normalize(vN);vec3 v=normalize(-vV);float fr=pow(1.-abs(dot(n,v)),1.8);'
+ +'float rays=.7+.3*sin(atan(vP.z,vP.x)*10.+uT*4.);float a=(.08+fr*1.1)*(1.-clamp(vP.y,0.,1.)*.6)*rays*uA;'
+ +'vec3 col=mix(vec3(1.,.82,.45),vec3(1.,.98,.9),fr);gl_FragColor=vec4(col*a,1.);}';
+const spaAdd=(u,vs,fs,side)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:side||THREE.DoubleSide});
+/* ----- Forcefield ----- */
+function spaFfInit(){const F=SPA.ff;if(F.mesh)return;
+ F.mat=spaAdd({uT:{value:0},uA:{value:0},uHitT:{value:9},uFlash:{value:0},uCol:{value:new THREE.Color(0x6fc8ff)},uHit:{value:new THREE.Vector3(0,0,1)}},SPA_FF_VS,SPA_FF_FS);
+ F.mesh=new THREE.Mesh(new THREE.SphereGeometry(1,40,24),F.mat);F.mesh.renderOrder=6;F.mesh.visible=false;scene.add(F.mesh)}
+function spaFfRipple(x,y,z){const F=SPA.ff,d=Math.hypot(x,y,z)||1;F.mat.uniforms.uHit.value.set(x/d,y/d,z/d);F.mat.uniforms.uHitT.value=0}
+function spaFfEnd(kind){const F=SPA.ff;if(F.st!=='up')return;
+ if(kind==='break'){F.st='break';F.f=.3;F.mat.uniforms.uFlash.value=1.2;SPA_SND.shatter();shake=Math.max(shake,.2);addHitStop(.06);
+  const cx=pl.pos.x,cy=pl.pos.y+.95,cz=pl.pos.z;for(let i=0;i<7;i++){const a=i/7*PI*2,u=i%2?.45:-.2;spawnSparks(cx+Math.cos(a)*F.R,cy+u*F.R,cz+Math.sin(a)*F.R,5,i%3?0x9fe0ff:0xffffff,3.2,false,[Math.cos(a),Math.sin(a)])}
+  popup('Thy ward shattereth!',cx,pl.pos.y+2.5,cz,'bad')}
+ else{F.st='fade';F.f=.4;SPA_SND.fade()}}
+function spaFfCast(){const F=SPA.ff;if(F.st==='up'){toast('Thy ward yet standeth.');return false}
+ spaFfInit();F.R=SPA.FF_R;F.dur=SPA.FF_DUR;F.max=F.pool=SPA.FF_POOL+SPA.FF_POOL_LV*P.lvl;F.t=0;F.st='up';F.mesh.visible=true;
+ const u=F.mat.uniforms;u.uT.value=0;u.uHitT.value=9;u.uFlash.value=1;u.uA.value=0;F.mesh.scale.setScalar(.01);F.mesh.position.set(pl.pos.x,pl.pos.y+.95,pl.pos.z);
+ SPA_SND.wardUp();spawnSparks(pl.pos.x,pl.pos.y+1,pl.pos.z,16,0x9fe0ff,3);popup('Warded!',pl.pos.x,pl.pos.y+2.3,pl.pos.z,'good');return true}
+function spaFfUpdate(dt){const F=SPA.ff;if(F.st==='off'||!F.mesh)return;const u=F.mat.uniforms;
+ u.uT.value+=dt;u.uHitT.value+=dt*1.6;u.uFlash.value=Math.max(0,u.uFlash.value-dt*3);
+ const cx=pl.pos.x,cy=pl.pos.y+.95,cz=pl.pos.z;F.mesh.position.set(cx,cy,cz);
+ if(F.st==='up'){F.t+=dt;if(P.hp<=0||F.t>=F.dur){spaFfEnd('fade');return}
+  const k=Math.min(1,F.t/.28),k1=k-1,s=F.R*(1+2.70158*k1*k1*k1+1.70158*k1*k1),left=F.dur-F.t;F.mesh.scale.set(s,s*1.08,s);
+  let A=.75+.25*(F.pool/F.max);if(left<1.2)A*=.55+.45*Math.abs(Math.sin(F.t*18));u.uA.value=A*Math.min(1,k*1.5);
+  /* turn aside goblin daggers that enter the sphere (as parry does: they drop away) */
+  for(const q of KN.list){if(q.st!=='fly')continue;const o=q.o.position,dx=o.x-cx,dy=o.y-cy,dz=o.z-cz;if(Math.hypot(dx,dy*.93,dz)>F.R*1.05)continue;
+   const hd=Math.hypot(dx,dz)||1,nx=dx/hd,nz=dz/hd,vn=q.vx*nx+q.vz*nz;q.vx=(q.vx-2*vn*nx)*.35;q.vz=(q.vz-2*vn*nz)*.35;q.vy=3;q.st='drop';
+   spaFfRipple(dx,dy,dz);u.uFlash.value=Math.max(u.uFlash.value,.4);spawnSparks(o.x,o.y,o.z,10,0xbfeaff,4);SPA_SND.deflect();addHitStop(.04);popup('Turned aside',cx,pl.pos.y+2.2,cz,'good')}
+  /* gentle shove for monsters pressing against the sphere */
+  for(const m of monsters){if(m.spaFfT>0)m.spaFfT-=dt;if(m.dead||m.fallT!=null||m.state==='dormant')continue;
+   const dx=m.x-cx,dz=m.z-cz,d=Math.hypot(dx,dz)||.001,lim=F.R+m.r*.6;if(d>=lim)continue;
+   const ov=lim-d,kb=(2.4+ov*6)*(m.boss?.3:m.kind==='orc'?.65:1),ux=dx/d,uz=dz/d,cur=(m.kbx||0)*ux+(m.kbz||0)*uz;
+   if(cur<kb){m.kbx=(m.kbx||0)+ux*(kb-cur);m.kbz=(m.kbz||0)+uz*(kb-cur)}
+   if(!(m.spaFfT>0)){m.spaFfT=.45;spaFfRipple(ux,.15,uz);spawnSparks(cx+ux*F.R,cy,cz+uz*F.R,3,0x9fe0ff,1.6);SPA_SND.bump()}}}
+ else{F.f-=dt;if(F.st==='break'){const k=Math.max(0,F.f/.3),s=F.R*(1+.5*(1-k));F.mesh.scale.set(s,s*1.08,s);u.uA.value=k;u.uFlash.value=k*1.2}
+  else{const k=Math.max(0,F.f/.4),s=F.R*(1+.15*(1-k));F.mesh.scale.set(s,s*1.08,s);u.uA.value=k*.8}
+  if(F.f<=0){F.st='off';F.mesh.visible=false}}}
+function spaFfFilter(dmg,src){const F=SPA.ff;if(F.st!=='up'||!(dmg>0))return dmg;
+ if(P.hp<=0||pl.invT>0||pl.parryT>0||modal==='endc')return dmg; /* let the core ignore or parry it as usual */
+ const a=Math.min(F.pool,dmg);F.pool-=a;const cy=pl.pos.y+.95;
+ let hx,hy,hz;if(src){hx=src.x-pl.pos.x;hy=.15;hz=src.z-pl.pos.z}else{hx=camera.position.x-pl.pos.x;hy=camera.position.y-cy;hz=camera.position.z-pl.pos.z}
+ spaFfRipple(hx,hy,hz);F.mat.uniforms.uFlash.value=.6;const hd=Math.hypot(hx,hy,hz)||1;
+ spawnSparks(pl.pos.x+hx/hd*F.R,cy+hy/hd*F.R,pl.pos.z+hz/hd*F.R,8,0xbfeaff,3);SPA_SND.ward();addHitStop(.04);
+ popup('Warded!',pl.pos.x,pl.pos.y+2.2,pl.pos.z,'good');
+ if(F.pool<=0)spaFfEnd('break');return dmg-a}
+function spaFfClear(){const F=SPA.ff;F.st='off';F.pool=0;if(F.mesh)F.mesh.visible=false}
+/* ----- Light Burst ----- */
+function spaLbInit(){const L=SPA.lb;if(L.ring)return;
+ L.ring=new THREE.Mesh(new THREE.PlaneGeometry(2,2),spaAdd({uR:{value:0},uA:{value:0},uT:{value:0}},SPA_RING_VS,SPA_RING_FS));L.ring.rotation.x=-PI/2;L.ring.renderOrder=6;
+ L.dome=new THREE.Mesh(new THREE.SphereGeometry(1,32,12,0,PI*2,0,PI/2),spaAdd({uA:{value:0},uT:{value:0}},SPA_DOME_VS,SPA_DOME_FS));L.dome.renderOrder=6;
+ L.glare=new THREE.Sprite(new THREE.SpriteMaterial({map:fxTex(),color:0xfff2cc,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));L.glare.renderOrder=7;
+ [L.ring,L.dome,L.glare].forEach(o=>{o.visible=false;o.frustumCulled=false;scene.add(o)})}
+function spaBlind(m,ox,oz){if(m.dead||m.fallT!=null)return;
+ hurtMonster(m,(5+P.lvl*1.5)*(.9+Math.random()*.2),false,true);if(m.dead)return;
+ const dx=m.x-ox,dz=m.z-oz,dd=Math.hypot(dx,dz)||1,kb=SPA.LB_KB*(1-.45*Math.min(1,dd/SPA.LB_R))*(m.boss?.28:m.kind==='orc'?.6:1);
+ m.kbx=dx/dd*kb;m.kbz=dz/dd*kb;m.stunT=Math.max(m.stunT,m.boss?SPA.LB_STUN_BOSS:SPA.LB_STUN);m.windT=0;m.charging=0;m.lungeT=0;m.hexRush=0;m.flinchT=.3;
+ const fy=floorAt(m.x,m.z);popup('Blinded!',m.x,fy+1.5*m.sc+.75,m.z,'good');spawnSparks(m.x,fy+1.1*m.sc,m.z,6,0xfff0b0,2.5)}
+function spaLbCast(){spaLbInit();const L=SPA.lb,ox=pl.pos.x,oz=pl.pos.z,oy=pl.pos.y;L.ox=ox;L.oy=oy;L.oz=oz;L.t=0;L.st='on';
+ L.ring.position.set(ox,floorAt(ox,oz)+.08,oz);L.ring.scale.setScalar(SPA.LB_R);L.dome.position.set(ox,oy,oz);L.glare.position.set(ox,oy+1.1,oz);
+ [L.ring,L.dome,L.glare].forEach(o=>o.visible=true);SPA_LT.position.set(ox,oy+1.4,oz);SPA_LT.intensity=7;
+ L.tg=[];for(const m of monsters){if(m.dead||m.fallT!=null||(m.boss&&m.state==='dormant'))continue;const d=Math.hypot(m.x-ox,m.z-oz);if(d<=SPA.LB_R+m.r&&los(ox,oz,m.x,m.z))L.tg.push({m,d:Math.max(0,d-m.r)})}
+ if(HEX.c&&HEX.c.state!=='fade')hexEnd(HEX.c.state==='trap'?'free':'fizzle');
+ SPA_SND.burst();shake=Math.max(shake,.25);spawnSparks(ox,oy+1,oz,30,0xfff0b0,7);spawnSparks(ox,oy+1,oz,14,0xffffff,4.5);return true}
+function spaLbUpdate(dt){const L=SPA.lb;if(L.st==='off')return;L.t+=dt;const t=L.t;
+ const k=Math.min(1,t/.45),r=SPA.LB_R*(1-Math.pow(1-k,3)),ru=L.ring.material.uniforms,du=L.dome.material.uniforms;
+ ru.uR.value=r/SPA.LB_R;ru.uT.value=t;ru.uA.value=t<.45?1-k*.3:Math.max(0,.7*(1-(t-.45)/.4));
+ const kd=Math.min(1,t/.5),ds=.6+3.4*(1-Math.pow(1-kd,3));L.dome.scale.set(ds,ds*.8,ds);du.uT.value=t;du.uA.value=Math.pow(Math.max(0,1-t/.7),1.5);
+ const kg=Math.min(1,t/.12),gs=.5+5*(1-Math.pow(1-kg,2));L.glare.scale.set(gs,gs,1);L.glare.material.opacity=Math.max(0,1-t/.35);
+ SPA_LT.intensity=7*Math.exp(-t*6);
+ for(let i=L.tg.length-1;i>=0;i--){const q=L.tg[i];if(q.d<=r){L.tg.splice(i,1);spaBlind(q.m,L.ox,L.oz)}}
+ if(t>=SPA.LB_DUR){spaLbClear()}}
+function spaLbClear(){const L=SPA.lb;L.st='off';L.tg=[];SPA_LT.intensity=0;if(L.ring)[L.ring,L.dome,L.glare].forEach(o=>o.visible=false)}
+if(typeof defSpell==='function'){
+ defSpell('forcefield',{n:'Forcefield',lv:2,key:'KeyZ',keyLabel:'Z',mana:30,cd:14,color:0x6fc8ff,
+  desc:'Raise a sphere of shimmering force that turneth aside blows and daggers alike.',
+  learnMsg:'Thou hast learned Forcefield! Press Z to raise a ward of shimmering force about thee.',
+  cast:()=>spaFfCast(),update:spaFfUpdate,clear:spaFfClear,active:()=>SPA.ff.st==='up',hurtFilter:spaFfFilter});
+ defSpell('light',{n:'Light Burst',lv:3,key:'KeyX',keyLabel:'X',mana:25,cd:9,color:0xffe08a,
+  desc:'Loose a blinding nova of holy light that dazzleth all foes nigh and hurleth them back.',
+  learnMsg:'Thou hast learned Light Burst! Press X to loose a blinding nova that casteth back thy foes.',
+  cast:()=>spaLbCast(),update:spaLbUpdate,clear:spaLbClear})}
+else console.error('SPELLS_A: defSpell is missing; Forcefield and Light Burst not registered')
+/*@@SPELLS_B*/
+/* ---------- spells B: Wormhole (C) and Mirror Curse (V) ---------- */
+const SPB={WH_DIST:4,WH_MIN:1.4,WH_H:1.25,WH_SIZE:2.3,WH_R:9,WH_CORE:.6,WH_OPEN:.35,WH_LIFE:4,WH_CLOSE:.45,WH_SWALLOW:.4,
+ WH_PULL:1.4,WH_PULLK:10,WH_ORCK:.8,WH_BOSSK:.35,WH_BOSSR:2.6,WH_BOSSDPS:14,WH_BOSSDPS_LV:4,WH_N:180,
+ MR_RANGE:10,MR_HALF:1.22,MR_NEAR:6,MR_DUR:10,MR_BOSS:4,MR_MAX:4,MR_SEEK:20,MR_MUL:1.6};
+const WORM={c:null,sw:[],snd:null};
+/* one persistent light for the rift, added at load so no shader recompiles later */
+const WORML=new THREE.PointLight(0x9a5cff,0,11,2);scene.add(WORML);
+const SPB_SND={
+ open:()=>{noise(1.1,.4,300,1.2,'bandpass',2400);noise(1.4,.35,140,.8,'lowpass',60,.05);tone(70,1.3,'sine',.3,34);tone(140,.9,'sawtooth',.05,48,.05)},
+ close:()=>{noise(.55,.42,2600,1,'bandpass',90);tone(320,.5,'sine',.14,40);tone(48,.7,'sine',.38,26,.42);noise(.6,.35,220,.8,'lowpass',50,.42)},
+ swallow:()=>{tone(520,.38,'triangle',.09,70);noise(.35,.22,1800,2,'bandpass',160)},
+ chime:()=>{[1568,1976,2349,3136].forEach((f,i)=>{tone(f,1.1,'sine',.07,0,i*.07);tone(f*2.756,.4,'sine',.02,0,i*.07+.01)});noise(.7,.07,7000,1.5,'highpass',11000)},
+ fade:()=>{tone(1760,.5,'sine',.05,1320);tone(2349,.4,'sine',.03,1760,.06)}};
+/* a sustained, wavering rumble for the life of the rift */
+function wormSndStart(){if(!AC||!NB||!MG)return null;try{const t=AC.currentTime,s=AC.createBufferSource();s.buffer=NB;s.loop=true;
+ const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=190;f.Q.value=3;
+ const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(32,t);o.frequency.linearRampToValueAtTime(46,t+4.2);const og=AC.createGain();og.gain.value=.5;
+ const lfo=AC.createOscillator();lfo.frequency.value=1.3;const lg=AC.createGain();lg.gain.value=120;lfo.connect(lg);lg.connect(f.frequency);
+ const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.4);
+ s.connect(f);o.connect(og);og.connect(f);f.connect(g);g.connect(MG);s.start(t,Math.random());o.start(t);lfo.start(t);
+ [s,o,lfo].forEach(x=>x.stop(t+7));return {s,o,lfo,g,f}}catch(e){return null}}
+function wormSndStop(fast){const n=WORM.snd;WORM.snd=null;if(!n||!AC)return;try{const t=AC.currentTime,e=fast?.05:.5;
+ n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(Math.max(.0002,n.g.gain.value),t);n.g.gain.exponentialRampToValueAtTime(.0001,t+e);
+ [n.s,n.o,n.lfo].forEach(x=>x.stop(t+e+.05))}catch(e){}}
+/* polar swirl: dark violet core, a cyan event-horizon ring, spiral arms and a glowing violet/cyan rim */
+const SPB_WH_VS='varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const SPB_WH_FS='uniform float uT;uniform float uA;uniform float uSp;varying vec2 vU;'
+ +'void main(){float r=length(vU);if(r>1.)discard;float a=atan(vU.y,vU.x);float lr=log(r+.03);'
+ +'float s1=.5+.5*sin(a*3.-lr*7.+uT*uSp);float s2=.5+.5*sin(a*5.+lr*4.-uT*uSp*1.6+1.3);'
+ +'float arms=pow(s1,3.)*.8+pow(s2,4.)*.45;float disc=smoothstep(.22,.45,r)*(1.-smoothstep(.72,1.,r));'
+ +'float hz=exp(-pow((r-.3)*16.,2.));float rim=exp(-pow((r-.86)*9.,2.));'
+ +'vec3 vio=vec3(.6,.22,1.);vec3 cya=vec3(.3,.95,1.);vec3 deep=vec3(.06,0.,.12);'
+ +'vec3 glow=mix(vio,cya,s2*smoothstep(.35,.95,r))*arms*disc*1.6+cya*hz*1.5+mix(vio,cya,.5+.5*sin(a*2.+uT*3.))*rim*1.2;'
+ +'float core=1.-smoothstep(.18,.34,r);'
+ +'float al=clamp(core*.97+disc*(.35+arms*.6)+hz+rim*.8,0.,1.)*uA;'
+ +'vec3 col=mix(glow,deep+vio*.22*s1,core*(1.-hz));gl_FragColor=vec4(col,al);}';
+function wormSeed(q,init){q.a=Math.random()*PI*2;q.r=init?.3+Math.random()*4.2:3+Math.random()*1.8;q.h=Math.random()*2-1;q.w=.6+Math.random()*.8;q.c=Math.random();return q}
+function wormPts(){const N=SPB.WH_N,g=new THREE.BufferGeometry(),pos=new Float32Array(N*3),col=new Float32Array(N*3);
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ const p=new THREE.Points(g,new THREE.PointsMaterial({size:.14,map:fxTex(),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));p.frustumCulled=false;
+ const q=[];for(let i=0;i<N;i++)q.push(wormSeed({},true));return {p,g,pos,col,q}}
+function wormPtsUpdate(c,dt,k){const P_=c.pts,fade=Math.min(1,k);
+ for(let i=0;i<P_.q.length;i++){const q=P_.q[i];q.a+=dt*(1.5+4.5/(q.r+.25))*q.w;q.r-=dt*(.8+3.2/(q.r+.35))*q.w*(c.st==='close'?2.5:1);if(q.r<.12)wormSeed(q,false);
+  const f=Math.min(1,q.r/4),j=i*3;P_.pos[j]=c.x+Math.cos(q.a)*q.r;P_.pos[j+1]=c.y+q.h*(.12+1.1*f);P_.pos[j+2]=c.z+Math.sin(q.a)*q.r;
+  const t=clamp(1-f+(q.c-.5)*.4,0,1),b=Math.min(1,(4.8-q.r)*1.2)*fade;P_.col[j]=lerp(.6,.3,t)*b;P_.col[j+1]=lerp(.22,.95,t)*b;P_.col[j+2]=b}
+ P_.g.attributes.position.needsUpdate=true;P_.g.attributes.color.needsUpdate=true}
+function wormCast(ctx){
+ if(WORM.c){toast('A rift already yawneth before thee.','bad');return false}
+ const px=ctx.x,pz=ctx.z,fx=ctx.fx!=null?ctx.fx:Math.sin(ctx.yaw),fz=ctx.fz!=null?ctx.fz:Math.cos(ctx.yaw);let x=null,z=null;
+ /* about four paces ahead, drawn back toward thee if stone standeth in the way */
+ for(let d=SPB.WH_DIST;d>=SPB.WH_MIN;d-=.25){const tx=px+fx*d,tz=pz+fz*d;if(!solidAt(tx,tz)&&!collides(tx,tz,.45)&&los(px,pz,tx,tz)){x=tx;z=tz;break}}
+ if(x==null){toast('There is no room here for a rift to open. Turn thee from the wall.','bad');return false}
+ const y=floorAt(x,z)+SPB.WH_H;
+ const mat=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uA:{value:0},uSp:{value:5}},vertexShader:SPB_WH_VS,fragmentShader:SPB_WH_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+ const disc=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat);disc.renderOrder=6;disc.scale.set(.001,.001,1);
+ const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:fxTex(),color:0x7a3cff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:0}));halo.renderOrder=5;
+ const pts=wormPts();disc.position.set(x,y,z);halo.position.set(x,y,z);world.add(disc);world.add(halo);world.add(pts.p);
+ WORM.c={x,y,z,t:0,ct:0,st:'open',disc,mat,halo,pts};WORML.position.set(x,y,z);
+ wormSndStop(true);WORM.snd=wormSndStart();SPB_SND.open();shake=Math.max(shake,.2);
+ popup('A rift openeth!',x,y+1.4,z,'good');return true}
+function wormSwallow(c,m){m.swT=0;m.fallT=0;m.wormT=0;m.windT=0;m.charging=0;m.lungeT=0;m.kbx=m.kbz=0;m.hb.visible=false;m.alert.visible=false;
+ if(m.fireG)douse(m,true);if(m.bwT>0||m.foe)mirrorEnd(m);m.model.skin.emissive.setHex(0);
+ if(HEX.c&&HEX.c.m===m)hexEnd('fizzle');if(encM===m&&modal==='enc')closeModal();
+ const g=m.model.g;WORM.sw.push({m,t:0,x0:g.position.x,y0:g.position.y,z0:g.position.z,cx:c.x,cy:c.y,cz:c.z});
+ SPB_SND.swallow();popup('Swallowed!',m.x,floorAt(m.x,m.z)+1.6*m.sc,m.z,'good')}
+function wormPull(c,dt,k){const S=SPB,R=S.WH_R;
+ for(const m of monsters){if(m.dead||m.swT!=null||m.fallT!=null)continue;
+  const dx=c.x-m.x,dz=c.z-m.z,d=Math.hypot(dx,dz);if(d>R||d<.001||!los(m.x,m.z,c.x,c.z))continue;
+  /* the pull waxeth fierce as they draw nigh; a slight sideways drift maketh them spiral in */
+  const near=1-d/R,f=(S.WH_PULL+S.WH_PULLK*near*near)*k*(m.boss?S.WH_BOSSK:m.kind==='orc'?S.WH_ORCK:1),ux=dx/d,uz=dz/d,rad=Math.min(d,f*dt),tan=f*.35*(d/R)*dt;
+  moveEnt(m,ux*rad-uz*tan,uz*rad+ux*tan);
+  if(m.boss){m.wbT=(m.wbT||0)-dt;if(d<S.WH_BOSSR&&m.wbT<=0){m.wbT=.5;hurtMonsterBy(m,(S.WH_BOSSDPS+li*S.WH_BOSSDPS_LV)*.5,null,'good')}continue}
+  m.wormT=.15;m.stunT=Math.max(m.stunT,.2);m.windT=0;m.charging=0;m.yaw+=dt*(3+14*near);m.flinchT=Math.max(m.flinchT||0,.12*near);
+  if(HEX.c&&HEX.c.m===m&&HEX.c.state!=='fade')hexEnd('fizzle');
+  if(Math.hypot(c.x-m.x,c.z-m.z)<S.WH_CORE+m.r*.5)wormSwallow(c,m)}}
+function wormKill(){const c=WORM.c;WORM.c=null;WORML.intensity=0;if(!c)return;
+ [c.disc,c.halo,c.pts.p].forEach(o=>{if(o.parent)o.parent.remove(o)});c.disc.geometry.dispose();c.mat.dispose();c.halo.material.dispose();c.pts.g.dispose();c.pts.p.material.dispose()}
+function wormUpdate(dt){const S=SPB;
+ /* monsters being swallowed: shrink and spin into the maw, then die */
+ for(let i=WORM.sw.length-1;i>=0;i--){const s=WORM.sw[i],m=s.m,g=m.model.g;s.t+=dt;const k=Math.min(1,s.t/S.WH_SWALLOW),e=k*k*(3-2*k),sc=Math.max(.001,m.sc*Math.pow(1-e,1.3));
+  g.scale.setScalar(sc);g.position.set(lerp(s.x0,s.cx,e),lerp(s.y0,s.cy-.45*sc,e),lerp(s.z0,s.cz,e));g.rotation.y+=dt*(10+34*e);g.rotation.z=Math.sin(s.t*30)*.4*(1-e);
+  if(k>=1){WORM.sw.splice(i,1);m.x=s.cx;m.z=s.cz;if(!m.dead)killMonster(m);m.gone=true;g.visible=false;if(g.parent)g.parent.remove(g);spawnSparks(s.cx,s.cy,s.cz,10,0xb48cff,2.5)}}
+ const c=WORM.c;if(!c)return;c.t+=dt;let k=1;
+ if(c.st==='open'){const q=Math.min(1,c.t/S.WH_OPEN);k=(1-Math.pow(1-q,3))*(1+.15*Math.sin(q*PI));if(q>=1)c.st='live'}
+ else if(c.st==='live'){k=1+.04*Math.sin(c.t*7);if(c.t>=S.WH_OPEN+S.WH_LIFE){c.st='close';c.ct=0;SPB_SND.close();wormSndStop(false)}}
+ else{c.ct+=dt;const q=Math.min(1,c.ct/S.WH_CLOSE);k=q<.3?1+.2*(q/.3):1.2*Math.pow(1-(q-.3)/.7,2);
+  if(q>=1){spawnSparks(c.x,c.y,c.z,22,0xb070ff,5.5);spawnSparks(c.x,c.y,c.z,12,0x7ff0ff,4);shake=Math.max(shake,.3);wormKill();return}}
+ const u=c.mat.uniforms,now=c.t;u.uT.value=now;u.uA.value=Math.min(1,k*1.5);u.uSp.value=c.st==='close'?5+28*(c.ct/S.WH_CLOSE):5;
+ const sz=S.WH_SIZE*Math.max(.001,k);c.disc.scale.set(sz,sz,1);c.disc.quaternion.copy(camera.quaternion);
+ c.halo.scale.set(sz*2.2,sz*2.2,1);c.halo.material.opacity=.55*Math.min(1,k)*(.85+.15*Math.sin(now*9));
+ WORML.intensity=2.4*Math.min(1,k)*(.85+.15*Math.sin(now*11));
+ wormPtsUpdate(c,dt,k);
+ if(c.st!=='close')wormPull(c,dt,Math.min(1,k))}
+function wormClear(){wormSndStop(true);wormKill();
+ for(const s of WORM.sw){s.m.gone=true;const g=s.m.model.g;g.visible=false;if(g.parent)g.parent.remove(g)}WORM.sw=[];
+ for(const m of monsters)m.wormT=0}
+function wormLeft(){const c=WORM.c;if(!c)return false;return c.st==='close'?.1:Math.max(.1,SPB.WH_OPEN+SPB.WH_LIFE-c.t)}
+
+/* ---------- Mirror Curse: bewitched foes see their own kin as thee ---------- */
+const MIRR={list:[],geo:null,geo2:null,mat:null,mat2:null};
+function mirrorMats(){if(MIRR.mat)return;MIRR.geo=new THREE.TorusGeometry(.3,.028,8,36);MIRR.geo.userData.keep=1;MIRR.geo2=new THREE.TorusGeometry(.3,.075,6,36);MIRR.geo2.userData.keep=1;
+ MIRR.mat=new THREE.MeshStandardMaterial({color:0xe8f6ff,metalness:.7,roughness:.08,emissive:0x5ac8ff,emissiveIntensity:.8,transparent:true,opacity:.92});
+ MIRR.mat2=new THREE.MeshBasicMaterial({color:0x8fe8ff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})}
+/* may m fight f? the bewitched fight the unbewitched; their victims fight back only against the bewitched */
+function mirrorFoeOk(m,f){return !!f&&f!==m&&!f.dead&&f.swT==null&&f.fallT==null&&monsters.includes(f)&&(m.bwT>0?!(f.bwT>0):f.bwT>0)&&Math.hypot(f.x-m.x,f.z-m.z)<SPB.MR_SEEK+6}
+function mirrorPick(m){let b=null,bd=SPB.MR_SEEK;
+ for(const o of monsters){if(o===m||o.dead||o.bwT>0||o.swT!=null||o.fallT!=null)continue;const d=Math.hypot(o.x-m.x,o.z-m.z);if(d<bd&&(d<8||los(m.x,m.z,o.x,o.z))){b=o;bd=d}}
+ return b}
+/* damage one monster by another (or by a spell when a is null): knockback away from the attacker, flash, popup, death via killMonster */
+function hurtMonsterBy(t,dmg,a,cls){if(!t||t.dead)return false;
+ const fy=floorAt(t.x,t.z),heard=Math.hypot(pl.pos.x-t.x,pl.pos.z-t.z)<18;
+ t.hp-=dmg;t.flashT=.13;t.hurtT=3;t.flinchT=.25;t.model.skin.emissive.setHex(a?0x7a1a10:0x4a1a8a);if(heard)SFX.hit();
+ popup(String(Math.round(dmg)),t.x,fy+1.5*t.sc+.2,t.z,cls||'');
+ if(a){const dx=t.x-a.x,dz=t.z-a.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,kb=3.4*(t.boss?.25:t.kind==='orc'?.6:1);t.kbx=ux*kb;t.kbz=uz*kb;
+  const hx=t.x-ux*t.r*.8,hz=t.z-uz*t.r*.8,hy=fy+.95*t.sc;spawnSparks(hx,hy,hz,5,0xffd9a0,3,false,[-ux,-uz]);spawnSparks(hx,hy,hz,4,t.kind==='orc'?0x3a0806:0x4a0a06,2.2,true,[ux,uz]);
+  if(!a.dead&&t.foe!==a&&!(t.bwT>0&&mirrorFoeOk(t,t.foe))&&mirrorFoeOk(t,a)){t.foe=a;t.windT=0;t.charging=0;t.lungeT=0;t.move=''}}
+ if(t.hp<=0)killMonster(t);return true}
+function mirrorStrike(m,f){m.swingT=.25;m.lungeT=.16;m.move='';if(Math.hypot(pl.pos.x-m.x,pl.pos.z-m.z)<16)SFX.swing();
+ const dx=f.x-m.x,dz=f.z-m.z,d=Math.hypot(dx,dz),a=Math.abs(angDiff(Math.atan2(dx,dz),m.yaw));
+ if(d<=m.range+.65&&a<1.3&&!f.dead)hurtMonsterBy(f,m.dmg*SPB.MR_MUL*(.85+Math.random()*.3),m);
+ m.cdT=(m.boss?1.0:m.kind==='orc'?1.5:1.15)+Math.random()*.5}
+/* AI for monsters caught by these spells (hooked into updateMonsters; burning still taketh priority) */
+function spellBAI(m,dt){
+ if(m.wormT>0){m.wormT-=dt;m.windT=0;m.charging=0;m.lungeT=0;return 2}
+ m.hexBonus=false;m.hexRush=0;m.charging=0;if(HEX.c&&HEX.c.m===m&&HEX.c.state!=='fade')hexEnd('fizzle');
+ let f=m.foe;if(f&&!mirrorFoeOk(m,f))f=m.foe=null;
+ if(!f&&m.bwT>0){m.retT=(m.retT||0)-dt;if(m.retT<=0){m.retT=.5;f=m.foe=mirrorPick(m)}}
+ if(!f){m.windT=0;m.move='';return m.bwT>0?wander(m,dt):0}
+ if(m.stunT>0)return 0;
+ const dx=f.x-m.x,dz=f.z-m.z,d=Math.hypot(dx,dz)||.001;m.yaw=turnTo(m.yaw,Math.atan2(dx,dz),dt*7);
+ if(m.lungeT>0){m.lungeT-=dt;if(d>m.r+f.r+.25)moveEnt(m,dx/d*5.5*dt,dz/d*5.5*dt)}
+ if(m.windT>0){if(m.move!=='swing'){m.windT=0;m.move='';return 0}m.windT-=dt;if(m.windT<=0)mirrorStrike(m,f);return 0}
+ if(d>m.range)return seek(m,f.x,f.z,dt,m.spd*1.1);
+ if(m.cdT<=0){m.move='swing';m.windT=m.windMax=m.boss?.7:(m.kind==='orc'?.75:.5)}
+ return 0}
+function mirrorApply(m){mirrorMats();m.bwT=m.boss?SPB.MR_BOSS:SPB.MR_DUR;m.foe=null;m.retT=0;m.windT=0;m.charging=0;m.lungeT=0;m.move='';m.hexBonus=false;m.hexRush=0;m.alertT=0;
+ if(HEX.c&&HEX.c.m===m&&HEX.c.state!=='fade')hexEnd('fizzle');
+ for(const o of monsters)if(o.foe===m&&!(o.bwT>0))o.foe=null;
+ if(!m.bwG){const g=new THREE.Group(),a=new THREE.Mesh(MIRR.geo,MIRR.mat),b=new THREE.Mesh(MIRR.geo2,MIRR.mat2);a.rotation.x=b.rotation.x=PI/2;g.add(a);g.add(b);world.add(g);m.bwG=g}
+ if(!MIRR.list.includes(m))MIRR.list.push(m);
+ const fy=floorAt(m.x,m.z);popup('Bewitched!',m.x,fy+1.5*m.sc+.6,m.z,'good');spawnSparks(m.x,fy+1.2*m.sc,m.z,14,0xbff4ff,3);spawnSparks(m.x,fy+1.2*m.sc,m.z,8,0x9a7cff,2)}
+function mirrorEnd(m,faded){const j=MIRR.list.indexOf(m);if(j>=0)MIRR.list.splice(j,1);
+ const was=m.bwT>0||faded;m.bwT=0;m.foe=null;if(m.move==='swing'){m.windT=0;m.move=''}
+ if(m.bwG){if(m.bwG.parent)m.bwG.parent.remove(m.bwG);m.bwG=null}
+ if(!m.dead&&!(m.flashT>0)&&!(m.burnT>0))m.model.skin.emissive.setHex(0);
+ for(const o of monsters)if(o.foe===m&&!(o.bwT>0))o.foe=null;
+ if(faded&&was&&!m.dead){popup('The glamour fadeth',m.x,floorAt(m.x,m.z)+1.5*m.sc+.6,m.z,'');SPB_SND.fade()}}
+function mirrorCast(ctx){const S=SPB,px=ctx.x,pz=ctx.z,yaw=ctx.yaw;
+ const ok=m=>!m.dead&&m.swT==null&&m.fallT==null&&!(m.bwT>0);const cone=[],near=[];
+ for(const m of monsters){if(!ok(m))continue;const dx=m.x-px,dz=m.z-pz,d=Math.hypot(dx,dz);if(d>S.MR_RANGE+m.r||!los(px,pz,m.x,m.z))continue;
+  const a=Math.abs(angDiff(Math.atan2(dx,dz),yaw));if(a<S.MR_HALF||d<m.r+.8)cone.push([d,m]);else if(d<S.MR_NEAR)near.push([d,m])}
+ const sel=(cone.length?cone:near).sort((p,q)=>p[0]-q[0]).slice(0,S.MR_MAX).map(e=>e[1]);
+ if(!sel.length){toast('No foe standeth before thee to bewitch.','bad');return false}
+ /* leave at least one foe unbewitched nearby, else the bewitched would have none to quarrel with */
+ const kin=()=>monsters.some(o=>ok(o)&&!sel.includes(o)&&sel.some(s=>Math.hypot(o.x-s.x,o.z-s.z)<S.MR_SEEK));
+ while(sel.length>1&&!kin())sel.pop();
+ for(const m of sel)mirrorApply(m);SPB_SND.chime();
+ const who=sel.length>1?`${sel.length} foes are bewitched`:`${sel[0].name} is bewitched`;
+ toast(kin()?(sel.length>1?`${who} and turn upon their own kin!`:`${who} and turneth upon its own kin!`):`${who}, yet hath none of its kin nigh to quarrel with.`,'gold');return true}
+function mirrorUpdate(dt){const now=performance.now()/1000;if(MIRR.mat2)MIRR.mat2.opacity=.25+.2*Math.sin(now*5);
+ for(let i=MIRR.list.length-1;i>=0;i--){const m=MIRR.list[i];
+  if(m.dead||m.swT!=null||m.fallT!=null){mirrorEnd(m);continue}
+  m.bwT-=dt;if(m.bwT<=0){mirrorEnd(m,true);continue}
+  const fy=floorAt(m.x,m.z),g=m.bwG;
+  if(g){g.position.set(m.x,fy+1.5*m.sc+.06+.04*Math.sin(now*3+m.walkPh),m.z);g.rotation.y+=dt*1.1;g.rotation.z=.18*Math.sin(now*1.7+m.x);g.scale.setScalar(m.sc*(m.bwT<.6?Math.max(.05,m.bwT/.6):1))}
+  if(!(m.flashT>0)&&!(m.burnT>0)){const s=.5+.5*Math.sin(now*4.5+m.walkPh);m.model.skin.emissive.setRGB(.09+.08*s,.18+.14*s,.24+.2*s)}
+  if(Math.random()<dt*2.5)spawnSparks(m.x+(Math.random()-.5)*.5,fy+(.5+Math.random()*1.1)*m.sc,m.z+(Math.random()-.5)*.5,1,0xcff6ff,.8)}
+ for(const m of monsters)if(m.foe&&!(m.bwT>0)&&!mirrorFoeOk(m,m.foe))m.foe=null}
+function mirrorClear(){for(const m of MIRR.list){if(m.bwG){if(m.bwG.parent)m.bwG.parent.remove(m.bwG);m.bwG=null}if(m.model&&m.model.skin)m.model.skin.emissive.setHex(0)}
+ MIRR.list=[];for(const m of monsters){m.foe=null;m.bwT=0}}
+function mirrorLeft(){let t=0;for(const m of MIRR.list)t=Math.max(t,m.bwT||0);return t>0?t:false}
+if(typeof defSpell==='function'){
+ defSpell('wormhole',{n:'Wormhole',lv:5,key:'KeyC',keyLabel:'C',mana:45,cd:20,color:0xa070ff,
+  desc:'Teareth open a swirling rift a few paces before thee for four heartbeats. It draggeth every foe within nine paces into its maw and swalloweth them whole. Mighty wardens are not devoured, yet are they battered sore.',
+  learnMsg:'Thou hast learnt the spell of Wormhole! Press C to tear open a rift that devoureth thy foes.',
+  cast:wormCast,update:wormUpdate,clear:wormClear,active:wormLeft});
+ defSpell('mirror',{n:'Mirror Curse',lv:7,key:'KeyV',keyLabel:'V',mana:40,cd:22,color:0x9fe8ff,
+  desc:'Casteth a glamour of mirrors upon the foes before thee. For ten heartbeats they see their own kin as thee, and fall upon them with blade and claw. Wardens shake it off in four.',
+  learnMsg:'Thou hast learnt the spell of Mirror Curse! Press V to turn thy foes against their own kin.',
+  cast:mirrorCast,update:mirrorUpdate,clear:mirrorClear,active:mirrorLeft});
+}else console.error('SPELLS_B: defSpell is missing; Wormhole and Mirror Curse not registered');
+/*@@BOSSORCS*/
+/* ---------- the warden’s orc guard: orcs that keep the boss chamber and wake when battle is joined ---------- */
+const GUARD={growlT:0,hpK:1.1,hpL:.03,dmgL:.02,wakeR:3.4,
+ slots:[[0,-5],[0,5],[-4.2,-2.6],[-4.2,2.6]]};   // offsets from the boss home (the boss faceth -x, toward the gate)
+function guardCount(){return Math.min(4,2+Math.floor(li/3))}
+function guardSpot(x,z){return !solidAt(x,z)&&tl(x)>map.gateX+1&&!collides(x,z,.65)&&!holeAt(x,z)}
+function spawnGuards(){if(!boss||!map)return;const n=guardCount(),bx=boss.home.x,bz=boss.home.z,taken=[];
+ const free=(x,z)=>guardSpot(x,z)&&Math.hypot(x-bx,z-bz)>2.6&&taken.every(t=>Math.hypot(x-t[0],z-t[1])>1.8);
+ for(let i=0;i<n;i++){const s=GUARD.slots[i%GUARD.slots.length];let x=bx+s[0],z=bz+s[1];
+  if(!free(x,z)){let ok=false;for(let k=0;k<40&&!ok;k++){const a=Math.random()*PI*2,r=3+Math.random()*4;x=bx+Math.cos(a)*r;z=bz+Math.sin(a)*r;ok=free(x,z)}if(!ok)continue}
+  taken.push([x,z]);
+  const m=spawnMonster('orc',x,z,{});
+  m.guard=true;m.state='dormant';m.yaw=-PI/2;m.model.g.rotation.y=m.yaw;m.ignoreT=.5;
+  m.hp=m.maxHp=Math.round(m.hp*(GUARD.hpK+li*GUARD.hpL));m.dmg*=1+li*GUARD.dmgL;m.hexCd=2+Math.random()*2.5}}
+function wakeGuards(){let n=0;
+ for(const o of monsters){if(!o.guard||o.dead||o.fallT!=null||o.state!=='dormant')continue;
+  o.state='fight';o.windT=0;o.move='';o.next=null;o.cdT=.5+Math.random()*.9;o.alertT=1.2;n++}
+ const now=performance.now()/1000;
+ if(n&&now-GUARD.growlT>2){GUARD.growlT=now;SFX.growl(true);toast(n>1?'The warden’s orc guard taketh up arms against thee!':'An orc of the warden’s guard taketh up arms!','bad')}}
+// runneth each frame for every living guard, just ere the monster state machine (hook in updateMonsters)
+function guardTick(m,d){
+ if(m.dead||m.fallT!=null)return;
+ const inR=inBossRoom();
+ if(m.state==='wander'||m.state==='chase'){m.state=inR?'fight':'dormant';m.wt=null;m.next=null;m.windT=0;m.move=''}
+ if(m.state==='dormant'){
+  m.ignoreT=Math.max(m.ignoreT,.25);   // a guard ne’er openeth the encounter window; only the warden doth
+  if(inR&&!modal&&(!boss||boss.dead||boss.state==='fight'||d<GUARD.wakeR))wakeGuards()}
+ else if(m.state==='fight'){
+  if(!inR){m.state='dormant';m.windT=0;m.charging=0;m.move='';m.next=null}   // thou hast left: back home, dormant
+  else if(!modal)wakeGuards()}}   // one guard fighteth (e.g. struck): its fellows join
+// called when the warden is slain: its guard falleth with it
+function guardsFall(){let n=0;
+ for(const o of monsters){if(!o.guard||o.dead||o.fallT!=null)continue;
+  popup('Its lord is slain!',o.x,floorAt(o.x,o.z)+1.5*o.sc+.3,o.z,'good');killMonster(o);n++}
+ if(n)toast(n>1?'The warden’s orc guard falleth dead beside its master!':'The last of the warden’s guard falleth beside its master!','gold')}
+function guardNote(){const n=monsters.filter(o=>o.guard&&!o.dead).length;
+ return n?', with '+['','an orc','two orcs','three orcs','four orcs'][Math.min(n,4)]+' at its side':''}
+/*@@MUSIC*/
+/* ===== music: procedural minstrels (WebAudio only, own bus -> MG) ===== */
+const MUS={on:true,started:false,out:null,inp:null,lute:null,drone:null,ks:null,ksF:220,nextT:0,step:0,sd:.4,cfg:null,key:'',boss:false,gainT:-1,prog:[0,6,3,0],arp:null,mel:null,phrase:0,forceBoss:false,err:0};
+const MUS_KEY='dungeon-deception-music',MUS_VOL=.15;
+try{MUS.on=localStorage.getItem(MUS_KEY)!=='0'}catch(e){}
+const MUS_MODES={dorian:[0,2,3,5,7,9,10],aeolian:[0,2,3,5,7,8,10],phrygian:[0,1,3,5,7,8,10]};
+// diatonic progressions as scale degrees (0=i): Dorian i-VII-IV-i, Aeolian i-VII-VI-VII, Phrygian i-II-VII-i ...
+const MUS_PROG={dorian:[[0,6,3,0],[0,3,0,6],[0,2,3,6]],aeolian:[[0,6,5,6],[0,5,2,6],[0,3,6,0]],phrygian:[[0,1,6,0],[0,1,0,6],[0,5,1,0]]};
+// per level: root (MIDI, all on A/D/E so they sit with the ambient 55 Hz hum), mode, tempo
+const MUS_LV=[{r:50,m:'dorian',bpm:72},{r:45,m:'aeolian',bpm:76},{r:52,m:'phrygian',bpm:68},{r:50,m:'aeolian',bpm:80},{r:45,m:'dorian',bpm:74},{r:52,m:'aeolian',bpm:70},{r:45,m:'phrygian',bpm:82},{r:50,m:'phrygian',bpm:78}];
+// lute arpeggios: index into chord tones [bass,root,3rd,5th,oct,10th], -1 rest
+const MUS_ARP=[[0,2,3,4,5,4,3,2],[0,3,2,4,3,5,4,3],[0,-1,3,-1,4,-1,3,-1],[0,2,4,3,5,3,4,2],[0,3,4,-1,5,4,3,-1]];
+// recorder motifs: [step, degree above chord root, length in steps]
+const MUS_MOT=[[[0,4,2],[2,3,1],[3,2,1],[4,0,4]],[[0,0,2],[2,1,1],[3,2,1],[4,4,4]],[[0,2,3],[3,1,1],[4,0,2],[6,-1,2]],[[0,4,1],[1,5,1],[2,4,2],[4,2,2],[6,0,2]],[[0,7,4],[4,6,1],[5,4,1],[6,2,2]],[[2,0,1],[3,2,1],[4,4,3],[7,3,1]],[[0,2,2],[2,4,2],[4,3,1],[5,2,1],[6,1,2]]];
+const musF=m=>440*Math.pow(2,(m-69)/12);
+function musDeg(cf,d){const M=MUS_MODES[cf.m],o=Math.floor(d/7);return cf.r+12*o+M[d-o*7]}
+function musCfg(){const c=MUS_LV[(li||0)%MUS_LV.length],dark=!!(def&&def.dark);return{r:c.r,m:dark?'phrygian':c.m,bpm:c.bpm-(dark?6:0)+Math.floor((li||0)/MUS_LV.length)*4,dark}}
+function musBossOn(){if(MUS.forceBoss)return true;try{if(boss&&!boss.dead&&boss.state==='fight')return true;for(const m of monsters)if(m.boss&&!m.dead&&m.state==='fight')return true;return!!(boss&&!boss.dead&&boss.state==='chase'&&map&&inBossRoom())}catch(e){return false}}
+function musBuild(){// bus: inp -> out (dry) + two cross-fed lowpassed delays (cheap reverb) -> out -> MG
+ const o=MUS.out=AC.createGain();o.gain.value=.0001;o.connect(MG);
+ const i=MUS.inp=AC.createGain();i.connect(o);
+ const wet=AC.createGain();wet.gain.value=.42;wet.connect(o);
+ const d1=AC.createDelay(1),d2=AC.createDelay(1),f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g1=AC.createGain(),g2=AC.createGain();
+ d1.delayTime.value=.31;d2.delayTime.value=.47;f1.type=f2.type='lowpass';f1.frequency.value=1900;f2.frequency.value=1500;g1.gain.value=g2.gain.value=.4;
+ i.connect(d1);i.connect(d2);d1.connect(f1);f1.connect(g1);g1.connect(d2);g1.connect(wet);d2.connect(f2);f2.connect(g2);g2.connect(d1);g2.connect(wet);
+ const l=MUS.lute=AC.createBiquadFilter();l.type='lowpass';l.frequency.value=2600;l.connect(i);
+ // Karplus-Strong pluck rendered once at ~220 Hz, replayed at other pitches via playbackRate
+ const sr=AC.sampleRate,N=Math.round(sr/220),len=Math.floor(sr*2.6),b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);
+ let mean=0;for(let k=0;k<N;k++){d[k]=Math.random()*2-1;mean+=d[k]}mean/=N;for(let k=0;k<N;k++)d[k]-=mean;
+ for(let k=1;k<N;k++)d[k]=(d[k]+d[k-1])*.5;
+ for(let k=N;k<len;k++)d[k]=.4985*(d[k-N]+(k-N-1>=0?d[k-N-1]:d[k-N]));
+ let pk=0;for(let k=0;k<len;k++)pk=Math.max(pk,Math.abs(d[k]));const fade=Math.floor(sr*.25);for(let k=0;k<len;k++)d[k]=d[k]/(pk||1)*(k>len-fade?(len-k)/fade:1);
+ MUS.ks=b;MUS.ksF=sr/(N+.5)}
+function musDrone(r){const t=AC.currentTime,f=AC.createBiquadFilter(),g=AC.createGain(),sg=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain(),o=[],offs=[-12,-12,-5,-5];
+ f.type='lowpass';f.frequency.value=420;f.Q.value=1.6;lfo.frequency.value=.11;lg.gain.value=110;lfo.connect(lg);lg.connect(f.frequency);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+3);
+ offs.forEach((m,k)=>{const x=AC.createOscillator();x.type='sawtooth';x.frequency.value=musF(r+m);x.detune.value=[-6,5,-4,7][k];x.connect(f);o.push(x)});
+ const sub=AC.createOscillator();sub.type='sine';sub.frequency.value=musF(r-24);sg.gain.value=0;sub.connect(sg);sg.connect(MUS.out);
+ f.connect(g);g.connect(MUS.inp);o.forEach(x=>x.start(t));sub.start(t);lfo.start(t);
+ return{o,offs,sub,lfo,f,g,sg}}
+function musRetune(r,t){const d=MUS.drone;if(!d)return;d.o.forEach((x,k)=>x.frequency.setTargetAtTime(musF(r+d.offs[k]),t,.6));d.sub.frequency.setTargetAtTime(musF(r-24),t,.6)}
+function musIntensity(B,t){const d=MUS.drone;if(!d)return;d.g.gain.setTargetAtTime(B?.3:.18,t,.8);d.f.frequency.setTargetAtTime(B?760:420,t,.8);d.sg.gain.setTargetAtTime(B?.22:0,t,.8)}
+function musStart(){if(MUS.started||!AC)return;if(!MUS.out)musBuild();MUS.started=true;const t=AC.currentTime;
+ MUS.cfg=musCfg();MUS.key=MUS.cfg.r+MUS.cfg.m;MUS.boss=false;MUS.drone=musDrone(MUS.cfg.r);MUS.step=0;MUS.phrase=-1;MUS.nextT=t+.15;MUS.gainT=-1}
+function musStop(){if(!MUS.started)return;MUS.started=false;const t=AC.currentTime;MUS.out.gain.cancelScheduledValues(t);MUS.out.gain.setTargetAtTime(.0001,t,.2);MUS.gainT=0;
+ const d=MUS.drone;MUS.drone=null;MUS.mel=null;if(d){[...d.o,d.sub,d.lfo].forEach(x=>{try{x.stop(t+1.5)}catch(e){}})}}
+function musPluck(t,midi,v,dur){dur=dur||1.8;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=MUS.ks;s.playbackRate.value=musF(midi)/MUS.ksF;
+ g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,t+dur*.6,dur*.09);s.connect(g);g.connect(MUS.lute);s.start(t);s.stop(t+dur)}
+function musFlute(t,midi,dur,v){const f=musF(midi),o=AC.createOscillator(),o2=AC.createOscillator(),lf=AC.createOscillator(),lg=AC.createGain(),g=AC.createGain(),g2=AC.createGain(),e=t+dur;
+ o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*2;g2.gain.value=.1;
+ lf.frequency.value=5+Math.random()*.6;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.007,t+Math.min(.45,dur*.6));lf.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.07);g.gain.linearRampToValueAtTime(v*.75,Math.max(t+.1,e-.05));g.gain.exponentialRampToValueAtTime(.0001,e+.18);
+ o.connect(g);o2.connect(g2);g2.connect(g);g.connect(MUS.inp);
+ const s=AC.createBufferSource(),bf=AC.createBiquadFilter(),bg=AC.createGain();s.buffer=NB;bf.type='bandpass';bf.frequency.value=Math.min(9000,f*2.5);bf.Q.value=2;// breathy chiff
+ bg.gain.setValueAtTime(v*.5,t);bg.gain.exponentialRampToValueAtTime(.0001,t+.09);s.connect(bf);bf.connect(bg);bg.connect(MUS.inp);
+ [o,o2,lf].forEach(x=>{x.start(t);x.stop(e+.25)});s.start(t,Math.random());s.stop(t+.1)}
+function musDrum(t,v,low){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(low?80:112,t);o.frequency.exponentialRampToValueAtTime(low?42:58,t+.18);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.42);o.connect(g);g.connect(MUS.out);o.start(t);o.stop(t+.45);
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),h=AC.createGain();s.buffer=NB;f.type='bandpass';f.frequency.value=low?240:480;f.Q.value=1.3;
+ h.gain.setValueAtTime(v*.45,t);h.gain.exponentialRampToValueAtTime(.0001,t+.08);s.connect(f);f.connect(h);h.connect(MUS.inp);s.start(t,Math.random());s.stop(t+.1)}
+function musMelody(cf,prog){const n=MUS_MOT.length,a=Math.random()*n|0,b=(a+1+(Math.random()*(n-1)|0))%n,mel=[];
+ for(let k=0;k<3;k++){const c=prog[k],cc=c>3?c-7:c;mel.push(MUS_MOT[k<2?a:b].map(e=>[e[0],musDeg(cf,cc+e[1])+12,e[2]]))}
+ const c=prog[3],cc=c>3?c-7:c;mel.push([[0,musDeg(cf,cc)+12,6]]);return mel}
+function musBar(t,bar){const cf=musCfg(),key=cf.r+cf.m,B=musBossOn();
+ if(key!==MUS.key){MUS.key=key;musRetune(cf.r,t);if(bar%4){MUS.step=0;bar=0}}// new level: start a fresh phrase in the new key
+ if(B!==MUS.boss){MUS.boss=B;musIntensity(B,t);if(B)MUS.mel=null}
+ MUS.cfg=cf;MUS.sd=60/(cf.bpm*(B?1.32:1))/2;
+ if(bar%4===0){const ph=MUS.phrase=(MUS.phrase+1)%1e6,P_=MUS_PROG[cf.m];MUS.prog=P_[((li||0)+(ph%4===3?1:0))%P_.length];
+  MUS.arp=cf.dark&&Math.random()<.5?MUS_ARP[2]:MUS_ARP[Math.random()*MUS_ARP.length|0];
+  const sec=ph%4;MUS.mel=!B&&(sec===2||(sec===1&&!cf.dark))?musMelody(cf,MUS.prog):null}
+ MUS.chord=MUS.prog[bar%4]}
+function musStep(t){let s=MUS.step%8,bar=MUS.step>>3;if(s===0){musBar(t,bar);s=MUS.step%8;bar=MUS.step>>3}
+ const cf=MUS.cfg,B=MUS.boss,c=MUS.chord,cc=c>3?c-7:c,bi=bar%4,sec=MUS.phrase%4,hum=()=>t+Math.random()*.012;
+ // lute: bass on the downbeat (and mid-bar in a fight) + arpeggio over the chord
+ if(s===0||(B&&s===4))musPluck(t,musDeg(cf,cc-7)-(B?12:0),.42,2.2);
+ const ix=MUS.arp[s];if(ix>=0){const tones=[cc-7,cc,cc+2,cc+4,cc+7,cc+9];musPluck(hum(),musDeg(cf,tones[ix])-(B&&ix>2?12:0),(s===0?.36:.24)+Math.random()*.08)}
+ // harp answers high up in the last phrase of each cycle
+ if(!B&&sec===3&&(s===2||s===6)&&Math.random()<.6)musPluck(hum(),musDeg(cf,cc+[0,2,4,7][Math.random()*4|0])+12,.16,1.6);
+ // frame drum: slow heartbeat, pounding in a warden fight
+ const dv=B?[.75,.38,.5,.22,.7,.36,.5,.3][s]:cf.dark?(bar%2?0:[.5,.28,0,0,0,0,0,0][s]):[.5,.28,0,0,sec>1?.28:0,0,0,0][s];
+ if(dv)musDrum(t,dv,s===0||s===4);
+ // recorder
+ if(MUS.mel){const L=MUS.mel[bi];if(L)for(const e of L)if(e[0]===s)musFlute(t,e[1],e[2]*MUS.sd*.92,.2)}}
+function musTick(){if(!AC||AC.state!=='running')return;
+ if(!MUS.on){musStop();return}
+ if(!MUS.started)musStart();
+ const now=AC.currentTime,tg=MUS_VOL*(modal==='title'||modal==='endc'?.45:1)*(MUS.boss?1.15:1);
+ if(Math.abs(tg-MUS.gainT)>1e-4){MUS.gainT=tg;MUS.out.gain.cancelScheduledValues(now);MUS.out.gain.setTargetAtTime(tg,now,.7)}
+ if(MUS.nextT<now)MUS.nextT=now+.05;// tab was asleep: skip what was missed instead of piling notes up
+ const ahead=document.hidden?1.6:.3;// background tabs throttle timers to ~1 s
+ while(MUS.nextT<now+ahead){musStep(MUS.nextT);MUS.nextT+=MUS.sd;MUS.step++}}
+function musLoop(){setTimeout(musLoop,100);try{musTick()}catch(e){if(!MUS.err){MUS.err=1;console.error(e)}}}
+function musToggle(){MUS.on=!MUS.on;try{localStorage.setItem(MUS_KEY,MUS.on?'1':'0')}catch(e){}
+ toast(MUS.on?'The minstrels play once more.':'The minstrels fall silent.');if(MUS.on)initAudio();try{musTick()}catch(e){}}
+addEventListener('keydown',e=>{if(e.code!=='KeyM'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;musToggle()});
+musLoop();
+/* ===== end music ===== */
 /* ---------- loop & boot ---------- */
 let last=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,last?(now-last)/1000:.016);last=now;const t=now/1000;
@@ -3323,7 +3847,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,last?(now
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.P&&s.P.equip)return s}catch(e){}return null}
 function boot(data){
  let saved=data&&data.P&&data.P.equip?data:loadSave();
- if(saved){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saved))}catch(e){}P=JSON.parse(JSON.stringify(saved.P));if(!P.weapons.includes('flame_torch'))P.weapons.push('flame_torch');runSeed=saved.seed}else{P=newPlayer();runSeed=(Math.random()*1e9)>>>0}
+ if(saved){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saved))}catch(e){}P=JSON.parse(JSON.stringify(saved.P));if(!P.weapons.includes('flame_torch'))P.weapons.push('flame_torch');if(!Array.isArray(P.spells))P.spells=[];runSeed=saved.seed}else{P=newPlayer();runSeed=(Math.random()*1e9)>>>0}
  startLevel(saved?saved.li:0,true);
  if(saved){$('bcont').hidden=false;$('bcont').textContent='Continue: '+levelDef(saved.li).n}
  openModal('title');$('loading').hidden=true;requestAnimationFrame(frame)}
