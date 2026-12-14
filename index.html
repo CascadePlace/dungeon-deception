@@ -3705,7 +3705,7 @@ if(typeof defSpell==='function'){
 /* ---------- the warden’s orc guard: orcs that keep the boss chamber and wake when battle is joined ---------- */
 const GUARD={growlT:0,hpK:1.1,hpL:.03,dmgL:.02,wakeR:3.4,
  slots:[[0,-5],[0,5],[-4.2,-2.6],[-4.2,2.6]]};   // offsets from the boss home (the boss faceth -x, toward the gate)
-function guardCount(){return Math.min(4,2+Math.floor(li/3))}
+function guardCount(){return li===0?1:Math.min(4,2+Math.floor(li/3))}
 function guardSpot(x,z){return !solidAt(x,z)&&tl(x)>map.gateX+1&&!collides(x,z,.65)&&!holeAt(x,z)}
 function spawnGuards(){if(!boss||!map)return;const n=guardCount(),bx=boss.home.x,bz=boss.home.z,taken=[];
  const free=(x,z)=>guardSpot(x,z)&&Math.hypot(x-bx,z-bz)>2.6&&taken.every(t=>Math.hypot(x-t[0],z-t[1])>1.8);
