@@ -510,8 +510,39 @@ const ripGeo=new THREE.RingGeometry(.8,1,24);ripGeo.userData.keep=1;
 const dropGeo=new THREE.SphereGeometry(.028,6,4);dropGeo.userData.keep=1;
 const dropMat=new THREE.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:.85});
 
-function makeFlame(s){s=s||1;const g=new THREE.Group(),f=new THREE.Sprite(flameMat),h=new THREE.Sprite(glowMat);f.scale.set(.34*s,.66*s,1);f.position.y=.22*s;h.scale.set(1.7*s,1.7*s,1);h.position.y=.2*s;g.add(h,f);g.userData.f=f;g.userData.s=s;return g}
-function flick(g,t,ph){const s=g.userData.s,k=.86+.16*Math.sin(t*17+ph)*Math.sin(t*5.3+ph*1.7);g.userData.f.scale.set(.34*s*(1.9-k),.66*s*k,1)}
+/* particle fire: each flame is a cloud of rising, cooling, flickering embers (one draw call), plus optional smoke */
+const FIRECFG={sz:.15,sv:.07,a:.7,glow:1.1},FIREU={uScale:{value:500}},FIRE_VS='attribute float aSize;attribute vec4 aCol;varying vec4 vC;uniform float uScale;void main(){vC=aCol;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(aSize*uScale/max(.05,-mv.z),1.,256.);gl_Position=projectionMatrix*mv;}';
+const fireMatP=new THREE.ShaderMaterial({uniforms:FIREU,vertexShader:FIRE_VS,fragmentShader:'varying vec4 vC;void main(){vec2 p=gl_PointCoord-.5;p.y*=.8;float d=length(p)*2.;float a=1.-smoothstep(0.,1.,d);a*=a*vC.a;gl_FragColor=vec4(vC.rgb*a,a*.55);}',blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,transparent:true,depthWrite:false});
+const smokeMatP=new THREE.ShaderMaterial({uniforms:FIREU,vertexShader:FIRE_VS,fragmentShader:'varying vec4 vC;void main(){vec2 p=gl_PointCoord-.5;float d=length(p)*2.;float a=1.-smoothstep(.15,1.,d);gl_FragColor=vec4(vC.rgb,a*vC.a);}',transparent:true,depthWrite:false});
+const fireTmpQ=new THREE.Quaternion(),fireTmpV=new THREE.Vector3(),fireTmpS=new THREE.Vector3(),fireUp=new THREE.Vector3(),fireLag=new THREE.Vector3();
+function fireEmitter(n,s,smoke){const geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3),sz=new Float32Array(n),col=new Float32Array(n*4);
+ geo.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));geo.setAttribute('aSize',new THREE.BufferAttribute(sz,1).setUsage(THREE.DynamicDrawUsage));geo.setAttribute('aCol',new THREE.BufferAttribute(col,4).setUsage(THREE.DynamicDrawUsage));
+ const pts=new THREE.Points(geo,smoke?smokeMatP:fireMatP);pts.frustumCulled=false;pts.renderOrder=smoke?2:3;
+ const E={pts,geo,pos,sz,col,n,s,smoke,life:new Float32Array(n),L:new Float32Array(n),v:new Float32Array(n),seed:new Float32Array(n)};
+ for(let i=0;i<n;i++){fireSpawn(E,i);E.life[i]=Math.random()}return E}
+function fireSpawn(E,i){const a=Math.random()*PI*2,s=E.s,j=i*3;E.seed[i]=Math.random()*100;E.life[i]=0;
+ if(E.smoke){const r=Math.random()*.03*s;E.pos[j]=Math.cos(a)*r;E.pos[j+1]=.3*s+Math.random()*.08*s;E.pos[j+2]=Math.sin(a)*r;E.L[i]=1.1+Math.random()*.9;E.v[i]=.3+Math.random()*.25}
+ else{const r=E.spread?(.75+.35*Math.random())*E.spread:Math.sqrt(Math.random())*.06*s;E.pos[j]=Math.cos(a)*r;E.pos[j+1]=Math.random()*.03*s;E.pos[j+2]=Math.sin(a)*r;E.L[i]=.26+Math.random()*.34;E.v[i]=.7+Math.random()*.7}}
+function fireStep(E,dt,t,up,lag,ws){const s=E.s,P=E.pos;
+ for(let i=0;i<E.n;i++){const j=i*3;E.life[i]+=dt/E.L[i];if(E.life[i]>=1)fireSpawn(E,i);const l=E.life[i],sd=E.seed[i];
+  const sp=E.v[i]*s*(E.smoke?1:1+.8*l)*dt,tw=(Math.sin(t*9+sd)*.6+Math.sin(t*23+sd*1.3)*.3)*s*dt*(E.smoke?.5:.35),tz=(Math.cos(t*8+sd*1.7)*.6+Math.sin(t*19+sd)*.3)*s*dt*(E.smoke?.5:.35);
+  let x=P[j]+up.x*sp+tw-lag.x,y=P[j+1]+up.y*sp-lag.y,z=P[j+2]+up.z*sp+tz-lag.z;
+  if(!E.smoke){const d=x*up.x+y*up.y+z*up.z,k=Math.exp(-dt*(2.2+2.5*l)*(E.spread?.3:1));x=up.x*d+(x-up.x*d)*k;y=up.y*d+(y-up.y*d)*k;z=up.z*d+(z-up.z*d)*k}
+  P[j]=x;P[j+1]=y;P[j+2]=z;const c=i*4;
+  if(E.smoke){E.sz[i]=s*(.1+.42*l)*ws;E.col[c]=.12;E.col[c+1]=.11;E.col[c+2]=.1;E.col[c+3]=Math.sin(PI*l)*.2}
+  else{let r,g,b,k;if(l<.18){k=l/.18;r=1;g=.9-.15*k;b=.6-.35*k}else if(l<.55){k=(l-.18)/.37;r=1;g=.75-.37*k;b=.25-.17*k}else{k=(l-.55)/.45;r=1-.5*k;g=.38-.31*k;b=.08-.06*k}
+   const fl=.8+.2*Math.sin(t*31+sd);E.sz[i]=s*(FIRECFG.sz+FIRECFG.sv*((sd*7.3)%1))*(1-.5*l)*(l<.1?.55+4.5*l:1)*ws;E.col[c]=r*fl;E.col[c+1]=g*fl;E.col[c+2]=b*fl;E.col[c+3]=(l<.07?l/.07:1)*Math.min(1,Math.pow(1-l,1.15)*FIRECFG.a*(E.hot||1))}}
+ E.geo.attributes.position.needsUpdate=E.geo.attributes.aSize.needsUpdate=E.geo.attributes.aCol.needsUpdate=true}
+function makeFlame(s,o){s=s||1;o=o||{};const g=new THREE.Group(),h=new THREE.Sprite(glowMat);h.scale.set(1.5*s,1.5*s,1);h.position.y=.22*s;g.add(h);
+ const fire=fireEmitter(o.n||20,s,false);fire.spread=o.spread||0;fire.hot=o.hot||1;g.add(fire.pts);let smoke=null;if(o.smoke){smoke=fireEmitter(o.smoke,s,true);g.add(smoke.pts)}
+ g.userData.s=s;g.userData.glow=h;g.userData.fire=fire;g.userData.smoke=smoke;g.userData.lp=new THREE.Vector3();g.userData.lt=null;return g}
+function flick(g,t,ph){const u=g.userData,s=u.s,k=.86+.16*Math.sin(t*17+ph)*Math.sin(t*5.3+ph*1.7);u.glow.scale.set(FIRECFG.glow*s*k,FIRECFG.glow*s*k,1);
+ const dt=u.lt==null?.016:Math.min(.05,Math.max(0,t-u.lt));u.lt=t;if(dt<=0)return;
+ FIREU.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
+ g.updateWorldMatrix(true,false);g.matrixWorld.decompose(fireTmpV,fireTmpQ,fireTmpS);const ws=fireTmpS.y||1;
+ fireLag.copy(fireTmpV).sub(u.lp);u.lp.copy(fireTmpV);if(fireLag.lengthSq()>1)fireLag.set(0,0,0);
+ fireTmpQ.invert();fireLag.applyQuaternion(fireTmpQ).divideScalar(ws);fireUp.set(0,1,0).applyQuaternion(fireTmpQ);
+ fireStep(u.fire,dt,t+ph,fireUp,fireLag,ws);if(u.smoke)fireStep(u.smoke,dt,t+ph,fireUp,fireLag,ws)}
 
 
 /* ================= PLAYER ELF — realistic rebuild (Three r128, no addons) =================
@@ -692,12 +723,13 @@ function elf_buildHand(){
  parts.push(elf_sweep([[-.002,-.014,.026],[-.01,-.03,.036],[-.024,-.05,.04],[-.042,-.066,.034],[-.058,-.076,.024]].map((q,i)=>({c:q,r:i===4?.0055:.0108-.0008*i})),{seg:6,sub:1,F:[1,0,0],F2:[0,0,1]}));
  return elf_xf(elf_merge(parts),[0,0,0],[0,0,0],[ELF_HS,ELF_HS,ELF_HS])}
 
+const ELF_SH={x:.226,y:1.432};
 function elf_assets(){if(ELF.G)return ELF;const tx=elf_tex(),G={};
  const sq=(rx,rf,rb)=>({rx,rf,rb});
  /* torso (tunic) */
  G.torso=elf_sweep([
   {c:[0,.84,0],rx:.162,rf:.106,rb:.114},{c:[0,.95,0],rx:.158,rf:.1,rb:.11},{c:[0,1.02,.004],rx:.146,rf:.093,rb:.096},{c:[0,1.12,.006],rx:.154,rf:.104,rb:.094},
-  {c:[0,1.24,.006],rx:.176,rf:.118,rb:.1,sq:.92},{c:[0,1.34,.004],rx:.218,rf:.118,rb:.106,sq:.85},{c:[0,1.42,0],rx:.245,rf:.106,rb:.102,sq:.7},{c:[0,1.482,-.004],rx:.262,rf:.076,rb:.08,sq:.6},
+  {c:[0,1.24,.006],rx:.176,rf:.118,rb:.1,sq:.92},{c:[0,1.34,.004],rx:.206,rf:.118,rb:.106,sq:.85},{c:[0,1.42,0],rx:.212,rf:.104,rb:.1,sq:.8},{c:[0,1.475,-.004],rx:.19,rf:.08,rb:.084,sq:.75},
   {c:[0,1.535,-.008],rx:.12,rf:.062,rb:.07},{c:[0,1.555,-.01],rx:.062,rf:.056,rb:.06},{c:[0,1.605,-.01],rx:.062,rf:.058,rb:.062},{c:[0,1.615,-.01],rx:.056,rf:.052,rb:.058}],
   {seg:20,sub:2,uvs:.2,rip:(a,t)=>1+.012*Math.sin(11*a)*elf_sm(.15,.25,t)*(1-elf_sm(.3,.4,t))});
  /* skirt with folds + rolled hem */
@@ -751,7 +783,7 @@ function elf_assets(){if(ELF.G)return ELF;const tx=elf_tex(),G={};
  const fth=elf_sweep([{c:[0,0,0],rx:.002,rf:.001},{c:[0,.04,-.01],rx:.014,rf:.0015},{c:[0,.1,-.035],rx:.018,rf:.0015},{c:[0,.15,-.07],rx:.01,rf:.0012},{c:[0,.17,-.09],rx:.001,rf:.001}],{seg:6,sub:2,F:[1,0,0],F2:[0,0,1],off:(a,t)=>[0,.004*Math.sin(a)]});
  elf_xf(fth,[.115,.07,-.06],[-.35,0,-.55]);G.feather=fth;
  /* arms (left side; right side mirrored) */
- G.upperArm=elf_sweep([{c:[-.008,.036,-.004],r:.012},{c:[-.008,.03,-.004],rx:.036,rf:.036,rb:.038},{c:[-.002,.008,0],rx:.05,rf:.049,rb:.05},{c:[.002,-.03,0],rx:.051,rf:.05,rb:.05},
+ G.upperArm=elf_sweep([{c:[-.012,.058,-.004],r:.014},{c:[-.012,.05,-.004],rx:.046,rf:.044,rb:.046},{c:[-.006,.028,0],rx:.062,rf:.058,rb:.06},{c:[-.002,.002,0],rx:.064,rf:.06,rb:.06},{c:[.002,-.03,0],rx:.051,rf:.05,rb:.05},
   {c:[0,-.12,0],rx:.044,rf:.047,rb:.044},{c:[0,-.2,0],rx:.04,rf:.042,rb:.04},{c:[0,-.265,0],rx:.04,rf:.04,rb:.042},{c:[0,-.3,0],r:.024},{c:[0,-.31,0],r:.006}],
   {seg:10,sub:2,uvs:.2,rip:(a,t)=>1+.03*Math.sin(5*a+t*9)*elf_sm(.3,.6,t)});
  G.foreArm=elf_sweep([{c:[0,.042,-.006],r:.008},{c:[0,.03,-.004],r:.034},{c:[0,0,0],rx:.043,rf:.042,rb:.045},{c:[0,-.06,0],rx:.042,rf:.04,rb:.041},{c:[0,-.15,0],rx:.034,rf:.032,rb:.033},{c:[0,-.19,0],rx:.03,rf:.027,rb:.028},{c:[0,-.212,0],rx:.024,rf:.022,rb:.022}],
@@ -804,7 +836,7 @@ function makeElf(){
  /* torso */
  b.add(mk(G.torso,tunic),mk(G.skirt,tunic),mk(G.neck,X.skin),mk(G.leather,X.leather),mk(G.gold,X.gold),mk(G.cloak,X.cloak));
  /* arms: arm (shoulder pivot, game drives .x) -> sh (fixed slight A-pose splay) -> elbow */
- const arm=s=>{const p=new THREE.Group();p.position.set(.29*s,1.46,0);b.add(p);
+ const arm=s=>{const p=new THREE.Group();p.position.set(ELF_SH.x*s,ELF_SH.y,0);b.add(p);
   const sh=new THREE.Group();sh.rotation.set(s>0?0:.275,0,s>0?.06:-.12);p.add(sh);sh.add(mk(G.upperArm,sleeveM));
   const e=new THREE.Group();e.position.y=-.27;sh.add(e);e.add(mk(G.foreArm,sleeveM),mk(G.bracer,X.leather));
   const h=mk(s>0?G.handL:G.handR,X.skin);h.position.set(.004*s,-.205,0);h.rotation.x=s>0?-.47:-1.0;e.add(h);return [p,e,h]};
@@ -821,7 +853,7 @@ function makeElf(){
  const torchG=new THREE.Group();torchG.rotation.x=1.1;
  const hole=new THREE.Vector3().fromArray(ELF_HOLE).applyEuler(handL.rotation).add(handL.position);torchG.position.copy(hole);elbowL.add(torchG);
  torchG.add(mk(G.torchH,X.wood),mk(G.torchW,X.wrap));
- const flame=makeFlame(.9);flame.position.y=.5;torchG.add(flame);torchG.visible=false;
+ const flame=makeFlame(.9,{n:30,smoke:10});flame.position.y=.5;torchG.add(flame);torchG.visible=false;
  return {g,b,hip,legL,legR,armL,armR,head,wpn,torchG,flame,tunic,boot,hood,helm,cap,kneeL,kneeR,elbowL,elbowR}}
 
 /* ---------- monsters: goblins & orcs (procedural sculpted models, geometry cached per kind) ---------- */
@@ -1485,11 +1517,11 @@ function skw_buildWeapon(id){const w=WEAP[id],P={},V=skw_V,wear=skw_wearT(),env=
     (u,v)=>{let f=.14+.86*skw_ss(0,.055,eu(v)-u);if(u<-.035)f*=1-.5*skw_ss(-.035,-.088,u);return f},.0025))}}
  return Object.keys(P).map(k=>({g:skw_merge(P[k]),m:M[k]}))}
 function makeTorchWeapon(){const g=new THREE.Group(),wood=new THREE.MeshStandardMaterial({color:0x5a3a1e,map:skw_woodT(),bumpMap:skw_woodT(),bumpScale:.002,roughness:.8}),
- cloth=new THREE.MeshStandardMaterial({color:0x2a2018,roughness:.95,emissive:0x5a1a04,emissiveIntensity:.6}),iron=new THREE.MeshStandardMaterial({color:0x4e4a45,metalness:.75,roughness:.5});
+ cloth=new THREE.MeshStandardMaterial({color:0x080605,roughness:1,emissive:0xff4a10,emissiveIntensity:.04}),iron=new THREE.MeshStandardMaterial({color:0x4e4a45,metalness:.75,roughness:.5});
  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.03,.024,1.05,9),wood);sh.position.y=.2;
  const wr=new THREE.Mesh(new THREE.CylinderGeometry(.058,.046,.2,10),cloth);wr.position.y=.8;const cup=new THREE.Mesh(new THREE.CylinderGeometry(.05,.036,.05,10),iron);cup.position.y=.69;
  const bd=new THREE.Mesh(new THREE.CylinderGeometry(.034,.034,.03,9),iron);bd.position.y=-.12;g.add(sh,wr,cup,bd);
- const fl=makeFlame(.75);fl.position.y=.86;g.add(fl);g.userData.flame=fl;return g}
+ const fl=makeFlame(.8,{n:32,smoke:10});fl.position.y=.9;g.add(fl);g.userData.flame=fl;return g}
 function makeWeapon(id){if(WEAP[id].k==='torch')return makeTorchWeapon();const W=SKW_W[id]||(SKW_W[id]=skw_buildWeapon(id)),g=new THREE.Group();for(const p of W)g.add(new THREE.Mesh(p.g,p.m));return g}
 
 function makeChest(){const g=new THREE.Group(),wood=mc(0x6a4022),iron=mc(0x3a3a3e,{metalness:.6,roughness:.5}),gold=mc(0xd8a840,{metalness:.8,roughness:.3});
@@ -1902,7 +1934,7 @@ function updateMonsters(dt){
   if(m.kbx||m.kbz){moveEnt(m,m.kbx*dt,m.kbz*dt);const dk=Math.exp(-dt*9);m.kbx*=dk;m.kbz*=dk;if(Math.abs(m.kbx)+Math.abs(m.kbz)<.05)m.kbx=m.kbz=0}
   if(m.flashT>0){m.flashT-=dt;if(m.flashT<=0)m.model.skin.emissive.setHex(0)}
   const dx=px-m.x,dz=pz-m.z,d=Math.hypot(dx,dz);let moving=0;
-  if(m.burnT>0&&!m.boss)moving=burnFlee(m,dx,dz,d,dt);
+  if(m.burnT>0)moving=burnFlee(m,dx,dz,d,dt);
   else if(m.state==='wander'||m.state==='confused'){moving=wander(m,dt);
    if(m.state==='confused'){m.confT-=dt;if(m.confT<=0)m.state='wander'}
    else if(m.ignoreT<=0&&d<detectR(m)&&los(m.x,m.z,px,pz)){m.state='chase';m.alertT=1.2;SFX.growl(m.kind==='orc')}}
@@ -1941,9 +1973,11 @@ function animMonster(m,dt,moving){const md=m.model,now=performance.now()/1000,fy
  else if(m.windT>0){const p=sm01(1-m.windT/m.windMax);ar=-2.6*p;if(m.move==='slam'||m.move==='summon')md.armL.rotation.x=-2.8*p;if(m.move==='charge')ar=-1.2;else twist=.4*p}
  else if(m.swingT>0){const q=1-m.swingT/.25;ar=lerp(-2.6,.7,sm01(q*1.4));twist=lerp(.4,-.35,sm01(q*1.6))}
  md.armR.rotation.x=ar;md.b.rotation.y=twist;
+ if(m.burnT>0){const fp=now*14+m.walkPh;md.armL.rotation.x=-2.3+Math.sin(fp)*.95;md.armR.rotation.x=-2.3+Math.sin(fp+2.2)*.95;md.b.rotation.y=Math.sin(now*9+m.x)*.3}
  if(md.kneeL){const c=Math.cos(m.walkPh);md.kneeL.rotation.x=moving?.15+.8*Math.max(0,-c):0;md.kneeR.rotation.x=moving?.15+.8*Math.max(0,c):0;
   let el=-.15-.25*Math.max(0,-sw),er=-.15-.25*Math.max(0,sw);
   if(casting){el=er=-.75}else if(m.windT>0){const p=1-m.windT/m.windMax;er=-.9*p;if(m.move==='slam'||m.move==='summon')el=-.9*p}else if(m.swingT>0)er=-.1;
+  if(m.burnT>0){el=-.5+.45*Math.sin(now*17);er=-.5+.45*Math.sin(now*17+1.7)}
   md.elbowL.rotation.x=el;md.elbowR.rotation.x=er}
  md.b.position.y=moving?Math.abs(Math.sin(m.walkPh))*.04:Math.sin(now*2.5+m.walkPh)*.015;
  md.b.rotation.z=m.stunT>0?Math.sin(now*22)*.1:0;
@@ -2064,24 +2098,27 @@ const wieldsTorch=()=>P.equip.weapon==='flame_torch',torchInLeft=()=>pl.torchLit
 function bestWeapon(){return P.weapons.filter(k=>k!=='flame_torch').reduce((a,k)=>WEAP[k].dmg*WEAP[k].spd>WEAP[a].dmg*WEAP[a].spd?k:a,'wood_spear')}
 function equipWeapon(id){if(id==='flame_torch'){if(wieldsTorch())return;
   if(!pl.torchLit){if(pl.fuel<=0){if(P.torches<=0){toast('You need a torch to wield one. Take one from a wall sconce or loot one from the dead.');return}P.torches--;pl.fuel=TORCH_FUEL}pl.torchLit=true;SFX.crackle(1)}
-  P.prevWeapon=P.equip.weapon;toast('You wield a blazing torch. Strike goblins to set them alight.','gold')}
+  P.prevWeapon=P.equip.weapon;toast('You wield a blazing torch. Strike goblins and orcs to set them alight.','gold')}
  else if(wieldsTorch()&&!def.dark)pl.torchLit=false;
  P.equip.weapon=id;applyLook()}
 function unwieldTorch(){let id=P.prevWeapon;if(!id||id==='flame_torch'||!P.weapons.includes(id))id=bestWeapon();P.equip.weapon=id;applyLook();toast('Your torch is out. You draw your '+WEAP[id].n+'.')}
 function ignite(m){const fresh=!(m.burnT>0);m.burnT=m.boss?2.5:4;m.burnTick=fresh?.35:m.burnTick;m.burnDps=(m.boss?3:4)+li*1.4;
- if(!m.fireG){const g=new THREE.Group();[[0,.55,0,1.1],[.12,.95,.05,1.35],[-.12,.9,-.05,1.3],[0,1.3,.02,1]].forEach((p,i)=>{const f=makeFlame(p[3]*(m.boss?1.3:1));f.position.set(p[0],p[1],p[2]);f.userData.base=p;f.userData.ph=i*1.7;g.add(f)});world.add(g);m.fireG=g}
- if(fresh){SFX.whoosh();popup('Ablaze!',m.x,1.5*m.sc+.6,m.z,'burn');spawnSparks(m.x,floorAt(m.x,m.z)+.9*m.sc,m.z,14,0xff8a2a,3);if(!m.boss){m.windT=0;m.charging=0;m.fleeA=null}}}
+ if(!m.fireG){const g=new THREE.Group();[[0,.35,0,1.1,0,.17],[0,.75,0,1.3,0,.2],[0,1.05,0,1.2,0,.16],[0,1.35,0,1.05,10,.1]].forEach((p,i)=>{const f=makeFlame(p[3]*(m.boss?1.3:1),{n:34,smoke:p[4],spread:p[5]*(m.boss?1.4:1),hot:1.9});if(i!==1)f.userData.glow.visible=false;f.position.set(p[0],p[1],p[2]);f.userData.base=p;f.userData.ph=i*1.7;g.add(f)});world.add(g);m.fireG=g}
+ if(fresh){SFX.whoosh();SFX.growl(m.kind==='orc');popup('Ablaze!',m.x,1.5*m.sc+.6,m.z,'burn');spawnSparks(m.x,floorAt(m.x,m.z)+.9*m.sc,m.z,14,0xff8a2a,3);m.windT=0;m.charging=0;m.fleeA=null;m.panicT=0;if(HEX.c&&HEX.c.m===m)hexEnd('free')}}
 function douse(m,dead){if(m.fireG){world.remove(m.fireG);m.fireG=null}m.burnT=0;if(!dead){m.model.skin.emissive.setHex(0);SFX.sizzle()}}
 function burnTick(m,dt){m.burnT-=dt;const fy=floorAt(m.x,m.z),now=performance.now()/1000;
  if(m.fireG){m.fireG.position.set(m.x,fy,m.z);m.fireG.scale.setScalar(m.sc*(m.burnT<.6?Math.max(.05,m.burnT/.6):1));m.fireG.rotation.y=m.yaw}
- if(m.flashT<=0)m.model.skin.emissive.setRGB(.45+.2*Math.sin(now*19),.12,0);
+ if(m.flashT<=0)m.model.skin.emissive.setRGB(.13+.07*Math.sin(now*19),.035,0);
  if(Math.random()<dt*9)spawnSparks(m.x+(Math.random()-.5)*.4,fy+(.6+Math.random()*.7)*m.sc,m.z+(Math.random()-.5)*.4,1,0xffa040,1.2);
  m.burnTick-=dt;if(m.burnTick<=0){m.burnTick=.5;const d=m.burnDps*.5;m.hp-=d;m.hurtT=3;popup(Math.round(d),m.x,1.5*m.sc+.2,m.z,'burn');if(m.hp<=0){killMonster(m);return}}
  if(m.burnT<=0)douse(m)}
-function burnFlee(m,dx,dz,d,dt){m.windT=0;m.charging=0;m.lungeT=0;const now=performance.now()/1000;
- if(m.fleeA==null||Math.random()<dt*1.5)m.fleeA=Math.atan2(-dx,-dz)+(Math.random()-.5)*1.6;
- const a=m.fleeA+Math.sin(now*7+m.x)*.5,sp=m.spd*1.3,ox=m.x,oz=m.z;moveEnt(m,Math.sin(a)*sp*dt,Math.cos(a)*sp*dt);
- if(Math.hypot(m.x-ox,m.z-oz)<sp*dt*.3)m.fleeA+=PI*.5+Math.random();m.yaw=turnTo(m.yaw,a,dt*10);
+function burnFlee(m,dx,dz,d,dt){m.windT=0;m.charging=0;m.lungeT=0;m.hexRush=0;const now=performance.now()/1000;m.panicT=(m.panicT||0)+dt;
+ /* first bolt away from the flame, then run about wildly, veering, doubling back and bouncing off walls */
+ if(m.fleeA==null)m.fleeA=Math.atan2(-dx,-dz);
+ else if(m.panicT>.7&&Math.random()<dt*2.6)m.fleeA+=(Math.random()<.5?-1:1)*(.8+Math.random()*1.8);
+ const a=m.fleeA+Math.sin(now*6+m.x*3)*.6+Math.sin(now*13.7)*.25,sp=m.spd*(m.boss?1.25:1.6),ox=m.x,oz=m.z;moveEnt(m,Math.sin(a)*sp*dt,Math.cos(a)*sp*dt);
+ if(Math.hypot(m.x-ox,m.z-oz)<sp*dt*.35)m.fleeA+=PI*.6+Math.random()*1.4;m.yaw=turnTo(m.yaw,a,dt*12);
+ if(m.panicT>.6&&Math.random()<dt*.9)popup(pick(['Aaargh!','Hot! Hot!','It burns!','Eeek!']),m.x,1.5*m.sc+.7,m.z,'burn');
  if(m.state!=='fight'&&m.state!=='chase')m.state='fight';return sp}
 function hexClamp(){const c=HEX.c;if(!c||c.state!=='trap')return;const dx=pl.pos.x-c.x,dz=pl.pos.z-c.z,d=Math.hypot(dx,dz),lim=c.R-.4;
  if(d>lim){pl.pos.x=c.x+dx/d*lim;pl.pos.z=c.z+dz/d*lim}}
@@ -2107,7 +2144,7 @@ function resolveHit(a){
  for(const m of monsters){if(m.dead||m.fallT!=null)continue;const dx=m.x-pl.pos.x,dz=m.z-pl.pos.z,d=Math.hypot(dx,dz);if(d>reach+m.r)continue;
   const ang=Math.abs(angDiff(Math.atan2(dx,dz),pl.yaw));if(ang>A.arc&&d>m.r+.5)continue;if(!los(pl.pos.x,pl.pos.z,m.x,m.z))continue;hits.push([d,m])}
  hits.sort((p,q)=>p[0]-q[0]);if(!A.multi)hits=hits.slice(0,1);
- for(const h of hits){const m=h[1];let dmg=W.dmg*A.mult*STANCE[P.stance].deal*(.88+Math.random()*.24);const crit=Math.random()<.1;if(crit)dmg*=1.75;hurtMonster(m,dmg,crit,A.mult>=1.8);if(W.fire&&pl.torchLit&&m.kind==='goblin'&&!m.dead)ignite(m)}}
+ for(const h of hits){const m=h[1];let dmg=W.dmg*A.mult*STANCE[P.stance].deal*(.88+Math.random()*.24);const crit=Math.random()<.1;if(crit)dmg*=1.75;hurtMonster(m,dmg,crit,A.mult>=1.8);if(W.fire&&pl.torchLit&&(m.kind==='goblin'||m.kind==='orc')&&!m.dead)ignite(m)}}
 function hurtPlayer(dmg,src){
  if(P.hp<=0||pl.invT>0||modal==='endc')return false;
  if(pl.parryT>0){pl.parryT=0;SFX.parry();popup('Parried',pl.pos.x,2,pl.pos.z,'good');spawnSparks(pl.pos.x+Math.sin(pl.yaw)*.6,pl.pos.y+1.3,pl.pos.z+Math.cos(pl.yaw)*.6,14,0xfff0c0,4.5);addHitStop(.1);if(src){src.stunT=1.6;src.windT=0;src.charging=0;src.flinchT=.25}return false}
@@ -2295,7 +2332,7 @@ function renderMenu(){
   +'<h3>Techniques (use now)</h3>'+Object.keys(TECH).map(id=>{const t=TECH[id],has=P.techs.includes(id),cd=pl.tcd[id]||0;return `<button class="opt" ${has&&cd<=0?`data-a="tech:${id}"`:'disabled'}><span class="k">${t.key}</span><span class="t"><b>${t.n}</b><small>${has?t.desc+(cd>0?` Ready in ${Math.ceil(cd)}s.`:''):'Learned at level '+t.lv+'.'}</small></span>${has&&cd<=0?'<em>Use</em>':''}</button>`}).join('')}
  else if(mtab==='potions'){h=['minor','greater'].map(k=>`<button class="opt" ${P.potions[k]>0?`data-a="pot:${k}"`:'disabled'}><span class="k">${P.potions[k]||0}</span><span class="t"><b>${potName(k)}</b><small>Restores ${k==='greater'?80:35} health.${P.potions[k]>0?'':' You have none.'}</small></span>${P.potions[k]>0?'<em>Drink</em>':''}</button>`).join('')
   +`<h3>Light</h3><button class="opt" data-a="torch"><span class="k">${P.torches}</span><span class="t"><b>${pl.torchLit?'Snuff out your torch':'Light a torch'}</b><small>${pl.torchLit?`Your torch has about ${Math.ceil(pl.fuel)}s of flame left.`:P.torches>0||pl.fuel>0?'Each torch burns for almost three minutes. Dark mazes are deadly without one.':'You carry no torches. Take burning ones from wall sconces with Enter.'}</small></span><em>${pl.torchLit?'Snuff':'Light'}</em></button>`}
- else{h='<h3>Weapons</h3>'+P.weapons.map(id=>{const w=WEAP[id],on=P.equip.weapon===id;return `<button class="opt ${on?'on':''}" data-a="eqw:${id}"><span class="t"><b>${w.n}</b><small>${w.dmg} damage · reach ${w.reach} · speed ${Math.round(w.spd*100)}%${w.fire?' · sets goblins ablaze · burns your torches':''}</small></span>${on?'<em>Wielded</em>':''}</button>`}).join('')
+ else{h='<h3>Weapons</h3>'+P.weapons.map(id=>{const w=WEAP[id],on=P.equip.weapon===id;return `<button class="opt ${on?'on':''}" data-a="eqw:${id}"><span class="t"><b>${w.n}</b><small>${w.dmg} damage · reach ${w.reach} · speed ${Math.round(w.spd*100)}%${w.fire?' · sets goblins and orcs ablaze · burns your torches':''}</small></span>${on?'<em>Wielded</em>':''}</button>`}).join('')
   +'<h3>Clothing</h3>'+(P.gear.length?P.gear.map(id=>{const g=GEAR[id],on=P.equip[g.s]===id;return `<button class="opt ${on?'on':''}" data-a="eqg:${id}"><span class="t"><b>${g.n}</b><small>${g.s==='head'?'Head':g.s==='body'?'Body':'Feet'} · +${g.ar} armour${g.spd?' · +'+Math.round(g.spd*100)+'% speed':''}${g.hp?' · +'+g.hp+' max health':''}</small></span><em>${on?'Worn (click to remove)':'Wear'}</em></button>`}).join(''):'<p class="sub">No clothing yet. Search skeletons and secret chests.</p>')
   +`<p class="sub">Monsters slain in total: ${P.kills}. Experience: ${Math.floor(P.xp)} / ${xpNeed(P.lvl)} to level ${P.lvl+1}.</p>`}
  $('mbody').innerHTML=h}
@@ -2439,7 +2476,7 @@ function updateLights(t){const px=pl.pos.x,pz=pl.pos.z;
  for(const s of litList)s.d2=(s.lx-px)*(s.lx-px)+(s.lz-pz)*(s.lz-pz);litList.sort((a,b)=>a.d2-b.d2);
  for(let i=0;i<pool.length;i++){const l=pool[i],s=litList[i];if(s&&s.d2<1100){l.position.set(s.lx,s.ly||2.45,s.lz);l.intensity=(def.dark?2.0:2.4)*(.82+.18*Math.sin(t*13+s.ph)*Math.sin(t*4.7+s.ph*2))}else l.intensity=0}
  for(const s of litList)if(s.d2<1600)flick(s.flame,t,s.ph);
- if(pl.torchLit){const fl=wieldsTorch()&&elf.wpnFlame?elf.wpnFlame:elf.flame;fl.getWorldPosition(tmpV);ptl.position.copy(tmpV);ptl.intensity=2.7*(.86+.14*Math.sin(t*15)*Math.sin(t*6.1));flick(fl,t,1)}else ptl.intensity=0;
+ if(pl.torchLit){const fl=wieldsTorch()&&elf.wpnFlame?elf.wpnFlame:elf.flame;fl.getWorldPosition(tmpV);ptl.position.copy(tmpV);ptl.position.y+=.35;ptl.intensity=2.7*(.86+.14*Math.sin(t*15)*Math.sin(t*6.1));flick(fl,t,1)}else ptl.intensity=0;
  for(const m of monsters)if(m.fireG)for(const c of m.fireG.children)flick(c,t,c.userData.ph);
  elf.torchG.visible=torchInLeft()&&!(pl.anim==='drink'&&pl.animT>0);if(elf.wpnFlame)elf.wpnFlame.visible=pl.torchLit;
  if(wieldsTorch()&&!pl.torchLit&&running)unwieldTorch();
@@ -3052,7 +3089,7 @@ function decorWeb(c,L){const t=c.t,dx=c.dx,dy=c.dy;L=Math.min(L,(WH-t.y-1.9)/.9)
  const q=decorTri('web',themeMat('webM',()=>new THREE.MeshStandardMaterial({map:THEME_TX.web,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false,roughness:1,color:0xd8d8d8}))),
   Cx=t.x+dx*1.97,Cz=t.z+dy*1.97,top=WH-.02;
  q.p.push(Cx,top,Cz-dy*L, Cx-dx*L,top,Cz, Cx,top-L*.9,Cz);q.uv.push(0,0,1,0,.5,1)}
-function decorFlame(x,y,z,s){const fl=makeFlame(s);fl.position.set(x,y,z);fl.userData.noLift=true;world.add(fl);decorS.flames.push({g:fl,x,z,ph:Math.random()*9});return fl}
+function decorFlame(x,y,z,s){const fl=makeFlame(s,{n:22,smoke:6});fl.position.set(x,y,z);fl.userData.noLift=true;world.add(fl);decorS.flames.push({g:fl,x,z,ph:Math.random()*9});return fl}
 function decorBrazier(F,lx,lz,coll){const D=decorD,G=THEME_GEO,[x,z]=D.wp(F,lx,lz),B={x,z,yaw:F.yaw,y:F.y};if(!D.ok(x,z,.5))return false;
  const iron=decorB('brI',G.cylC,themeStd(0x1c1a18,{metalness:.6,roughness:.45})),bowl=decorB('brB',G.bowl,themeStd(0x2a2420,{metalness:.5,roughness:.5,side:THREE.DoubleSide})),
   gold=decorB('gold',G.ringT,themeStd(0xd8a840,{metalness:.8,roughness:.35})),coal=decorB('coal',G.ico,themeMat('coalM',()=>new THREE.MeshStandardMaterial({color:0x2a0a00,emissive:0xff4a10,emissiveIntensity:1.2,flatShading:true})));
