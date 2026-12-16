@@ -32,7 +32,7 @@ const WEAP = {
     k: 'glaive',
     dmg: 40,
     reach: 3.2,
-    spd: 0.88,
+    spd: 0.95,
     tier: 7,
     c: 0xe8dcc0,
     t: 0xffd27a,

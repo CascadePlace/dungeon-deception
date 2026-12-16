@@ -45,7 +45,7 @@ function updateHUD() {
   setTxt('tch', P.torches);
   const bf = [];
   if (pl.torchLit) bf.push(`<span class="lit">Torch ${Math.ceil(pl.fuel)}s</span>`);
-  if (P.stance !== 'balanced') bf.push(`<span>${STANCE[P.stance].n.replace(' stance', '')}</span>`);
+  combatHud(bf);
   if (pl.parryT > 0) bf.push('<span class="lit">Parry at the ready</span>');
   if (pl.ironT > 0) bf.push(`<span class="lit">Iron Skin ${Math.ceil(pl.ironT)}s</span>`);
   if (pl.mendT > 0) bf.push('<span class="lit">Mending</span>');
@@ -72,7 +72,7 @@ function updateHUD() {
     let f;
     if (id) {
       s.classList.toggle('on', P.attack === id);
-      f = (pl.cd[id] || 0) / (ATT[id].cd / WEAP[P.equip.weapon].spd);
+      f = (pl.cd[id] || 0) / attackCd(id);
     } else f = (pl.tcd[t] || 0) / TECH[t].cd;
     s.firstChild.style.height = clamp(f, 0, 1) * 100 + '%';
   });

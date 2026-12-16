@@ -11,7 +11,7 @@ function updatePlayer(dt) {
   if (edgeX && !locked) pl.yaw -= edgeX * 2.2 * dt;
   const fin = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0) + joy.y,
     str = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0) + joy.x;
-  let spd = 5.0 * gearSpd() * st.spd * (pl.boostT > 0 ? 1.5 : 1);
+  let spd = 5.0 * gearSpd() * stanceVal('spd') * (pl.boostT > 0 ? 1.5 : 1);
   if (fin < 0) spd *= 0.6;
   if (pl.animT > 0 && pl.anim !== 'parry') spd *= 0.45;
   let mf = fin,
@@ -94,7 +94,7 @@ function updatePlayer(dt) {
   if (pl.animT > 0) pl.animT -= dt;
   if (pl.anim === 'drink' && !pl.drinkDone && (pl.animT <= 0 || 1 - pl.animT / pl.animDur >= 0.55)) {
     pl.drinkDone = true;
-    heal(pl.drinkKind === 'greater' ? 80 : 35);
+    heal((pl.drinkKind === 'greater' ? 80 : 35) * (1 + 0.15 * talent('herbalist')));
     SFX.gulp();
   }
   for (let i = pl.hitQ.length - 1; i >= 0; i--) {
@@ -114,7 +114,7 @@ function updatePlayer(dt) {
     }
   }
   if (pl.torchLit) {
-    pl.fuel -= dt;
+    pl.fuel -= dt / (1 + affixSum('fuel'));
     if (pl.fuel <= 0) {
       if (P.torches > 0) {
         P.torches--;
@@ -131,6 +131,7 @@ function updatePlayer(dt) {
   for (const id in pl.cd) pl.cd[id] = Math.max(0, pl.cd[id] - dt);
   for (const id in pl.tcd) pl.tcd[id] = Math.max(0, pl.tcd[id] - dt);
   pl.parryT = Math.max(0, pl.parryT - dt);
+  combatTick(dt);
   pl.ironT = Math.max(0, pl.ironT - dt);
   pl.boostT = Math.max(0, pl.boostT - dt);
   pl.invT = Math.max(0, pl.invT - dt);

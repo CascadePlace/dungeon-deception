@@ -774,7 +774,7 @@ const TRAP_CAUSE = {
   flame: 'A flame trap',
 };
 function trapHurt(k, mult) {
-  const ok = hurtPlayer((8 + li * 3) * mult, null, TRAP_CAUSE[k] || 'A trap');
+  const ok = hurtPlayer((8 + li * 3) * mult * (typeof trapDmgMul === 'function' ? trapDmgMul() : 1), null, TRAP_CAUSE[k] || 'A trap');
   if (ok) trapTell(k);
   return ok;
 }

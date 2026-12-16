@@ -180,7 +180,7 @@ function openLoot(title, items, onLeave) {
   lootLeave = onLeave || null;
   $('lt').textContent = title;
   $('ll').innerHTML = items.length
-    ? items.map((it) => `<li><span class="ic ${it.k}"></span>${esc(itemLabel(it))}</li>`).join('')
+    ? items.map((it) => `<li><span class="ic ${it.k}"></span>${esc(itemLabel(it))}${lootDetailHtml(it)}</li>`).join('')
     : '<li class="empty">Naught of worth remaineth.</li>';
   openModal('loot');
 }
@@ -601,7 +601,7 @@ function renderMenu() {
         const a = ATT[id],
           has = P.learned.includes(id),
           on = P.attack === id;
-        return `<button class="opt ${on ? 'on' : ''}" ${has ? `data-a="att:${id}"` : 'disabled'}><span class="k">${i + 1}</span><span class="t"><b>${a.n}</b><small>${has ? `${a.desc} ${Math.round(a.mult * 100)}% power${a.hits.length > 1 ? ' ×' + a.hits.length : ''}, ${(a.cd / W.spd).toFixed(1)}s recovery.` : `Learnt at level ${a.lv}, or sooner from a scroll of ancient arts.`}</small></span>${on ? '<em>Active</em>' : ''}</button>`;
+        return `<button class="opt ${on ? 'on' : ''}" ${has ? `data-a="att:${id}"` : 'disabled'}><span class="k">${i + 1}</span><span class="t"><b>${a.n}</b><small>${has ? `${a.desc} ${Math.round(a.mult * 100)}% power${a.hits.length > 1 ? ' ×' + a.hits.length : ''}, ${attackCd(id).toFixed(1)}s recovery.` : `Learnt at level ${a.lv}, or sooner from a scroll of ancient arts.`}</small></span>${on ? '<em>Active</em>' : ''}</button>`;
       }).join('');
   } else if (mtab === 'defense') {
     h =
@@ -633,28 +633,8 @@ function renderMenu() {
         .join('') +
       `<h3>Torchlight</h3><button class="opt" data-a="torch"><span class="k">${P.torches}</span><span class="t"><b>${pl.torchLit ? 'Snuff out thy torch' : 'Kindle a torch'}</b><small>${pl.torchLit ? `Thy torch hath about ${Math.ceil(pl.fuel)}s of flame left.` : P.torches > 0 || pl.fuel > 0 ? 'Each torch burneth nigh on three minutes. Dark labyrinths are deadly without one.' : 'Thou carriest no torches. Take burning ones from the wall sconces with Enter.'}</small></span><em>${pl.torchLit ? 'Snuff' : 'Kindle'}</em></button>`;
   } else if (mtab === 'spells') h = spellsMenuHtml();
-  else {
-    h =
-      '<h3>Arms</h3>' +
-      P.weapons
-        .map((id) => {
-          const w = WEAP[id],
-            on = P.equip.weapon === id;
-          return `<button class="opt ${on ? 'on' : ''}" data-a="eqw:${id}"><span class="t"><b>${w.n}</b><small>${w.dmg} damage · reach ${w.reach} · speed ${Math.round(w.spd * 100)}%${w.fire ? ' · setteth goblins and orcs aflame · burneth thy torches' : ''}</small></span>${on ? '<em>Wielded</em>' : ''}</button>`;
-        })
-        .join('') +
-      '<h3>Garb</h3>' +
-      (P.gear.length
-        ? P.gear
-            .map((id) => {
-              const g = GEAR[id],
-                on = P.equip[g.s] === id;
-              return `<button class="opt ${on ? 'on' : ''}" data-a="eqg:${id}"><span class="t"><b>${g.n}</b><small>${g.s === 'head' ? 'Head' : g.s === 'body' ? 'Body' : 'Feet'} · +${g.ar} armour${g.spd ? ' · +' + Math.round(g.spd * 100) + '% speed' : ''}${g.hp ? ' · +' + g.hp + ' max health' : ''}</small></span><em>${on ? 'Worn (click to doff)' : 'Don'}</em></button>`;
-            })
-            .join('')
-        : '<p class="sub">Thou hast no garb yet. Search the bones of the dead and secret coffers.</p>') +
-      `<p class="sub">Beasts slain in all: ${P.kills}. Experience: ${Math.floor(P.xp)} / ${xpNeed(P.lvl)} to level ${P.lvl + 1}.</p>`;
-  }
+  else if (mtab === 'talents') h = talentsMenuHtml();
+  else h = gearMenuHtml();
   $('mbody').innerHTML = h;
 }
 function menuAct(a) {
@@ -681,6 +661,7 @@ function menuAct(a) {
     return;
   } else if (k === 'torch') toggleTorch();
   else if (k === 'eqw') equipWeapon(v);
+  else if (k === 'sellw' || k === 'sellg' || k === 'tal') combatMenuAct(k, v);
   else if (k === 'eqg') {
     const g = GEAR[v];
     P.equip[g.s] = P.equip[g.s] === v ? null : v;

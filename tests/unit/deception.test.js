@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { loadFragments } from '../helpers/sandbox.js';
 
 const G = loadFragments(
-  ['00-util.js', '01-data.js', '40-mapgen.js', '41-deception-gen.js', '42-loot.js', '47-grid.js', '80-traps.js'],
+  ['00-util.js', '01-data.js', '40-mapgen.js', '41-deception-gen.js', '42-loot.js', '43-gear.js', '47-grid.js', '80-traps.js'],
   {
     prelude: 'let li = 0, map = null;',
     expose: [

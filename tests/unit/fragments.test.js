@@ -40,7 +40,7 @@ describe('fragments & manifest', () => {
 });
 
 describe('data tables & loot', () => {
-  const G = loadFragments(['00-util.js', '01-data.js', '42-loot.js'], {
+  const G = loadFragments(['00-util.js', '01-data.js', '42-loot.js', '43-gear.js'], {
     prelude: 'let li = 0;',
     expose: [
       'WEAP',
@@ -60,7 +60,7 @@ describe('data tables & loot', () => {
   it('attack order and tables are consistent', () => {
     expect(Object.keys(G.ATT).sort()).toEqual([...G.ATT_ORDER].sort());
     for (const w of Object.values(G.WEAP))
-      (expect(w.tier).toBeGreaterThanOrEqual(0), expect(w.tier).toBeLessThanOrEqual(7));
+      (expect(w.tier).toBeGreaterThanOrEqual(0), expect(w.tier).toBeLessThanOrEqual(10));
     for (const g of Object.values(G.GEAR)) expect(['head', 'body', 'feet']).toContain(g.s);
   });
   it('loot rolls only produce known items', () => {

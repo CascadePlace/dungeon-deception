@@ -100,6 +100,7 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
       locked,
     }),
     dd: typeof ddTestApi === 'function' ? ddTestApi() : null,
+    combat: typeof combatTestApi === 'function' ? combatTestApi() : null,
   };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready((d) => safeBoot(d || hot.data || {}));
