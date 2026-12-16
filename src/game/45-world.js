@@ -329,12 +329,14 @@ function buildWorld() {
       act() {
         if (s.mimic && mimicSpring(s, this)) return;
         this.off = true;
+        s.opened = true; // checkpoints keep the lid open (74-checkpoints.js)
         chest.gl.visible = false;
         tween(chest.lid.rotation, 'x', -1.2, 0.5);
         SFX.lever();
         openLoot('A hidden coffer', s.loot, () => (this.off = false));
       },
     });
+    s.chest = chest;
     if (s.mimic) mimicAdd(s, ci, chest.g, 'coffer', chest);
     const sk = makeSkeleton();
     const ox = s.dir[0] * 1.3 + (s.dir[1] ? 1.2 : 0),

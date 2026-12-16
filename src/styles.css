@@ -86,9 +86,6 @@ body.touch #lockhint{display:none}
 .btn.ember{background:linear-gradient(#c8641e,#8a3810);border-color:#ffae62;color:#fff3e2}
 .btn.ember:hover{background:linear-gradient(#d8722a,#9a4214)}
 .btn.sm{padding:6px 12px;min-height:36px;font-size:14px}
-.title-card{width:min(660px,100%);background:linear-gradient(rgba(33,23,15,.93),rgba(20,13,8,.95))}
-.title-card h1{font-size:clamp(46px,9vw,82px);font-weight:900;color:var(--gold);text-shadow:0 0 28px rgba(255,138,42,.35),0 3px 0 #3a220e;line-height:.95}
-.lede{font-size:17px;color:#e3d3b2;margin:14px 0 0;max-width:56ch}
 .enc h2{font-size:30px;margin-top:6px}
 .enc small{color:#ff9d6a;letter-spacing:.14em;font-size:13px}
 .threat{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;color:var(--dim)}
@@ -260,10 +257,6 @@ body:not(.touch) .touch-only{display:none!important}
 .keys{display:grid;grid-template-columns:max-content 1fr;gap:0 14px;margin:6px 0 0;font-size:14.5px;line-height:1.3}
 .keys dt,.keys dd{margin:0;padding:5px 0;border-top:1px solid #3a2a1a}
 .keys dt{color:var(--gold);font:700 13px Cinzel,serif;padding-top:6px;white-space:nowrap}
-@media(min-width:760px){.title-card .keys{grid-template-columns:max-content 1fr max-content 1fr}}
-.title-card{width:min(760px,100%)}
-@media(max-height:820px){.title-card{padding:16px 22px}.title-card h1{font-size:clamp(34px,7.5vh,60px)}.lede{font-size:15.5px;margin-top:8px}.title-card .btns{margin-top:12px}.kh{margin-top:12px}.keys{font-size:13.5px}.keys dt,.keys dd{padding:3px 0}}
-@media(max-height:820px) and (min-width:700px){.title-card h1 br{display:none}}
 #menu .card.wide{display:flex;flex-direction:column;height:min(680px,100%);max-height:100%;overflow:hidden}
 #menu #mbody{flex:1 1 auto;overflow-y:auto;align-content:start;padding-right:4px;min-height:0}
 #menu .mfoot{flex:none;margin-top:10px}
@@ -361,9 +354,6 @@ body.touch #mbody{padding-top:6px}
 body.touch .opt{min-height:44px;padding:5px 10px}
 body.touch #menu .mfoot{margin-top:4px;font-size:13px}
 body.touch .btn.sm{min-height:44px}
-body.touch .title-card h1{font-size:34px}
-body.touch .title-card h1 br{display:none}
-body.touch .lede{font-size:14px;margin-top:6px}
 }
 body.intitle #touch{display:none!important}
 /* phones held upright: objectives collapse to the first line (tap the map card to expand), same as landscape */
@@ -377,8 +367,6 @@ body.touch #stats .row{gap:0 8px}
 #achtoasts{position:fixed;right:max(14px,var(--sar,0px));bottom:max(14px,var(--sab,0px));z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(340px,80vw)}
 .achtoast{display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:rgba(18,12,6,.96);border:1px solid var(--gold);border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.7);animation:tin 5.2s forwards}
 .achtoast small{color:var(--dim);font-size:12px}.achtoast b{font:700 16px Cinzel,serif;color:#ffe2a6}.achtoast span{font-size:14px}
-.metarow{margin-top:8px}.metaopt{margin-top:10px;font-size:14px}.ironl{display:flex;gap:8px;align-items:center;cursor:pointer}
-.ironl input{width:18px;height:18px}
 #metab{max-height:min(64vh,620px);overflow:auto;padding-right:4px}
 #metab .opt{margin:6px 0}#metab .opt em,#mbody .opt em{font-style:normal}
 .achlist,.codex{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:6px 0 12px}
@@ -395,3 +383,84 @@ body.c-nosec .hsec{display:none}
 .photobar{position:absolute;left:50%;bottom:max(16px,var(--sab,0px));transform:translateX(-50%);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;padding:8px 12px;font-size:14px;cursor:default}
 body.photomode #banner,body.photomode #pops,body.photomode #achtoasts,body.photomode #touch{display:none!important}
 #endc .card{max-height:calc(100vh - 32px);overflow:auto}
+/* ---- title card (76-title-pause.js, 79-meta-ui.js): an iron-bound oak plaque; main actions first, the rest grouped ---- */
+.title-card{position:relative;width:min(780px,100%);padding:22px 26px 18px;background:linear-gradient(rgba(36,25,15,.95),rgba(20,13,8,.96));border:1px solid #8a6a40;box-shadow:0 0 0 1px #000,0 0 0 4px #2a1d12,0 0 0 5px #5a4128,0 20px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,220,160,.1)}
+.title-card::before,.title-card::after{content:'';position:absolute;left:14px;right:14px;height:4px;border-radius:2px;background:linear-gradient(90deg,#3a3430,#6a625a 20%,#3a3430 50%,#6a625a 80%,#3a3430);opacity:.55;pointer-events:none}
+.title-card::before{top:6px}.title-card::after{bottom:6px}
+.title-card h1{font-size:clamp(40px,8vw,72px);font-weight:900;color:var(--gold);text-shadow:0 0 28px rgba(255,138,42,.35),0 3px 0 #3a220e;line-height:.95}
+.lede{font-size:16px;color:#e3d3b2;margin:10px 0 0;max-width:62ch;line-height:1.4}
+.tmain .btns{margin-top:14px}
+.tprim .btn{flex:1 1 auto;justify-content:center}
+.tprim #bnew,.tprim #bcont{flex-basis:16em}
+.tprim .btn.ember{box-shadow:0 0 18px rgba(255,138,42,.28)}
+.tmore{margin-top:14px;padding-top:10px;border-top:1px solid #4a3522}
+.tmh{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.tmore .tsub{margin-top:8px;gap:8px}
+.ironl{display:flex;gap:10px;align-items:center;cursor:pointer;margin-top:8px;font-size:14.5px;min-height:36px}
+.ironl input{flex:none;width:20px;height:20px;accent-color:var(--ember);margin:0}
+.ironl input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ironl b{color:var(--gold);font-weight:700}
+#tdaily{font-size:13.5px;margin-top:4px}
+@media(max-height:820px) and (min-width:700px){.title-card h1 br{display:none}.title-card h1{font-size:clamp(36px,7vh,58px)}.lede{font-size:15px}}
+/* short landscape screens (phones held sideways): two columns, nothing scrolls */
+@media (orientation:landscape) and (max-height:560px){
+.title-card{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:0 18px;align-items:start;width:min(880px,100%);padding:14px 16px 16px}
+.title-card h1{font-size:30px}.title-card h1 br{display:none}
+.lede{font-size:13.5px;line-height:1.35;margin-top:6px}
+.tmain .btns{margin-top:8px;gap:6px}.tmain .btns:first-child{margin-top:0}
+.tmain .vprompt{margin:0 0 2px;padding:4px 4px 4px 10px}.tmain .vprompt small{display:none}
+.tprim .btn{padding:6px 12px;font-size:14px}
+.tmore{margin-top:8px;padding-top:6px}.tmore .tsub{margin-top:6px}
+.tmore .tsub .btn{flex:1 1 auto;justify-content:center;font-size:13px;padding:4px 10px}
+.ironl{margin-top:6px;font-size:13px}
+#tdaily{font-size:12.5px}
+}
+body.touch .ironl{min-height:44px}
+body.touch .tmore .btn.sm,body.touch .vprompt .btn{min-height:44px}
+/* phones held upright */
+@media (orientation:portrait) and (max-width:520px){
+.title-card{padding:16px 16px 18px}
+.title-card h1{font-size:40px}
+.lede{font-size:14.5px}
+.tprim .btn,.tmore .tsub .btn{flex:1 1 40%;justify-content:center;text-align:center}
+.tprim #bnew,.tprim #bcont{flex-basis:100%}
+}
+/* ---- pressure plates (61-puzzles.js openPlates) ---- */
+.plP{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;align-items:flex-start;justify-content:center}
+.plgrid{--plc:min(clamp(24px,6.2vh,42px),calc((100vw - 92px) / var(--plw)));display:grid;grid-template-columns:repeat(var(--plw),var(--plc));grid-auto-rows:var(--plc);gap:2px;padding:4px;background:#0c0805;border:1px solid #5a4128;border-radius:6px;flex:none}
+.plc{position:relative;display:grid;place-items:center;background:#3a2c1e;border-radius:3px}
+.plc.wall{background:repeating-linear-gradient(135deg,#1c140d 0 5px,#241a11 5px 10px)}
+.plc.plate::before{content:'';position:absolute;inset:18%;border:2px solid #b08a50;border-radius:4px;background:#5a4630;box-shadow:inset 0 0 0 2px #2a1d12}
+.plc.plate.down::before{background:#3a2a18;border-color:#ffd27a;box-shadow:0 0 8px rgba(255,210,122,.5)}
+.plc>span{position:relative;display:grid;place-items:center;width:78%;height:78%;font:700 11px/1 'Alegreya Sans',sans-serif;border-radius:50%}
+.pl-elf{background:#6dbb4f;color:#0d1a08;border:2px solid #cfeebf}
+.pl-crate{background:repeating-linear-gradient(90deg,#8a5a2a 0 4px,#7a4c22 4px 8px);border:2px solid #c8904a;border-radius:3px!important;color:transparent}
+.pl-gob{background:#4f7a3a;color:#fff;border:2px solid #ff8a5a;font-size:13px!important}
+.pl-pouch{background:#c8a040;color:#3a2410;border:2px solid #ffe2a0;font-size:13px!important}
+.plc>span.sm{position:absolute;right:0;bottom:0;width:42%;height:42%;font-size:11px!important}
+.plside{display:flex;flex-direction:column;gap:8px;min-width:200px;max-width:260px}
+.plpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-areas:". u ." "l d r";gap:6px}
+.plpad [data-x=U]{grid-area:u}.plpad [data-x=L]{grid-area:l}.plpad [data-x=D]{grid-area:d}.plpad [data-x=R]{grid-area:r}
+.plpad .btn,.plact .btn{justify-content:center;min-height:44px}
+.plact{display:flex;flex-wrap:wrap;gap:6px}.plact .btn{flex:1 1 auto}
+.plkey{margin:0;font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.plkey span{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:700 11px 'Alegreya Sans',sans-serif}
+.plkey .plate-k{display:inline-block;width:14px;height:14px;border:2px solid #b08a50;border-radius:3px;background:#5a4630}
+.plcount{margin:0;font-size:14.5px}
+#puz .card:has(.plP) #pzq{font-size:15px;line-height:1.35}
+#puz .card:has(.plP) .btns{margin-top:10px}
+@media (orientation:landscape) and (max-height:500px){.plP{margin-top:6px;gap:10px;flex-wrap:nowrap}.plside{gap:5px}.plkey{display:none}
+#puz .card:has(.plP) #pzq{font-size:13px}#puz .card:has(.plP) #pzs{margin-top:4px;font-size:13px}#puz .card:has(.plP) .btns{margin-top:4px}}
+/* ---- touch: every control at least 44px; HUD pieces that must not overlap on phones (polish pass) ---- */
+body.touch .btn.sm,body.touch .srow select,body.touch .seedl input{min-height:44px}
+body.touch .srow{min-height:44px}
+body.touch .srow input[type=checkbox]{width:28px;height:28px}
+body.touch .srow label{align-self:stretch;display:flex;align-items:center}
+@media (max-width:560px){.srow{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto}}
+@media (orientation:landscape) and (max-height:500px){
+body.touch #encalert{top:calc(6px + var(--sat))}
+body.touch #encalert:not([hidden]) ~ #toasts{top:calc(50px + var(--sat))}
+body.touch #toasts .toast:nth-last-child(n+3){display:none}
+body.touch #bossbar{bottom:calc(var(--tpadh,124px) + 22px + var(--sab));width:min(40vw,330px)}
+body.touch #tip{width:min(240px,28vw)}body.touch #toasts{width:min(320px,38vw)}
+}

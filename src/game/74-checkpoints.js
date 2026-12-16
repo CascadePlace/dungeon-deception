@@ -62,7 +62,63 @@ function cpCapture() {
       el: (performance.now() - stats.t0) / 1000,
     },
     seen: seenS,
+    dd: cpCaptureExtra(),
   };
+}
+// mimics, coffer lids, the level's objective counters and trap tips already shown
+function cpCaptureExtra() {
+  const st = {};
+  for (const k of ['playT', 'potions', 'trapHits', 'wardenParries', 'torchT']) if (isFinite(stats[k])) st[k] = stats[k];
+  const mim = [];
+  if (typeof DD !== 'undefined' && DD.mimics)
+    for (const m of DD.mimics) {
+      const h = map.secrets.includes(m.s) ? 'sec' : 'sk',
+        i = (h === 'sec' ? map.secrets : map.skeletons).indexOf(m.s);
+      if (i < 0 || !(m.sprung || m.revealed)) continue;
+      mim.push({ h, i, sp: !!m.sprung, rv: !!m.revealed, pd: !!m.paid, hd: !!m.hd, x: m.hx, z: m.hz });
+    }
+  return {
+    st,
+    mim,
+    cof: map.secrets.map((s, i) => (s.opened ? i : -1)).filter((i) => i >= 0),
+    told: typeof TRAP !== 'undefined' && TRAP && TRAP.told ? Object.keys(TRAP.told) : [],
+  };
+}
+function cpApplyExtra(dd) {
+  if (!dd) return;
+  Object.assign(stats, dd.st);
+  for (const i of dd.cof) {
+    const s = map.secrets[i];
+    if (!s || !s.chest || s.mimic) continue;
+    s.opened = true;
+    s.chest.lid.rotation.x = -1.2;
+    if (s.chest.gl) s.chest.gl.visible = false;
+  }
+  if (typeof TRAP !== 'undefined' && TRAP && TRAP.told) for (const k of dd.told) TRAP.told[k] = 1;
+  if (typeof DD === 'undefined' || !DD.mimics) return;
+  for (const r of dd.mim) {
+    const host = (r.h === 'sec' ? map.secrets : map.skeletons)[r.i],
+      m = host && DD.mimics.find((q) => q.s === host);
+    if (!m) continue;
+    m.revealed = r.rv;
+    if (!r.sp) continue;
+    if (!r.pd) {
+      mimicSpring(m.s, m.it); // it was still fighting: it springs again
+      continue;
+    }
+    // slain: the coffer or bones are gone; the hoard waits where it fell unless it was searched
+    m.sprung = m.paid = true;
+    m.it.off = true;
+    m.g.visible = false;
+    const gx = m.g.position.x,
+      gz = m.g.position.z;
+    if (m.kind === 'coffer') {
+      const pi = props.findIndex((p) => Math.abs(p.x - gx) < 0.01 && Math.abs(p.z - gz) < 0.01);
+      if (pi >= 0) props.splice(pi, 1);
+    }
+    if (r.hd) m.hd = true;
+    else mimicHoard(m, isNum(r.x) ? r.x : gx, isNum(r.z) ? r.z : gz);
+  }
 }
 function cpSave(quiet) {
   if (!cpAllowed()) return false;
@@ -202,7 +258,30 @@ function cpApply(cp) {
   stats.t0 = performance.now() - cp.stats.el * 1000;
   if (seen && cp.seen.length === seen.length)
     for (let i = 0; i < seen.length; i++) seen[i] = cp.seen[i] === '1' ? 1 : 0;
+  cpApplyExtra(cp.dd);
   if (typeof learnSpells === 'function') learnSpells(true);
   applyLook();
   rebuildBar();
+}
+
+/* ---- the end of a level: save at once, so reloading at the pedlar does not replay the level just won ---- */
+let cpNext = null; // { li, P } while the level-complete card or the pedlar is open
+function cpLevelDone() {
+  if (!P || P.hp <= 0) return;
+  cpCur = null;
+  cpNext = { li: li + 1, P: JSON.parse(JSON.stringify(P)) };
+  save();
+}
+// one path for Continue (normal and Daily): the pedlar first when the save was made at a level's end
+function resumeSave(s) {
+  applySave(s);
+  if (s.shop && typeof openMerchant === 'function') {
+    if (!(map && world && previewOf && previewOf.li === s.li && previewOf.seed === runSeed)) startLevel(s.li, true);
+    P = JSON.parse(JSON.stringify(s.P));
+    cpNext = { li: s.li, P: JSON.parse(JSON.stringify(s.P)) };
+    openMerchant(s.li);
+    return;
+  }
+  startLevel(s.li);
+  if (s.cp && typeof cpRestore === 'function') cpRestore(s.cp); // resume mid-level
 }

@@ -87,6 +87,13 @@ const CURSES = {
 };
 const CURSE_IDS = Object.keys(CURSES);
 const cleanCurses = (v) => (Array.isArray(v) ? CURSE_IDS.filter((k) => v.includes(k)) : []);
+// New Game+: monsters get +20% health and damage per cycle (capped at +100%), more mimics, and one curse is forced
+const NGP_STEP = 0.2,
+  NGP_CAP = 5,
+  NGP_CURSES = ['torch', 'bite', 'hud', 'traps'];
+const ngpScale = (n) => 1 + NGP_STEP * Math.min(NGP_CAP, Math.max(0, n | 0));
+const ngpMimicK = (n) => ((n | 0) > 0 ? 1.5 : 1);
+const ngpCurse = (n, seed) => ((n | 0) > 0 ? NGP_CURSES[(seed >>> 0) % NGP_CURSES.length] : null);
 const curseMult = (list) => +(1 + cleanCurses(list).reduce((s, k) => s + CURSES[k].m, 0)).toFixed(2);
 
 /* ---- run data (P.run): mode, daily date, Ironman, curses, perks, New Game+ count, run totals ---- */

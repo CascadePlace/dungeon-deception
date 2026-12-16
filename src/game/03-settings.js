@@ -528,9 +528,28 @@ function plainLookup(s) {
 }
 // functional text through the plain-speech setting: table first, then (for chrome) the word-level fallback
 function plainText(s, chrome) {
-  if (!SETTINGS.plainSpeech || typeof s !== 'string') return s;
+  if (typeof s !== 'string') return s;
+  if (!SETTINGS.plainSpeech) return keyText(s);
   const t = plainLookup(s);
-  return t !== s || !chrome ? t : plainify(s);
+  return keyText(t !== s || !chrome ? t : plainify(s));
+}
+// key names written into text ("Press T", "with Shift", "(Enter)", "(Q)") follow the player's key map
+function keyText(s) {
+  if (typeof s !== 'string' || !SETTINGS.keys) return s;
+  const lbl = (k) => {
+    const canon = k === 'Shift' ? 'ShiftLeft' : k.length === 1 ? 'Key' + k : k;
+    for (const id in KEY_ACTIONS) if (KEY_ACTIONS[id][1] === canon) return boundKeyLabel(canon, k);
+    return null;
+  };
+  return s
+    .replace(/\b([Pp]ress|with) (Shift|Enter|Tab|[A-Z])\b(?!['’\w])/g, (m, p, k) => {
+      const l = lbl(k);
+      return l ? p + ' ' + l : m;
+    })
+    .replace(/\((Shift|Enter|Tab|[A-Z])\)/g, (m, k) => {
+      const l = lbl(k);
+      return l ? '(' + l + ')' : m;
+    });
 }
 // for new call sites: say('Thou hast no arrows.', 'You have no arrows.')
 const say = (archaic, plain) => (SETTINGS.plainSpeech ? plain : archaic);

@@ -37,6 +37,7 @@ const EXPOSE = [
   'plainify',
   'say',
   'PLAIN_TABLE',
+  'keyText',
   'setP: (v) => { P = v }',
 ];
 const load = (stored) => {
@@ -255,5 +256,22 @@ describe('plain speech', () => {
       if (typeof a === 'string') expect(p).not.toBe(a);
       expect(p).not.toMatch(/\b(thou|thy|thee|hath|eth)\b/i);
     }
+  });
+});
+
+describe('key names in text follow the key map', () => {
+  it('leaves text alone with the default keys, rewrites Press X / with X / (X) after a remap', () => {
+    const { G } = load();
+    expect(G.keyText('Press T to kindle a torch.')).toBe('Press T to kindle a torch.');
+    G.bindKey('torch', 'KeyJ');
+    G.bindKey('jump', 'Space');
+    G.bindKey('parry', 'KeyG');
+    expect(G.keyText('Press T to kindle a torch.')).toBe('Press J to kindle a torch.');
+    expect(G.keyText('Relight your torch with T.')).toBe('Relight your torch with J.');
+    expect(G.keyText('Leap the gap (Shift).')).toBe('Leap the gap (Space).');
+    expect(G.keyText('A new defence: Parry (Q).')).toBe('A new defence: Parry (G).');
+    expect(G.plainText('Press T to kindle a torch.')).toBe('Press J to kindle a torch.');
+    // letters that are not keys, and words, stay as they are
+    expect(G.keyText('Labyrinth (I) and Press On')).toBe('Labyrinth (I) and Press On');
   });
 });

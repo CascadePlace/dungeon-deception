@@ -188,6 +188,14 @@ function buildMap(d, seed) {
       .slice(0, nu.length)
       .forEach((k, j) => (ptypes[k] = nu[j]));
   }
+  // from the fifth labyrinth, one seal is a pressure-plate vault (own PRNG: the rest of the map stays as it was)
+  const pr = mulberry((seed ^ 0x2c1b3c6d) >>> 0);
+  if (li >= 4 && typeof genPlates === 'function') {
+    // it takes the place of a relic shrine, mosaic or gear train (there are always some), so levers, riddles and
+    // runes keep their share
+    const from = ptypes.map((t, k) => k).filter((k) => ['relics', 'mosaic', 'gears'].includes(ptypes[k]));
+    if (from.length) ptypes[from[Math.floor(pr() * from.length)]] = 'plates';
+  }
   const puzzles = [];
   for (let i = 0; i < nPz; i++) {
     let t = ptypes[i % ptypes.length];
@@ -275,6 +283,7 @@ function buildMap(d, seed) {
     }
     if (pz.type === 'mirrors' && typeof genMirrors === 'function') pz.mir = genMirrors(xr, li);
     else if (pz.type === 'scale' && typeof genScale === 'function') pz.scale = genScale(xr, li);
+    else if (pz.type === 'plates' && typeof genPlates === 'function') pz.plates = genPlates(pr, li);
     puzzles.push(pz);
   }
   // skeletons

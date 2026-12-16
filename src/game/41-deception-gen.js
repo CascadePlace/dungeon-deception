@@ -29,7 +29,7 @@ function ddDecorateMap(M, i, seed) {
   // mimics among loot corpses and secret coffers
   const p =
       typeof curseK === 'function' && curseK('mimic') > 1
-        ? Math.min(0.6, Math.max(0.15, ddMimicRate(i)) * 2)
+        ? Math.min(0.6, Math.max(0.15, ddMimicRate(i)) * curseK('mimic'))
         : ddMimicRate(i),
     loot = M.skeletons.concat(M.secrets);
   let n = 0;

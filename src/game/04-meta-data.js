@@ -4,7 +4,7 @@
    (only seen/hints) and drops anything malformed. metaApply() is the one place that counts events and unlocks
    achievements, so the unit tests can drive it without a browser. */
 const META_V = 2;
-const PZ_TYPES = ['levers', 'runes', 'riddle', 'relics', 'mosaic', 'gears', 'mirrors', 'scale'];
+const PZ_TYPES = ['levers', 'runes', 'riddle', 'relics', 'mosaic', 'gears', 'mirrors', 'scale', 'plates'];
 const BOSS_IDS = ['grubnak', 'skarr', 'vilgrak', 'gorza', 'grath', 'ulgoth', 'krell', 'morvak'];
 const LORE_N = 16;
 
@@ -354,6 +354,10 @@ const PZ_INFO = {
   gears: ['Gear train', 'Fit gears on the pegs so that every one meshes and the last one turns.'],
   mirrors: ['Mirror beam', 'Turn the mirrors to carry the beam of light to the crystal.'],
   scale: ['Weight scale', 'Balance the scale with the weights given.'],
+  plates: [
+    'Pressure plates',
+    'Every plate needs weight at once: push the crate, lure the caged goblin, drop your coin pouch. Elves are too light.',
+  ],
 };
 const ENEMY_BASE = {
   goblin: ['Goblin', 'Quick and weak. Throws daggers from range: sidestep or parry them.'],

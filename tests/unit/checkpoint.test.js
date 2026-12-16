@@ -84,3 +84,32 @@ describe('save v3 checkpoints', () => {
     expect(c.P.equip.weapon).toBe('wood_spear');
   });
 });
+
+describe('checkpoint extras and the save at a level end', () => {
+  it('keeps mimics, coffer lids, objective counters and trap tips; drops junk', () => {
+    const dd = {
+      st: { playT: 12.5, trapHits: 2, potions: -1, bogus: 3 },
+      mim: [
+        { h: 'sec', i: 1, sp: true, rv: false, pd: true, hd: false, x: 3, z: 4 },
+        { h: 'x', i: 0 },
+        { h: 'sk', i: -2 },
+      ],
+      cof: [0, 0, 'a', 2],
+      told: ['fallLava', 'bad key!'],
+    };
+    const out = G.validateSave({ v: 3, li: 1, seed: 2, P: G.newPlayer(), cp: cp({ dd }) }).cp.dd;
+    expect(out.st).toEqual({ playT: 12.5, trapHits: 2 });
+    expect(out.mim).toEqual([{ h: 'sec', i: 1, sp: true, rv: false, pd: true, hd: false, x: 3, z: 4 }]);
+    expect(out.cof).toEqual([0, 2]);
+    expect(out.told).toEqual(['fallLava']);
+  });
+  it('a checkpoint without extras (older v3 saves) still loads', () => {
+    expect(G.validateSave({ v: 3, li: 1, seed: 2, P: G.newPlayer(), cp: cp() }).cp.dd).toBeUndefined();
+  });
+  it('a save made at the end of a level opens the pedlar and has no checkpoint', () => {
+    const s = G.validateSave({ v: 3, li: 4, seed: 2, P: G.newPlayer(), cp: cp(), shop: 1 });
+    expect(s.shop).toBe(1);
+    expect(s.cp).toBeNull();
+    expect(G.validateSave({ v: 3, li: 4, seed: 2, P: G.newPlayer(), shop: 'yes' }).shop).toBeUndefined();
+  });
+});

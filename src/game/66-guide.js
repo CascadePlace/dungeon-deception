@@ -378,13 +378,16 @@ function controlsRows(touch) {
     ['1–6', 'Choose your attack'],
     [`${k('parry', 'KeyQ')} ${k('mend', 'KeyE')} ${k('iron', 'KeyR')}`, 'Parry, Elven Mend, Iron Skin (once learnt)'],
     [k('stance', 'Tab'), 'Switch stance'],
-    ['Z X C V', 'Cast spells (once learnt)'],
+    [
+      `${k('spell1', 'KeyZ')} ${k('spell2', 'KeyX')} ${k('spell3', 'KeyC')} ${k('spell4', 'KeyV')}`,
+      'Cast spells (once learnt)',
+    ],
     [k('torch', 'KeyT'), 'Light or put out a torch'],
     [k('potion', 'KeyP'), 'Drink a health potion'],
     [k('flee', 'KeyF'), 'Flee from the monster fighting you'],
     ['Esc · Right click', 'Pause and open your satchel'],
     [`${k('help', 'KeyH')} · F1`, 'This list of controls'],
-    ['M', 'Music on or off'],
+    [k('music', 'KeyM'), 'Music on or off'],
     [
       `${k('voiceRepeat', 'KeyL')} ${k('voiceStop', 'KeyK')} ${k('voiceToggle', 'KeyN')}`,
       'Spoken text: repeat the last line, stop, turn on or off',
@@ -438,6 +441,7 @@ function guideReset() {
   tipRender();
 }
 function openHelp() {
+  if (modal === 'title') return openTitleControls();
   if (modal === 'menu' && mtab === 'help') return closeModal();
   if (modal || !running) return;
   mtab = 'help';
@@ -455,7 +459,7 @@ addEventListener('keydown', (e) => {
       skillCardClose();
     return;
   }
-  if (e.code === 'F1' || (keyIs(e, 'help', 'KeyH') && (!modal || modal === 'menu'))) {
+  if (e.code === 'F1' || (keyIs(e, 'help', 'KeyH') && (!modal || modal === 'menu' || modal === 'title'))) {
     if (e.code === 'F1') e.preventDefault();
     if (!e.repeat) openHelp();
     return;
@@ -575,19 +579,23 @@ $('mkey').addEventListener('click', (e) => {
   $('mkey').setAttribute('aria-expanded', String(!l.hidden));
 });
 
-/* ---- title: controls list for this device; render the backdrop slowly ---- */
+/* ---- title: the Controls button (and H / F1) shows the same Controls help as the satchel; render the backdrop slowly ---- */
 function titleKeys() {
-  const el = $('tkeys');
-  if (!el) return;
-  const sig = (isTouch() ? 't' : 'k') + JSON.stringify(controlsRows(isTouch()));
-  if (sig === GD.keysSig) return;
-  GD.keysSig = sig;
-  el.innerHTML = controlsRows(isTouch())
-    .slice(0, isTouch() ? 12 : 15)
-    .map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`)
-    .join('');
-  el.previousElementSibling && (el.previousElementSibling.textContent = isTouch() ? 'Touch controls' : 'Controls');
+  const b = $('bkeys');
+  if (b) b.textContent = isTouch() ? 'Touch controls' : 'Controls';
 }
+function openTitleControls() {
+  if (typeof openMeta !== 'function') return;
+  openMeta(isTouch() ? 'Touch controls' : 'Controls', controlsHtml(isTouch()) + legendHtml(), {
+    back() {
+      openModal('title');
+      if (typeof titleExtras === 'function') titleExtras();
+      const b = $('bkeys');
+      if (b) b.focus({ preventScroll: true });
+    },
+  });
+}
+if ($('bkeys')) $('bkeys').onclick = openTitleControls;
 setTimeout(titleKeys, 0);
 // behind the title (no run in progress) the 3D scene renders at about 6 frames a second instead of every frame
 let bgLast = 0;

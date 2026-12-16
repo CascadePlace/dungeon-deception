@@ -482,6 +482,10 @@ function mirrorPick(m) {
 /* damage one monster by another (or by a spell when a is null): knockback away from the attacker, flash, popup, death via killMonster */
 function hurtMonsterBy(t, dmg, a, cls) {
   if (!t || t.dead) return false;
+  if (typeof enemySpellHurt === 'function') {
+    dmg = enemySpellHurt(t, dmg, a || null); // shields, wards, armour, illusions (51-enemies.js)
+    if (dmg == null || t.dead) return false;
+  }
   const fy = floorAt(t.x, t.z),
     heard = Math.hypot(pl.pos.x - t.x, pl.pos.z - t.z) < 18;
   t.hp -= dmg;

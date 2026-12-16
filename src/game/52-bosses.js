@@ -161,7 +161,7 @@ function bossBanner(m, b) {
   el.hidden = true;
   $('bn1').textContent = m.name;
   $('bn2').textContent = b[0];
-  $('bn3').textContent = b[1];
+  $('bn3').textContent = typeof plainText === 'function' ? plainText(b[1]) : b[1];
   void el.offsetWidth;
   el.hidden = false;
   clearTimeout(startLevel.bt);

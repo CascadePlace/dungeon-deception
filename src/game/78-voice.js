@@ -720,7 +720,7 @@ if (VSUP && !vAsked() && !getSetting('voiceOn'))
     d.setAttribute('role', 'group');
     d.setAttribute('aria-labelledby', 'vprompt-q');
     d.innerHTML =
-      '<p id="vprompt-q">Turn on spoken text?</p><small>Reads cards, alerts and prompts aloud. You can change this in Settings.</small><div class="vpb"><button type="button" class="btn sm" id="vpy">Yes</button><button type="button" class="btn sm" id="vpn">Not now</button></div>';
+      '<p id="vprompt-q">Turn on spoken text?</p><small>Reads cards, alerts and prompts aloud. You can change this later in Settings.</small><div class="vpb"><button type="button" class="btn sm" id="vpy">Yes</button><button type="button" class="btn sm" id="vpn">Not now</button></div>';
     btns.before(d);
     const done = (on) => {
       vSetAsked();
@@ -737,9 +737,9 @@ if (VSUP && !vAsked() && !getSetting('voiceOn'))
 (() => {
   const st = document.createElement('style');
   st.textContent =
-    '.vprompt{margin:12px auto 4px;padding:8px 12px;max-width:30em;border:1px solid rgba(240,200,130,.35);border-radius:8px;background:rgba(0,0,0,.3);text-align:center}' +
-    '.vprompt p{margin:0 0 2px;font-weight:700}.vprompt small{display:block;opacity:.8}.vprompt .vpb{display:flex;gap:8px;justify-content:center;margin-top:6px}' +
-    '#tvoice{font-size:10px!important}#tvoice.on{border-color:#ffd27a!important;box-shadow:0 0 6px rgba(255,210,122,.6)}';
+    '.vprompt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin:12px 0 0;padding:6px 6px 6px 12px;border:1px solid rgba(240,200,130,.35);border-radius:8px;background:rgba(0,0,0,.3)}' +
+    '.vprompt p{margin:0;font-weight:700;flex:1 1 12em}.vprompt small{flex:1 1 100%;order:3;opacity:.8;font-size:13px}.vprompt .vpb{display:flex;gap:8px}' +
+    '#tvoice{font-size:11px!important}#tvoice.on{border-color:#ffd27a!important;box-shadow:0 0 6px rgba(255,210,122,.6)}';
   document.head.appendChild(st);
 })();
 

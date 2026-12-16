@@ -255,6 +255,7 @@ function econTestApi() {
         gears: openGears,
         mirrors: openMirrors,
         scale: openScale,
+        plates: openPlates,
       })[type](pz);
       return true;
     },

@@ -50,6 +50,12 @@ const G = loadFragments(
       'parTime',
       'pzAssist',
       'GEAR_SIZES',
+      'genPlates',
+      'solvePlates',
+      'platesStart',
+      'platesStep',
+      'platesSolved',
+      'platesPressed',
       'setLi: (v) => { li = v }',
       'setAssist: (v) => { getSetting = (k) => (k === "puzzleAssist" ? v : undefined) }',
     ],
@@ -179,6 +185,71 @@ describe('weight scale', () => {
   });
 });
 
+describe('pressure plates', () => {
+  // replays a move list from the start; true when it ends solved
+  const replay = (P, moves) => {
+    let st = G.platesStart(P);
+    for (const mv of moves) {
+      const n = G.platesStep(P, st, mv);
+      if (!n) return false;
+      st = n;
+    }
+    return G.platesSolved(P, st);
+  };
+  it('every generated vault is solvable, needs its pouch and is not trivial', () => {
+    for (const depth of [4, 5, 6, 7, 8, 12])
+      for (let s = 1; s <= 12; s++) {
+        const P = G.genPlates(G.mulberry(s * 131 + depth), depth);
+        const sol = G.solvePlates(P);
+        expect(sol).not.toBeNull();
+        expect(sol).toBe(P.sol);
+        expect(replay(P, sol)).toBe(true);
+        expect(G.platesSolved(P, G.platesStart(P))).toBe(false);
+        expect(G.solvePlates(Object.assign({}, P, { pouch: false }))).toBeNull(); // the pouch is needed
+        expect(P.grid.join('').split('o').length - 1).toBe(P.crates.length + (P.gob >= 0 ? 1 : 0) + 1);
+        if (depth >= 6) expect(P.gob).toBeGreaterThanOrEqual(0); // the goblin lure from the seventh labyrinth
+      }
+  });
+  it('rules: crates push but not through walls, the goblin steps toward you, an elf is too light', () => {
+    const P = {
+      w: 7,
+      h: 6,
+      grid: ['#######', '#.....#', '#.....#', '#.....#', '#o...o#', '#######'],
+      elf: 8,
+      crates: [15],
+      gob: 12,
+      pouch: true,
+    };
+    let st = G.platesStart(P);
+    const a = G.platesStep(P, st, 'D'); // push the crate from 15 to 22
+    expect(a.c).toEqual([22]);
+    expect(a.e).toBe(15);
+    expect(a.g).toBe(11); // the goblin at (5,1) heads for the elf at (1,2): the longer, horizontal axis first
+    expect(G.platesStep(P, st, 'U')).toBeNull(); // wall
+    const onPlate = { e: 29, c: [15], g: 12, p: -1 };
+    expect(G.platesPressed(P, onPlate)).toBe(0); // standing on a plate does nothing
+    const drop = G.platesStep(P, onPlate, 'P');
+    expect(drop.p).toBe(29);
+    expect(G.platesPressed(P, drop)).toBe(1);
+    expect(G.platesStep(P, drop, 'P')).toBeNull(); // only one pouch
+  });
+  it('the fallback vault is solvable', () => {
+    const P = G.genPlates(() => 0, 4); // a degenerate rng never builds a valid vault, so the fallback is used
+    expect(G.solvePlates(P)).not.toBeNull();
+  });
+  it('appear in the rotation from the fifth labyrinth', () => {
+    const seen = new Set();
+    for (let s = 1; s < 12; s++)
+      for (const i of [2, 3]) {
+        G.setLi(i);
+        G.buildMap(G.levelDef(i), seedFor(s, i)).puzzles.forEach((p) => seen.add(p.type));
+      }
+    expect(seen.has('plates')).toBe(false);
+    G.setLi(4);
+    expect(G.buildMap(G.levelDef(4), seedFor(7, 4)).puzzles.some((p) => p.type === 'plates')).toBe(true);
+  });
+});
+
 describe('puzzles in generated maps', () => {
   for (let i = 0; i <= 10; i++)
     it(`level ${i}: every puzzle is solvable; new types appear from level 4`, () => {
@@ -197,6 +268,10 @@ describe('puzzles in generated maps', () => {
         if (pz.type === 'relics') expect(G.solveRelics(pz.rc.clues, pz.ids)).toEqual([pz.order]);
         if (pz.type === 'mirrors') expect(G.countMirrorSolutions(pz.mir)).toBeGreaterThan(0);
         if (pz.type === 'scale') expect(G.scaleSolutions(pz.scale)).toHaveLength(1);
+        if (pz.type === 'plates') {
+          expect(i).toBeGreaterThanOrEqual(4);
+          expect(G.solvePlates(pz.plates)).not.toBeNull();
+        }
         if (pz.type === 'mosaic') {
           expect(pz.guide).toBe(i < 2);
           expect(pz.rot).toBe(i >= 4);

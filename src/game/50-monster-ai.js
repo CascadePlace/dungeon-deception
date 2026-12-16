@@ -12,7 +12,8 @@ function spawnMonster(kind, x, z, o) {
       : ['Goblin Sneak', 'Goblin Cutthroat', 'Goblin Scout', 'Goblin Shiv'];
   const hp = Math.round(
     (isBoss ? bd.hp : kind === 'orc' ? 55 + li * 17 : 22 + li * 9) *
-      (typeof diffMonHp === 'function' ? diffMonHp() : 1),
+      (typeof diffMonHp === 'function' ? diffMonHp() : 1) *
+      (typeof ngpK === 'function' ? ngpK() : 1), // New Game+ (78-meta.js)
   );
   const m = {
     kind,
@@ -21,7 +22,7 @@ function spawnMonster(kind, x, z, o) {
     name: isBoss ? bd.n : pick(names),
     hp,
     maxHp: hp,
-    dmg: isBoss ? bd.dmg : kind === 'orc' ? 8 + li * 2.4 : 4 + li * 1.6,
+    dmg: (isBoss ? bd.dmg : kind === 'orc' ? 8 + li * 2.4 : 4 + li * 1.6) * (typeof ngpK === 'function' ? ngpK() : 1),
     spd: isBoss ? 3.2 : kind === 'orc' ? 2.9 : 3.6,
     r: 0.3 * sc,
     range: 0.8 + 0.5 * sc,

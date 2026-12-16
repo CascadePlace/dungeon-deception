@@ -455,3 +455,158 @@ function genScale(rng, depth) {
   }
   return { w: [1, 2, 4, 8], idol: 5, mode: 'subset', sol: [1, 0, 1, 0] };
 }
+
+/* ---- pressure plates (from the fifth labyrinth): a small vault seen from above. Every plate needs weight at the same
+   time: push a crate onto it, lure the caged goblin onto it (it steps toward you after each of your moves), or drop
+   your coin pouch on it. An elf treads too lightly to press a plate. Brute-force checked: exactly solvable, and not
+   in fewer than `min` moves. Grid: '#' wall, '.' floor, 'o' plate. Cells are indexed y * w + x. ---- */
+const PL_DIRS = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+// a fresh play state from a puzzle: { e: elf, c: crates (sorted), g: goblin or -1, p: pouch cell, -1 held, -2 none }
+const platesStart = (P) => ({ e: P.elf, c: P.crates.slice().sort((a, b) => a - b), g: P.gob, p: P.pouch ? -1 : -2 });
+const plateCells = (P) => {
+  const out = [];
+  P.grid.forEach((row, y) => [...row].forEach((ch, x) => ch === 'o' && out.push(y * P.w + x)));
+  return out;
+};
+const plWall = (P, i) => P.grid[Math.floor(i / P.w)][i % P.w] === '#';
+// how many plates carry weight now
+function platesPressed(P, st) {
+  let n = 0;
+  for (const k of plateCells(P)) if (st.c.includes(k) || st.g === k || st.p === k) n++;
+  return n;
+}
+const platesSolved = (P, st) => platesPressed(P, st) === plateCells(P).length;
+// the goblin's step: toward the elf, the longer axis first (horizontal on a tie); it walks over plates and the pouch
+function plGoblin(P, st) {
+  if (st.g < 0) return st.g;
+  const w = P.w,
+    gx = st.g % w,
+    gy = Math.floor(st.g / w),
+    ex = st.e % w,
+    ey = Math.floor(st.e / w),
+    dx = Math.sign(ex - gx),
+    dy = Math.sign(ey - gy),
+    tries =
+      Math.abs(ex - gx) >= Math.abs(ey - gy)
+        ? [
+            [dx, 0],
+            [0, dy],
+          ]
+        : [
+            [0, dy],
+            [dx, 0],
+          ];
+  for (const [a, b] of tries) {
+    if (!a && !b) continue;
+    const n = (gy + b) * w + gx + a;
+    if (!plWall(P, n) && !st.c.includes(n) && n !== st.e) return n;
+  }
+  return st.g;
+}
+// one move: 'U' 'D' 'L' 'R' or 'P' (drop the pouch where you stand). Returns the new state, or null if nothing moved.
+function platesStep(P, st, mv) {
+  const w = P.w;
+  let { e, c, g, p } = st;
+  if (mv === 'P') {
+    if (p !== -1) return null;
+    p = e;
+  } else {
+    const d = PL_DIRS[mv];
+    if (!d) return null;
+    const n = e + d[1] * w + d[0];
+    if (plWall(P, n) || n === g) return null;
+    const ci = c.indexOf(n);
+    if (ci >= 0) {
+      const n2 = n + d[1] * w + d[0];
+      if (plWall(P, n2) || c.includes(n2) || n2 === g || n2 === p) return null;
+      c = c.slice();
+      c[ci] = n2;
+      c.sort((a, b) => a - b);
+    }
+    e = n;
+  }
+  const out = { e, c, g, p };
+  out.g = plGoblin(P, out);
+  return out;
+}
+const plKey = (st) => st.e + ':' + st.c.join(',') + ':' + st.g + ':' + st.p;
+// breadth-first search: the shortest list of moves that solves it from st, or null (also null past `cap` states)
+function solvePlates(P, st, cap) {
+  st = st || platesStart(P);
+  cap = cap || 120000;
+  if (platesSolved(P, st)) return '';
+  const seen = new Map([[plKey(st), null]]),
+    q = [st];
+  for (let h = 0; h < q.length; h++) {
+    const s = q[h];
+    for (const mv of 'UDLRP') {
+      const n = platesStep(P, s, mv);
+      if (!n) continue;
+      const k = plKey(n);
+      if (seen.has(k)) continue;
+      seen.set(k, [s, mv]);
+      if (platesSolved(P, n)) {
+        let path = '',
+          cur = n;
+        while (seen.get(plKey(cur))) {
+          const [prev, m] = seen.get(plKey(cur));
+          path = m + path;
+          cur = prev;
+        }
+        return path;
+      }
+      if (seen.size > cap) return null;
+      q.push(n);
+    }
+  }
+  return null;
+}
+function genPlates(rng, depth) {
+  const w = 7,
+    h = 6,
+    nCrate = 1,
+    gob = depth >= 6,
+    pouch = true,
+    nPlate = nCrate + (gob ? 1 : 0) + 1,
+    min = Math.min(16, 7 + depth);
+  const inner = [];
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) inner.push(y * w + x);
+  for (let tries = 0; tries < 400; tries++) {
+    const cells = PZ_SH(inner.slice(), rng),
+      walls = cells.splice(0, 1 + Math.floor(rng() * 3)),
+      plates = cells.splice(0, nPlate),
+      crates = cells.splice(0, nCrate),
+      elf = cells.shift(),
+      g = gob ? cells.shift() : -1;
+    // crates must not start against two walls (stuck from the start)
+    const grid = [];
+    for (let y = 0; y < h; y++) {
+      let row = '';
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        row +=
+          x === 0 || y === 0 || x === w - 1 || y === h - 1 || walls.includes(i) ? '#' : plates.includes(i) ? 'o' : '.';
+      }
+      grid.push(row);
+    }
+    const P = { w, h, grid, elf, crates, gob: g, pouch };
+    const sol = solvePlates(P, null, 60000);
+    if (sol == null || sol.length < min) continue;
+    // every weight must be needed: no solution without the pouch
+    if (solvePlates(Object.assign({}, P, { pouch: false }), null, 30000) != null) continue;
+    P.sol = sol;
+    return P;
+  }
+  // fallback (checked by the unit tests): push the crate down onto one plate, drop the pouch on the other
+  const P = {
+    w: 7,
+    h: 6,
+    grid: ['#######', '#.....#', '#..#..#', '#.....#', '#o...o#', '#######'],
+    elf: 9,
+    crates: [16],
+    gob: -1,
+    pouch: true,
+  };
+  P.sol = solvePlates(P);
+  return P;
+}
