@@ -58,7 +58,7 @@ function skw_tex(key, w, h, draw, srgb) {
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  if (srgb) t.encoding = THREE.sRGBEncoding;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return (SKW_TX[key] = t);
 }
 function skw_pix(ctx, w, h, f) {
@@ -216,7 +216,7 @@ function skw_env() {
     F.push(c);
   }
   const t = new THREE.CubeTexture(F);
-  t.encoding = THREE.sRGBEncoding;
+  t.colorSpace = THREE.SRGBColorSpace;
   t.needsUpdate = true;
   return (SKW_ENV = t);
 }

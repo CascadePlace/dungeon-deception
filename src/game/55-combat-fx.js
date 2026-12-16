@@ -38,7 +38,7 @@ function sparkPool(blood) {
     vertexShader:
       'attribute float aSize;attribute vec3 color;varying vec3 vC;uniform float uScale;void main(){vC=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*uScale/max(.05,-mv.z);gl_Position=projectionMatrix*mv;}',
     fragmentShader:
-      'uniform sampler2D map;uniform float uOp;varying vec3 vC;void main(){vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vC*t.rgb,t.a*uOp);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}',
+      'uniform sampler2D map;uniform float uOp;varying vec3 vC;void main(){vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vC*t.rgb,t.a*uOp);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
     blending: blood ? THREE.NormalBlending : THREE.AdditiveBlending,
     transparent: true,
     depthWrite: false,

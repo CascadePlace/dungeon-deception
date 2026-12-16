@@ -103,7 +103,8 @@ describe('mergeStatic and rigidSkin', () => {
     const sk = g.children.find((o) => o.isSkinnedMesh);
     expect(sk).toBeTruthy();
     expect(sk.skeleton.bones).toEqual([g, arm]);
-    expect(m.skinning).toBe(true);
+    // a SkinnedMesh is frustum-culled by its own bounding sphere: it must cover the swinging limbs
+    expect(sk.boundingSphere.radius).toBeGreaterThan(sk.geometry.boundingSphere.radius * 0.99);
     const si = sk.geometry.attributes.skinIndex.array;
     expect(si[0]).toBe(0);
     expect(si[24 * 4]).toBe(1); // the second box's vertices follow the arm

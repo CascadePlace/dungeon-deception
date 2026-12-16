@@ -93,6 +93,7 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
     openEncounter: (m) => openEncounter(m, true),
     perf: PERF,
     getWorld: () => world,
+    getMap: () => map,
     getMonsters: () => monsters,
     getState: () => ({
       li,

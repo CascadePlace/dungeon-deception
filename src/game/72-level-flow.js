@@ -33,7 +33,7 @@ function startLevel(i, preview) {
   cpCur = null; // a new level (or a retry) drops the mid-level checkpoint
   stats = { kills: 0, secrets: 0, coins0: P.coins, t0: performance.now() };
   if (typeof objLevelStart === 'function') objLevelStart();
-  hemi.intensity = def.dark ? 0.05 : 0.34;
+  hemi.intensity = (def.dark ? 0.05 : 0.34) * LIGHT_K;
   scene.fog.color.setHex(def.dark ? 0x000000 : 0x080605);
   scene.background.setHex(def.dark ? 0x000000 : 0x050302);
   scene.fog.near = def.dark ? 1.5 : 5;

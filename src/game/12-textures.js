@@ -15,7 +15,7 @@ function canvasTex(w, h, draw, srgb) {
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  if (srgb !== false) t.encoding = THREE.sRGBEncoding;
+  if (srgb !== false) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = ANISO;
   return t;
 }
