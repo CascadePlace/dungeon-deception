@@ -528,7 +528,7 @@ function openRiddle(title, onOk, host) {
         SFX.fail();
         host.lockUntil = performance.now() + DD_LOCK_MS;
         toast('Thou art mistaken! Darts hiss forth from the walls.', 'bad');
-        hurtPlayer(8 + li * 2, null, 'Darts from a riddle door');
+        if (!(typeof pzAssist === 'function' && pzAssist())) hurtPlayer(8 + li * 2, null, 'Darts from a riddle door');
         if (liar) {
           noteSeen('liar', 'fooled');
           ddHint('liar');

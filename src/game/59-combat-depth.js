@@ -65,6 +65,7 @@ function strike(m, A, mul, forceCrit) {
   const dmg =
     hitDamage({ weapon: W, att: A, stance: stanceVal('deal'), combo: CMB.c.n, focus: talent('focus'), crit }) *
     (mul || 1) *
+    (typeof sharpMul === 'function' ? sharpMul() : 1) *
     (0.88 + Math.random() * 0.24);
   hurtMonster(m, dmg, crit, A.mult >= 1.8);
   if (C.kb && !m.boss) {
@@ -356,7 +357,7 @@ function gearMenuHtml() {
   );
 }
 function talentsMenuHtml() {
-  const pts = talentPoints(P.lvl, P.tal);
+  const pts = talentPoints(P.lvl, P.tal, P.talx);
   let h = `<h3>Talents · ${pts} point${pts === 1 ? '' : 's'} to spend</h3><p class="sub">${P.lvl <= TALENT_CAP ? `From level ${TALENT_CAP + 1} on, every level-up gives you one talent point.` : 'You gain one talent point with every level-up.'}</p>`;
   const trees = [...new Set(Object.values(TALENTS).map((t) => t.tree))];
   for (const tr of trees) {
@@ -372,7 +373,7 @@ function talentsMenuHtml() {
 }
 function talentBuy(id) {
   const t = TALENTS[id];
-  if (!t || talent(id) >= t.max || talentPoints(P.lvl, P.tal) <= 0) return false;
+  if (!t || talent(id) >= t.max || talentPoints(P.lvl, P.tal, P.talx) <= 0) return false;
   if (!P.tal) P.tal = {};
   P.tal[id] = talent(id) + 1;
   if (id === 'hardy') P.hp += 10;

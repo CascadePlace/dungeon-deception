@@ -43,7 +43,7 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
   files. `npm test` checks this.
 - Do not add `import`/`export` to fragments. `three` is available as `THREE`.
 - A test-only hook, `window.__DD_TEST__` (`startLevel`, `renderer`, `setSeed`, `getState`, `hurtPlayer`,
-  `pauseGame`, `openLoot`, `openEncounter`, `perf`, `getWorld`, `getMonsters`), exists only when the URL
+  `pauseGame`, `openLoot`, `openEncounter`, `perf`, `getWorld`, `getMonsters`, and `econ` for the merchant, puzzles and objectives), exists only when the URL
   contains `?test`.
 - Keys: Esc pauses (opens the satchel menu); losing the pointer lock, window blur and hiding the tab also pause.
   P drinks a health potion and does **not** pause, because one key cannot do both.
@@ -68,6 +68,8 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `41-deception-gen.js`                           | deception layer: mimics, illusory walls (tile 4), cursed tablets, liar logic                             |
 | `42-loot.js`                                    | loot rolls, item labels                                                                                  |
 | `43-gear.js`                                    | weapon classes, affixes, item scores, talents, tiers 8-10 (pure helpers)                                 |
+| `44-puzzle-gen.js`                              | puzzle generators + brute-force solvers: lever logic clues, relic order clues, gears, mirrors, scale     |
+| `44-econ-data.js`                               | economy data (pure): merchant prices/stock, death toll, bonus objectives (`OBJ`, `pickObjectives`)       |
 | `45-world.js`                                   | world state lists, `buildWorld`/`clearWorld`, props, interactables                                       |
 | `47-grid.js`                                    | `floorAt`/`holeAt`/`groundAt`, collision grid helpers                                                    |
 | `50-monster-ai.js`                              | monster spawning and AI                                                                                  |
@@ -78,12 +80,15 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `58-player-combat.js`                           | attacks, techniques, damage, granting items                                                              |
 | `59-combat-depth.js`                            | class traits in hits, affixes, combos, perfect parry, Tab stances, talents                               |
 | `60-puzzles-modals.js`                          | puzzles and secrets, modal UI (title, encounter, menu, loot, puzzle, end)                                |
+| `61-puzzles.js`                                 | puzzle modals: runes, relic shrine, mosaic (rotation), gears (free pegs), mirrors, weight scale          |
 | `62-deception.js`                               | deception runtime: tells, Light Burst reveal, `openRiddle`, `noteSeen`                                   |
+| `63-objectives.js`                              | bonus objectives at runtime: extra `stats` fields, goals-panel rows, level-complete rewards              |
 | `65-hud.js`                                     | HUD, action bar, minimap                                                                                 |
 | `68-player-update.js`                           | player movement and animation                                                                            |
 | `70-camera-lights.js`                           | camera, torch lights, ambience, tweens                                                                   |
 | `72-level-flow.js`                              | `startLevel`, save                                                                                       |
 | `73-save.js`                                    | save v2: `migrateSave`, `validateSave`, `readSave`, `applySave` (one load path: boot and Continue)       |
+| `74-merchant.js`                                | "The Hooded Pedlar" between levels: seeded stock, reforge, sharpening; `econTestApi`                     |
 | `75-input.js`                                   | keyboard, mouse, pointer lock, touch joystick                                                            |
 | `76-title-pause.js`                             | title screen (Continue/New game, overwrite confirm), `pauseGame` on lock loss/blur/hidden, context lost  |
 | `80-traps.js`                                   | booby traps module (`genTraps`, build, update)                                                           |

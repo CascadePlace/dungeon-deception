@@ -2103,7 +2103,8 @@ function makeChest() {
   g.add(gl);
   return { g, lid, gl };
 }
-function makeLever(gemC) {
+// shape: 'triangle' | 'circle' | 'diamond' so the gem levers never rely on colour alone
+function makeLever(gemC, shape) {
   const g = new THREE.Group();
   g.add(put(bx(0.36, 0.5, 0.08, mc(0x5a554e)), 0, 0, 0.04));
   const piv = new THREE.Group();
@@ -2111,7 +2112,11 @@ function makeLever(gemC) {
   g.add(piv);
   piv.add(put(cyl(0.025, 0.03, 0.5, mc(0x2e2e32, { metalness: 0.6, roughness: 0.5 })), 0, 0.25, 0));
   const gem = new THREE.Mesh(
-    new THREE.SphereGeometry(0.065, 10, 8),
+    shape === 'triangle'
+      ? new THREE.ConeGeometry(0.085, 0.15, 3)
+      : shape === 'diamond'
+        ? new THREE.OctahedronGeometry(0.085)
+        : new THREE.SphereGeometry(0.065, 10, 8),
     new THREE.MeshStandardMaterial({ color: gemC, emissive: gemC, emissiveIntensity: 0.7, roughness: 0.3 }),
   );
   gem.position.y = 0.52;

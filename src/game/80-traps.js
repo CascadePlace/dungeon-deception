@@ -776,6 +776,7 @@ const TRAP_CAUSE = {
 function trapHurt(k, mult) {
   const ok = hurtPlayer((8 + li * 3) * mult * (typeof trapDmgMul === 'function' ? trapDmgMul() : 1), null, TRAP_CAUSE[k] || 'A trap');
   if (ok) trapTell(k);
+  if (ok) stats.trapHits = (stats.trapHits || 0) + 1;
   return ok;
 }
 

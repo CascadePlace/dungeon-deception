@@ -171,12 +171,23 @@ function buildMap(d, seed) {
   const deadEnds = shuffle(cells.filter((c) => !c.used && c.open.length === 1 && c.d >= 6));
   const others = shuffle(cells.filter((c) => !c.used && c.d >= 4 && c.open.length > 1));
   const items = [];
-  const nPz = li < PZN.length ? PZN[li] : 6;
+  const nPz = d.pz;
   const ptypes = shuffle(
     shuffle(['relics', 'mosaic', 'gears'])
       .concat(shuffle(['levers', 'riddle', 'runes']))
       .slice(0, nPz),
   );
+  // puzzle details come from their own PRNG so that the rest of the map stays as it was
+  const xr = mulberry((seed ^ 0x5bd1e995) >>> 0);
+  if (li >= 3 && typeof genMirrors === 'function') {
+    const nu = PZ_SH(['mirrors', 'scale'], xr).slice(0, li >= 6 ? 2 : 1);
+    PZ_SH(
+      ptypes.map((_, k) => k),
+      xr,
+    )
+      .slice(0, nu.length)
+      .forEach((k, j) => (ptypes[k] = nu[j]));
+  }
   const puzzles = [];
   for (let i = 0; i < nPz; i++) {
     let t = ptypes[i % ptypes.length];
@@ -203,9 +214,13 @@ function buildMap(d, seed) {
         const downs = shuffle(gems.slice()).slice(0, ri(1, 2));
         pz.target = {};
         gems.forEach((gm) => (pz.target[gm] = downs.includes(gm)));
-        const ups = gems.filter((gm) => !downs.includes(gm));
-        const lst = (a) => a.map((x) => GEMP[x]).join(' and ');
-        pz.hint = `An inscription readeth: “Let ${lst(downs)} bow low, whilst ${lst(ups)} ${ups.length > 1 ? 'stand' : 'stands'} tall.”`;
+        const mask = gems.reduce((m, gm, k) => m | (pz.target[gm] ? 1 << k : 0), 0);
+        pz.gems = gems;
+        if (typeof genLeverClues === 'function') {
+          pz.lc = genLeverClues(mask, gems, xr, li, false);
+          pz.lcAssist = genLeverClues(mask, gems, mulberry((seed ^ i) >>> 0), li, true);
+          Object.defineProperty(pz, 'hint', { get: () => leverHint(pz), enumerable: true });
+        } else pz.hint = 'An inscription readeth: “' + downs.map((x) => GEMP[x]).join(' and ') + ' bow low.”';
       }
     } else if (t === 'relics' || t === 'mosaic' || t === 'gears') {
       const ff = freeFaces(cell);
@@ -222,30 +237,44 @@ function buildMap(d, seed) {
           pz.ids = shuffle(Object.keys(RELICS)).slice(0, li >= 4 ? 4 : 3);
           pz.order = shuffle(pz.ids.slice());
           pz.held = {};
+          pz.rc =
+            typeof genRelicClues === 'function'
+              ? genRelicClues(pz.order, xr, li)
+              : { clues: [], text: pz.order.map((r, j) => `${j + 1}: ${RELICS[r].w}.`) };
+          // deeper down, one relic lieth in a secret chamber (never one already holding another relic)
+          const hideIn = li >= 4 ? secrets.find((s) => !s.relic) : null;
           pz.hint =
             'The shrine readeth: “' +
-            pz.order.map((r, j) => (j === pz.order.length - 1 ? 'Last' : ORD[j]) + ', ' + RELICS[r].w).join('. ') +
-            '.”';
+            pz.rc.text.join(' ') +
+            '”' +
+            (hideIn ? ' One relic lieth behind a hidden wall.' : '');
           const rp = shuffle(cells.filter((c) => !c.used && !c.busy && c !== cell && c.d >= 2));
           pz.ids.forEach((r, j) => {
             const c = rp[j] || cell;
             c.busy = true;
-            items.push({
-              it: { k: 'relic', id: r, pz: i },
-              x: c.tx * TILE + 2 + (R() - 0.5) * 1.2,
-              z: c.ty * TILE + 2 + (R() - 0.5) * 1.2,
-            });
+            const x = c.tx * TILE + 2 + (R() - 0.5) * 1.2,
+              z = c.ty * TILE + 2 + (R() - 0.5) * 1.2;
+            if (hideIn && j === 0) {
+              hideIn.relic = r;
+              const [hx, hy] = hideIn.room[1];
+              items.push({ it: { k: 'relic', id: r, pz: i }, x: hx * TILE + 2, z: hy * TILE + 2 });
+            } else items.push({ it: { k: 'relic', id: r, pz: i }, x, z });
           });
         } else if (t === 'mosaic') {
           pz.pic = ri(0, MOSAICS.length - 1);
           pz.cols = li < 2 ? 2 : 3;
           pz.rows = 2;
+          pz.guide = li < 2; // the faint guide picture fades away from level 3
+          pz.rot = li >= 4; // from level 5 the tiles must be turned the right way up
         } else {
           pz.sizes = shuffle([16, 22, 28, 34, 40]).slice(0, li < 3 ? 3 : 4);
           pz.decoy = li >= 5;
+          pz.nDecoy = li >= 5 ? 2 : li >= 2 ? 1 : 0;
         }
       }
     }
+    if (pz.type === 'mirrors' && typeof genMirrors === 'function') pz.mir = genMirrors(xr, li);
+    else if (pz.type === 'scale' && typeof genScale === 'function') pz.scale = genScale(xr, li);
     puzzles.push(pz);
   }
   // skeletons

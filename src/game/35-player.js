@@ -111,6 +111,9 @@ function newPlayer() {
     stance: 'balanced',
     kills: 0,
     spells: [],
+    sharp: {}, // weapon id -> times sharpened at the pedlar (max 3)
+    talx: 0, // extra talent points from bonus objectives
+    reforgeTok: 0, // free reforges at the pedlar from bonus objectives
   };
 }
 const SLOTS = ['head', 'body', 'feet'];

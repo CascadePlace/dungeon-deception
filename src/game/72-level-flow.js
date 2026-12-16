@@ -30,6 +30,7 @@ function startLevel(i, preview) {
   P.hp = maxHp();
   levelStartP = JSON.parse(JSON.stringify(P));
   stats = { kills: 0, secrets: 0, coins0: P.coins, t0: performance.now() };
+  if (typeof objLevelStart === 'function') objLevelStart();
   hemi.intensity = def.dark ? 0.05 : 0.34;
   scene.fog.color.setHex(def.dark ? 0x000000 : 0x080605);
   scene.background.setHex(def.dark ? 0x000000 : 0x050302);

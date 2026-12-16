@@ -173,6 +173,37 @@ body.touch #lockhint{display:none}
 @keyframes ghostno{0%,100%{stroke:#c8a870}30%{stroke:#ff4a2a;stroke-width:3}}
 .slotg{cursor:pointer}.slotg:hover .ghost{stroke:#ffd27a;fill:rgba(255,220,150,.14)}
 .slotg .gearg,.slotg.on .ghostg{display:none}.slotg.on .gearg{display:inline}.slotg.on{cursor:default}
+/* puzzles rework (61-puzzles.js): rune numbers, clue lists, mosaic rotation and fading guide, gear pegs, mirrors, scale */
+.rune{position:relative}.rune .rn{position:absolute;top:6px;left:8px;font:700 15px Cinzel,serif;color:var(--gold)}
+.runes .rbtns{grid-column:1/-1;margin-top:0}
+.clues{margin:8px 0 6px 18px;line-height:1.35}.clues li{margin:2px 0}
+.mframe img.fade{animation:guidefade 4s forwards}
+@keyframes guidefade{0%,55%{opacity:.2}100%{opacity:0}}
+.mpiece{overflow:hidden}.mpiece .mimg{position:absolute;inset:0;display:block;transition:transform .15s}
+.mpiece .k{z-index:1}
+.slotg.on{cursor:pointer}.pegl{font:700 7px Cinzel,serif;fill:#e8d6ac}
+.pegs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.pegs small{font:500 12px 'Alegreya Sans',sans-serif;color:var(--dim)}
+.mirP,.scaleP{display:grid;gap:14px;margin-top:16px;justify-items:center}
+.mirgrid{position:relative;width:min(440px,100%)}
+.mirsvg{position:absolute;inset:0;width:100%;height:100%}
+.mcell{fill:#1a140e;stroke:#3a2c1e;stroke-width:.4}.lamp{fill:#ffd27a}.pillar{fill:#4a4440;stroke:#8a8070;stroke-width:.5}
+.beam{fill:none;stroke:#ffe08a;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1.5px #ffcf5a)}
+.beam.hit{stroke:#bff4ff}.crystal{fill:#4a7aa0;stroke:#bfe8ff;stroke-width:.5}.crystal.lit{fill:#bff4ff;filter:drop-shadow(0 0 2px #8ae8ff)}
+.mirror{stroke:#e8f0ff;stroke-width:1.6;stroke-linecap:round}
+.mirb{position:absolute;background:transparent;border:1px solid transparent;border-radius:4px;cursor:pointer;padding:0}
+.mirb:hover:not(:disabled),.mirb:focus-visible{border-color:var(--gold);outline:none;background:rgba(255,210,120,.08)}
+.mirb .k{position:absolute;top:2px;left:2px;transform:scale(.85)}
+.scalesvg{width:min(440px,100%);height:auto}
+.scalesvg .post{fill:#5a4a38}.scalesvg .arm{stroke:#c8a870;stroke-width:2.2;stroke-linecap:round}.scalesvg .chain{stroke:#8a7a60;stroke-width:.5}
+.scalesvg .pan{fill:#8a6a3a;stroke:#d8b070;stroke-width:.5}.scalesvg .pivot{fill:#ffd27a}.scalesvg .idol{fill:#6a8aa0;stroke:#cfe0ff;stroke-width:.4}
+.scalesvg .wt{fill:#3a3a40;stroke:#bdbdc8;stroke-width:.4}.scalesvg .wtxt{font:700 4.6px Cinzel,serif;fill:#fff3d0}
+.scaleP .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));width:100%}
+.wbtn.on{border-color:var(--ember)}
+.sum li small{font-size:12px}.sum b.ok,.sum b.bad{font-size:16px}.sum b.ok{color:#a8e890}.sum b.bad{color:#ff9a7a}
+#goals .bobj{font-size:12.5px}#goals b.bad{color:#ff9a7a}
+/* the merchant between levels (74-merchant.js) */
+#shopb h3{margin-top:12px}#shopb .opt .pr{font:700 15px Cinzel,serif;color:var(--gold);white-space:nowrap}
+#shopb .opt.sold{opacity:.45}#shopq b{color:var(--gold)}
 .spin{animation:gspin var(--d,3s) linear infinite;transform-box:fill-box;transform-origin:center}
 .spin.rev{animation-direction:reverse}
 @keyframes gspin{to{transform:rotate(360deg)}}

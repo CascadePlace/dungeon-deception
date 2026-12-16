@@ -370,7 +370,7 @@ function buildWorld() {
       cz = c.ty * TILE + 2;
     if (pz.type === 'levers') {
       pz.levers.forEach((L) => {
-        const lv = makeLever(GEMC[L.gem]);
+        const lv = makeLever(GEMC[L.gem], typeof GEM_SHAPE !== 'undefined' && GEM_SHAPE[L.gem]);
         lv.g.position.set(L.f.x, 1.3, L.f.z);
         lv.g.rotation.y = L.f.yaw;
         world.add(lv.g);
@@ -379,7 +379,8 @@ function buildWorld() {
           x: L.f.x,
           z: L.f.z,
           r: 2.3,
-          label: () => `Pull the ${L.gem} lever (it lieth ${L.down ? 'down' : 'up'})`,
+          label: () =>
+            `Pull the ${L.gem} ${typeof GEM_GLYPH !== 'undefined' ? GEM_GLYPH[L.gem] + ' ' : ''}lever (${GEMP[L.gem]}): it is ${L.down ? 'down' : 'up'}`,
           act() {
             if (pz.solved) {
               toast('The levers are held fast.');
@@ -478,12 +479,11 @@ function buildWorld() {
         x: cx,
         z: cz,
         r: 2.4,
-        label: () =>
-          pz.type === 'riddle' ? ddRiddleLabel(pz, 'Read the altar of riddles') : 'Lay hands upon the rune altar',
+        label: () => (pz.type === 'riddle' ? ddRiddleLabel(pz, 'Read the altar of riddles') : altarLabel(pz)),
         act() {
           if (pz.solved) return;
           if (pz.type === 'riddle') openRiddle('The altar whispereth a riddle', () => solvePuzzle(pz), pz);
-          else openRunes(pz);
+          else openAltar(pz);
         },
       });
     }

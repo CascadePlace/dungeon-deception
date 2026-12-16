@@ -19,6 +19,7 @@ function frame(now) {
       updateWaves(sdt);
       if (modHook.traps) runHook('traps', sdt, t);
       if (typeof ddUpdate === 'function') ddUpdate(sdt, t);
+      if (typeof objTick === 'function') objTick(dt);
       updateFocus();
     }
     if (modHook.decor) runHook('decor', dt, t);
@@ -101,6 +102,7 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
     }),
     dd: typeof ddTestApi === 'function' ? ddTestApi() : null,
     combat: typeof combatTestApi === 'function' ? combatTestApi() : null,
+    econ: typeof econTestApi === 'function' ? econTestApi() : null,
   };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready((d) => safeBoot(d || hot.data || {}));

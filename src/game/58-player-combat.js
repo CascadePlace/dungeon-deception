@@ -258,6 +258,7 @@ function useTech(id) {
   }
   pl.tcd[id] = TECH[id].cd;
   if (id === 'parry') {
+    if (boss && !boss.dead && boss.state === 'fight') stats.wardenParries = (stats.wardenParries || 0) + 1;
     pl.parryT = PARRY_WIN;
     pl.anim = 'parry';
     pl.animT = pl.animDur = 0.35;
@@ -286,6 +287,7 @@ function drink(kind) {
   }
   if (pl.anim === 'drink' && pl.animT > 0) return;
   P.potions[kind]--;
+  stats.potions = (stats.potions || 0) + 1;
   pl.hitQ = [];
   pl.anim = 'drink';
   pl.animT = pl.animDur = 1.15;
