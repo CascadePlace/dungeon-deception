@@ -68,8 +68,8 @@ function resolveHit(a) {
     hits = hits.slice(0, 1);
   }
   if (hits.length) comboHit(a);
-  for (const h of hits) strike(h[1], A, 1);
-  if (pierce) strike(pierce, A, C.pierce);
+  for (const h of hits) playerStrike(h[1], A, 1);
+  if (pierce) playerStrike(pierce, A, C.pierce);
 }
 // damage flash: an edge vignette capped at 0.45 opacity and at most two flashes a second (photosensitivity)
 let hurtFlashT = -1e9;
