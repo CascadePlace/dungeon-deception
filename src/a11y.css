@@ -1,0 +1,72 @@
+/* settings panel and accessibility (03-settings.js, 77-settings-ui.js). Loaded after styles.css. */
+:root{--ts:1}
+/* settings panel */
+.setp{display:grid;gap:12px}
+.setp fieldset{border:1px solid #4a3522;border-radius:8px;padding:6px 14px 12px;margin:0;display:grid;gap:4px}
+.setp legend{font:700 15px Cinzel,serif;color:var(--gold);padding:0 6px}
+.srow{display:grid;grid-template-columns:minmax(10em,1fr) minmax(0,1.4fr) 3.6em;align-items:center;gap:4px 12px;min-height:42px}
+.srow label,.srow .lbl{color:var(--ink)}
+.srow.full{grid-template-columns:1fr;min-height:0;margin-top:6px}
+.srow output{color:var(--dim);font-variant-numeric:tabular-nums;text-align:right}
+.srow select,.srow input[type=range]{width:100%}
+.srow select{background:#1f160e;color:var(--ink);border:1px solid #7a5a36;border-radius:6px;padding:6px 8px;font:inherit;min-height:38px}
+.srow input[type=range]{accent-color:var(--ember);min-height:32px;margin:0}
+.srow input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--ember);justify-self:start}
+.setp .note{color:var(--dim);font-size:13.5px;margin:-2px 0 4px;line-height:1.3}
+.keyb{display:grid;grid-template-columns:repeat(auto-fill,minmax(16em,1fr));gap:6px 16px}
+.keyb .kb{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.keyb .btn{min-width:7.5em;justify-content:center;font-family:'Alegreya Sans',sans-serif}
+.keyb .btn.wait{border-color:var(--ember);background:#3a2210;color:#fff}
+.sstat{min-height:1.4em;margin:0;color:#ffd9a0}
+.sstat.bad{color:#ffb8a6}
+.diffchip{font:700 11px 'Alegreya Sans',sans-serif;padding:1px 7px;border-radius:9px;border:1px solid #5a4128;color:#dfe9c8;align-self:center;letter-spacing:0}
+.diffchip.story{border-color:#4f8a3a;color:#cfeec0}
+.diffchip.hard{border-color:#c0502a;color:#ffc6aa}
+/* visible focus on puzzle pieces, tabs and settings controls */
+.mslot:focus-visible,.piece:focus-visible,.rune:focus-visible,.tabs button:focus-visible,.setp input:focus-visible,.setp select:focus-visible,.setp .btn:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.mslot:focus-visible{outline-offset:-3px}
+/* disabled options: solid colours instead of opacity, at least 4.5:1 */
+body .opt:disabled{opacity:1;color:#cdbd9e;background:#17110b;border-color:#3a2a1a}
+body .opt:disabled .t small{color:#b9aa8b}
+body .opt:disabled .k{color:#cfae6a;background:#2a1e12}
+/* reduced motion (body.rm: the setting, or the system preference when it is on Auto) */
+.rm .toast{animation:none}
+.rm #banner{animation:none}
+.rm .pop{animation:popfade .7s forwards}
+@keyframes popfade{0%,55%{opacity:1}100%{opacity:0}}
+.rm .spin{animation:none}
+.rm .no,.rm .ghost.no{animation:none}
+.rm .rune,.rm .mslot{transition:none}
+/* text size */
+.tsz .card{zoom:var(--ts)}
+.tsz #stats .who,.tsz #bossn{font-size:calc(15px*var(--ts))}
+.tsz .bar:not(.xp){height:calc(15px*var(--ts))}
+.tsz .bar span{font-size:calc(11px*var(--ts));line-height:calc(13px*var(--ts))}
+.tsz .bar.mp span{font-size:calc(9.5px*var(--ts));line-height:calc(9px*var(--ts))}
+.tsz .bar.mp{height:calc(11px*var(--ts))}
+.tsz .row{font-size:calc(13.5px*var(--ts))}
+.tsz #buffs span{font-size:calc(12.5px*var(--ts))}
+.tsz #lvname,.tsz #goals{font-size:calc(13px*var(--ts))}
+.tsz #hint,.tsz #lore,.tsz .toast{font-size:calc(15px*var(--ts))}
+.tsz #lockhint{font-size:calc(16px*var(--ts))}
+.tsz .slot .n{font-size:calc(12px*var(--ts))}
+.tsz #banner p{font-size:calc(17px*var(--ts))}
+.tsz #banner small{font-size:calc(15px*var(--ts))}
+.tsz #toasts{width:min(calc(520px*var(--ts)),90vw)}
+.tsz #stats{width:min(calc(290px*var(--ts)),60vw)}
+/* high-contrast HUD: solid panels, brighter text */
+body.hc{--panel:#000;--edge:#f0dcae;--dim:#efe6d2;--ink:#fff}
+.hc .plate,.hc .toast{background:#000;border-color:#f0dcae;box-shadow:none}
+.hc .card{background:#000;border-color:#f0dcae}
+.hc .opt{background:#0d0d0d;border-color:#a8946a}
+.hc .opt .t small,.hc .sub,.hc #goals,.hc .row,.hc .keys td{color:#efe6d2}
+.hc .tabs button{color:#efe6d2}
+.hc .tabs button.on{color:#000;background:var(--gold)}
+.hc .bar{background:#000;outline:1px solid #f0dcae}
+.hc .bar span{text-shadow:0 0 2px #000,0 0 3px #000,0 0 3px #000}
+.hc #hint kbd,.hc #lockhint kbd{background:#fff;color:#000}
+.hc .toast.bad{color:#ffd0c4;border-color:#ff6a50}
+.hc .toast.gold{color:#ffe9b8}
+.hc #banner h1,.hc #banner p{text-shadow:0 0 4px #000,0 0 10px #000,0 0 18px #000}
+.hc body .opt:disabled,.hc .opt:disabled{background:#000;color:#e2d6bc}
+.hc #mini{outline:1px solid #f0dcae}

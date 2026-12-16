@@ -50,6 +50,11 @@ function validatePlayer(raw) {
   if (raw.sharp && typeof raw.sharp === 'object')
     for (const k of Object.keys(raw.sharp)) if (WEAP[k] && isInt0(raw.sharp[k])) p.sharp[k] = Math.min(3, raw.sharp[k]);
   if (raw.prevWeapon !== undefined && !p.weapons.includes(raw.prevWeapon)) delete p.prevWeapon;
+  // difficulty of the run (saves from before settings have none: keep the current setting) and its change log
+  p.diff = ['story', 'normal', 'hard'].includes(raw.diff) ? raw.diff : d.diff;
+  p.diffLog = Array.isArray(raw.diffLog)
+    ? raw.diffLog.filter((x) => x && typeof x === 'object' && isInt0(x.li) && typeof x.to === 'string').slice(-20)
+    : [];
   return p;
 }
 // returns a clean { v, li, P, seed } or null when the data is not a usable save
@@ -76,4 +81,5 @@ function clearSave() {
 function applySave(s) {
   P = JSON.parse(JSON.stringify(s.P));
   runSeed = s.seed;
+  if (typeof diffAdopt === 'function') diffAdopt(); // the settings menu shows this run's difficulty
 }

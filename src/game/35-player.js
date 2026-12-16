@@ -114,6 +114,8 @@ function newPlayer() {
     sharp: {}, // weapon id -> times sharpened at the pedlar (max 3)
     talx: 0, // extra talent points from bonus objectives
     reforgeTok: 0, // free reforges at the pedlar from bonus objectives
+    diff: typeof getSetting === 'function' ? getSetting('difficulty') : 'normal', // per-run difficulty (settings)
+    diffLog: [], // mid-run difficulty changes: { li, from, to }
   };
 }
 const SLOTS = ['head', 'body', 'feet'];

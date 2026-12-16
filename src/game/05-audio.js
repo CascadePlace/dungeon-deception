@@ -1,7 +1,10 @@
 /* ---------- audio ---------- */
 let AC = null,
   MG = null,
+  SB = null, // sound-effects bus -> MG (settings: volSfx)
+  MUSB = null, // music bus -> MG (settings: volMusic)
   NB = null;
+const audioVol = (k) => (typeof getSetting === 'function' ? getSetting(k) : 1);
 function initAudio() {
   if (AC) {
     if (AC.state === 'suspended') AC.resume();
@@ -10,8 +13,14 @@ function initAudio() {
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     MG = AC.createGain();
-    MG.gain.value = 0.55;
+    MG.gain.value = 0.55 * audioVol('volMaster');
     MG.connect(AC.destination);
+    SB = AC.createGain();
+    SB.gain.value = audioVol('volSfx');
+    SB.connect(MG);
+    MUSB = AC.createGain();
+    MUSB.gain.value = audioVol('volMusic');
+    MUSB.connect(MG);
     const n = AC.sampleRate * 2;
     NB = AC.createBuffer(1, n, AC.sampleRate);
     const d = NB.getChannelData(0);
@@ -29,7 +38,7 @@ function initAudio() {
     o1.connect(f);
     o2.connect(f);
     f.connect(g);
-    g.connect(MG);
+    g.connect(SB);
     o1.start();
     o2.start();
   } catch (e) {
@@ -48,7 +57,7 @@ function tone(f, dur, type, vol, slide, delay) {
   g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.2), t + 0.012);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g);
-  g.connect(MG);
+  g.connect(SB);
   o.start(t);
   o.stop(t + dur + 0.05);
 }
@@ -68,7 +77,7 @@ function noise(dur, vol, freq, q, type, sweep, delay) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f);
   f.connect(g);
-  g.connect(MG);
+  g.connect(SB);
   s.start(t, Math.random());
   s.stop(t + dur + 0.05);
 }

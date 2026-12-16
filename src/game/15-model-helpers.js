@@ -215,5 +215,8 @@ function flick(g, t, ph) {
   fireLag.applyQuaternion(fireTmpQ).divideScalar(ws);
   fireUp.set(0, 1, 0).applyQuaternion(fireTmpQ);
   fireStep(u.fire, dt, t + ph, fireUp, fireLag, ws);
-  if (u.smoke) fireStep(u.smoke, dt, t + ph, fireUp, fireLag, ws);
+  if (u.smoke) {
+    u.smoke.pts.visible = !(typeof lowFx === 'function' && lowFx()); // quality Low: no torch smoke
+    if (u.smoke.pts.visible) fireStep(u.smoke, dt, t + ph, fireUp, fireLag, ws);
+  }
 }

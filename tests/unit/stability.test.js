@@ -157,3 +157,24 @@ describe('perfStep (adaptive resolution)', () => {
     expect(st.ratio).toBeCloseTo(1.6);
   });
 });
+
+describe('difficulty in the save', () => {
+  it('keeps a valid run difficulty and its change log; repairs bad ones', () => {
+    const P = G.newPlayer();
+    expect(P.diff).toBe('normal');
+    expect(P.diffLog).toEqual([]);
+    P.diff = 'hard';
+    P.diffLog = [{ li: 2, from: 'normal', to: 'hard' }, 'junk', { li: -1, to: 'story' }];
+    const s = G.validateSave({ v: 2, li: 2, P, seed: 5 });
+    expect(s.P.diff).toBe('hard');
+    expect(s.P.diffLog).toEqual([{ li: 2, from: 'normal', to: 'hard' }]);
+    const bad = G.validateSave({
+      v: 2,
+      li: 0,
+      P: Object.assign(G.newPlayer(), { diff: 'nightmare', diffLog: 3 }),
+      seed: 1,
+    });
+    expect(bad.P.diff).toBe('normal');
+    expect(bad.P.diffLog).toEqual([]);
+  });
+});

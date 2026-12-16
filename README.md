@@ -56,6 +56,7 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `01-data.js`                                    | data tables: `WEAP`, `GEAR`, `ATT`, `STANCE`, `TECH`, `LV` + `levelDef`, riddles, runes, relics, mosaics |
 | `02-errors.js`                                  | `showFatal`: plain-English load errors in `#loading` (no WebGL, uncaught errors during start-up)         |
 | `02-enemy-data.js`                              | enemy data (pure): `ETYPE`, `ELITE`, spawn tables `ROSTER`/`rollRoster`, `BOSS_KIT`, boss affixes        |
+| `03-settings.js`                                | settings store (`getSetting`/`setSetting`/`onSetting`), validation and migration, key remap (`kcode`), difficulty, plain speech |
 | `05-audio.js`                                   | WebAudio init, `tone`/`noise`, `SFX`                                                                     |
 | `10-three-setup.js`                             | renderer, scene, camera, lights pool                                                                     |
 | `12-textures.js`                                | canvas textures, `LOOK` registry + `lookOf`, default brick/floor/ceiling textures, sprites               |
@@ -91,6 +92,7 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `74-merchant.js`                                | "The Hooded Pedlar" between levels: seeded stock, reforge, sharpening; `econTestApi`                     |
 | `75-input.js`                                   | keyboard, mouse, pointer lock, touch joystick                                                            |
 | `76-title-pause.js`                             | title screen (Continue/New game, overwrite confirm), `pauseGame` on lock loss/blur/hidden, context lost  |
+| `77-settings-ui.js`                             | Settings panel (satchel tab + title), applies settings live, dialog roles, focus, live regions, colour-blind map                |
 | `80-traps.js`                                   | booby traps module (`genTraps`, build, update)                                                           |
 | `85-themes.js`                                  | level themes: atmosphere tables, instancing helpers, level scan, shared prop builders                    |
 | `themes/decor0-mossy.js` ... `decor7-throne.js` | per-theme decor builders (one per labyrinth)                                                             |
@@ -105,6 +107,16 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 
 Other source files: `src/index.html` (markup), `src/styles.css` (all CSS), `src/main.js` (entry),
 `vite.config.js`, `tools/vite-plugin-game.js`.
+
+## Settings and accessibility
+
+Settings are stored in `localStorage['dungeon-deception-settings']`, separately from the save. Read them with
+`typeof getSetting === 'function' ? getSetting('key') : fallback`; change them with `setSetting(key, value)` (it
+validates, saves and notifies) and listen with `onSetting(key, fn)` (`'*'` for all keys). Keyboard handlers must
+compare `kcode(e)` (the remapped key, translated to its default code) instead of `e.code` for remappable actions.
+Functional text (prompts, failures, labels) goes through `plainText()` at the toast/hint/menu choke points; for
+new call sites use `say(archaicText, plainText)`. `src/a11y.css` holds the settings panel, reduced-motion (`body.rm`),
+high-contrast (`body.hc`) and text-scale (`--ts`, `body.tsz`) styles.
 
 ## Notes for contributors and agents
 

@@ -12,8 +12,13 @@ const BLOCK = [
 ];
 addEventListener('keydown', (e) => {
   const c = e.code;
-  if (BLOCK.includes(c)) e.preventDefault();
-  keys[c] = true;
+  // in the satchel and settings, Enter/Space/arrows keep their native meaning on focused controls
+  if (BLOCK.includes(c) && !(typeof uiKeyTarget === 'function' && uiKeyTarget())) e.preventDefault();
+  keys[kcode(e)] = true;
+  if (modal === 'sett') {
+    if (c === 'Escape' && !e.repeat) closeSettings();
+    return;
+  }
   if (modal === 'title' || modal === 'confirm') {
     if (!e.repeat) titleKey(c);
     return;
@@ -49,8 +54,9 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (!running || e.repeat) return;
-  if (c === 'ShiftLeft' || c === 'ShiftRight') pl.jumpQ = true;
-  else if ((c === 'Enter' || c === 'NumpadEnter') && focus) {
+  const g = kcode(e); // remapped keys arrive as their default code (03-settings.js)
+  if (g === 'ShiftLeft' || g === 'ShiftRight') pl.jumpQ = true;
+  else if ((g === 'Enter' || g === 'NumpadEnter') && focus) {
     initAudio();
     focus.act();
   } else if (/^Digit[1-6]$/.test(c)) {
@@ -60,14 +66,14 @@ addEventListener('keydown', (e) => {
       rebuildBar();
       toast(ATT[id].n + ' ready.');
     } else toast(`${ATT[id].n} is not yet learnt (level ${ATT[id].lv}).`);
-  } else if (c === 'KeyQ') P.techs.includes('parry') ? useTech('parry') : toast('Parry is learnt at level 2.');
-  else if (c === 'KeyE') P.techs.includes('mend') ? useTech('mend') : toast('Elven Mend is learnt at level 4.');
-  else if (c === 'KeyR') P.techs.includes('iron') ? useTech('iron') : toast('Iron Skin is learnt at level 6.');
-  else if (spellByKey(c)) {
+  } else if (g === 'KeyQ') P.techs.includes('parry') ? useTech('parry') : toast('Parry is learnt at level 2.');
+  else if (g === 'KeyE') P.techs.includes('mend') ? useTech('mend') : toast('Elven Mend is learnt at level 4.');
+  else if (g === 'KeyR') P.techs.includes('iron') ? useTech('iron') : toast('Iron Skin is learnt at level 6.');
+  else if (spellByKey(g)) {
     initAudio();
-    castSpell(spellByKey(c));
-  } else if (c === 'KeyT') toggleTorch();
-  else if (c === 'KeyP') drink();
+    castSpell(spellByKey(g));
+  } else if (g === 'KeyT') toggleTorch();
+  else if (g === 'KeyP') drink();
   else if (c === 'Escape') {
     mtab = 'combat';
     openModal('menu');
@@ -75,7 +81,7 @@ addEventListener('keydown', (e) => {
   }
 });
 addEventListener('keyup', (e) => {
-  keys[e.code] = false;
+  keys[kcode(e)] = false;
   if (e.key === 'Shift') {
     keys.ShiftLeft = keys.ShiftRight = false;
   }
@@ -141,6 +147,10 @@ $('joy').addEventListener('pointermove', (e) => {
 );
 const cv = renderer.domElement,
   SENS = 0.0024;
+// look sensitivity (0.5..2) and invert-Y from settings
+const lookSens = () => (typeof getSetting === 'function' ? getSetting('sens') : 1),
+  lookInv = () => (typeof getSetting === 'function' && getSetting('invertY') ? -1 : 1),
+  holdAtk = () => (typeof getSetting === 'function' ? getSetting('holdAttack') !== false : true);
 function reqLock(probe) {
   if (locked || lockFailed || document.body.classList.contains('touch') || !cv.requestPointerLock) return;
   lockProbe = !!probe;
@@ -189,8 +199,8 @@ addEventListener('mousemove', (e) => {
     return;
   }
   if (locked || lockFailed) {
-    pl.yaw -= (e.movementX || 0) * SENS;
-    camPitch = clamp(camPitch + (e.movementY || 0) * SENS * 0.8, -0.45, 0.6);
+    pl.yaw -= (e.movementX || 0) * SENS * lookSens();
+    camPitch = clamp(camPitch + (e.movementY || 0) * SENS * 0.8 * lookSens() * lookInv(), -0.45, 0.6);
   }
   if (lockFailed && !locked) {
     const w = innerWidth;
@@ -207,8 +217,8 @@ cv.addEventListener('mousedown', (e) => {
       reqLock(true);
       return;
     }
-    mouseHeld = true;
-    tryAttack(P.attack, false);
+    mouseHeld = holdAtk() ? true : !mouseHeld; // toggle mode: a click starts or stops attacking
+    if (mouseHeld) tryAttack(P.attack, false);
   }
 });
 let tdrag = null;
@@ -218,8 +228,8 @@ cv.addEventListener('pointerdown', (e) => {
 addEventListener('pointermove', (e) => {
   if (!tdrag || e.pointerId !== tdrag[0]) return;
   if (running && !modal) {
-    pl.yaw -= (e.clientX - tdrag[1]) * 0.006;
-    camPitch = clamp(camPitch + (e.clientY - tdrag[2]) * 0.004, -0.45, 0.6);
+    pl.yaw -= (e.clientX - tdrag[1]) * 0.006 * lookSens();
+    camPitch = clamp(camPitch + (e.clientY - tdrag[2]) * 0.004 * lookSens() * lookInv(), -0.45, 0.6);
   }
   tdrag[1] = e.clientX;
   tdrag[2] = e.clientY;
@@ -228,7 +238,7 @@ addEventListener('pointerup', (e) => {
   if (tdrag && e.pointerId === tdrag[0]) tdrag = null;
 });
 addEventListener('mouseup', (e) => {
-  if (e.button === 0) mouseHeld = false;
+  if (e.button === 0 && holdAtk()) mouseHeld = false;
 });
 addEventListener('mousedown', (e) => {
   if (e.button !== 2 || !running) return;
@@ -280,8 +290,10 @@ $('touch').addEventListener('pointerdown', (e) => {
   }
   if (modal || !running) return;
   if (t === 'atk') {
-    mouseHeld = true;
-    tryAttack(P.attack, false);
+    const hold = holdAtk();
+    mouseHeld = hold ? true : !mouseHeld;
+    if (mouseHeld) tryAttack(P.attack, false);
+    if (!hold) return;
     const up = () => {
       mouseHeld = false;
       b.removeEventListener('pointerup', up);

@@ -67,6 +67,7 @@ function openModal(id) {
       document.exitPointerLock();
     } catch (e) {}
   }
+  if (typeof a11yModal === 'function') a11yModal(id);
 }
 function closeModal() {
   MODALS.forEach((m) => ($(m).hidden = true));
@@ -78,12 +79,13 @@ function closeModal() {
     relock = false;
     reqLock(false);
   }
+  if (typeof a11yModal === 'function') a11yModal(null);
 }
 function toast(msg, cls) {
   const box = $('toasts');
   const d = document.createElement('div');
   d.className = 'toast ' + (cls || '');
-  d.textContent = msg;
+  d.textContent = typeof plainText === 'function' ? plainText(msg) : msg;
   box.appendChild(d);
   while (box.children.length > 4) box.firstChild.remove();
   setTimeout(() => d.remove(), 3800);
@@ -248,7 +250,11 @@ function renderMenu() {
   const W = WEAP[P.equip.weapon];
   $('mstats').textContent =
     `Level ${P.lvl} · ${Math.ceil(P.hp)}/${maxHp()} health · ${W.n} (${W.dmg} damage) · Armour ${armor()} · ${P.coins} gold`;
-  [...$('mtabs').children].forEach((b) => b.classList.toggle('on', b.dataset.a === 'tab:' + mtab));
+  if (typeof diffLabel === 'function') $('mstats').textContent += ' · ' + diffLabel();
+  [...$('mtabs').children].forEach((b) => {
+    b.classList.toggle('on', b.dataset.a === 'tab:' + mtab);
+    b.setAttribute('aria-selected', b.dataset.a === 'tab:' + mtab ? 'true' : 'false');
+  });
   let h = '';
   if (mtab === 'combat') {
     h =
@@ -290,8 +296,9 @@ function renderMenu() {
       `<h3>Torchlight</h3><button class="opt" data-a="torch"><span class="k">${P.torches}</span><span class="t"><b>${pl.torchLit ? 'Snuff out thy torch' : 'Kindle a torch'}</b><small>${pl.torchLit ? `Thy torch hath about ${Math.ceil(pl.fuel)}s of flame left.` : P.torches > 0 || pl.fuel > 0 ? 'Each torch burneth nigh on three minutes. Dark labyrinths are deadly without one.' : 'Thou carriest no torches. Take burning ones from the wall sconces with Enter.'}</small></span><em>${pl.torchLit ? 'Snuff' : 'Kindle'}</em></button>`;
   } else if (mtab === 'spells') h = spellsMenuHtml();
   else if (mtab === 'talents') h = talentsMenuHtml();
+  else if (mtab === 'settings' && typeof settingsHtml === 'function') h = settingsHtml('m');
   else h = gearMenuHtml();
-  $('mbody').innerHTML = h;
+  $('mbody').innerHTML = mtab !== 'settings' && typeof plainHtml === 'function' ? plainHtml(h) : h;
 }
 function menuAct(a) {
   const [k, v] = a.split(':');

@@ -10,7 +10,10 @@ function spawnMonster(kind, x, z, o) {
     kind === 'orc'
       ? ['Orc Grunt', 'Orc Ravager', 'Orc Brute', 'Orc Skullsplitter']
       : ['Goblin Sneak', 'Goblin Cutthroat', 'Goblin Scout', 'Goblin Shiv'];
-  const hp = isBoss ? bd.hp : kind === 'orc' ? 55 + li * 17 : 22 + li * 9;
+  const hp = Math.round(
+    (isBoss ? bd.hp : kind === 'orc' ? 55 + li * 17 : 22 + li * 9) *
+      (typeof diffMonHp === 'function' ? diffMonHp() : 1),
+  );
   const m = {
     kind,
     boss: isBoss,

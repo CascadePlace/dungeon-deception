@@ -143,7 +143,7 @@ function musBuild() {
   // bus: inp -> out (dry) + two cross-fed lowpassed delays (cheap reverb) -> out -> MG
   const o = (MUS.out = AC.createGain());
   o.gain.value = 0.0001;
-  o.connect(MG);
+  o.connect(MUSB || MG);
   const i = (MUS.inp = AC.createGain());
   i.connect(o);
   const wet = AC.createGain();
@@ -498,7 +498,7 @@ function musToggle() {
   } catch (e) {}
 }
 addEventListener('keydown', (e) => {
-  if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (kcode(e) !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   const a = document.activeElement;
   if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
   musToggle();
