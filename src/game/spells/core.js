@@ -250,11 +250,12 @@ function spellsHud(bf) {
     if (tb) tb.hidden = !has;
   }
   if (has) {
-    $('mpb').style.width = clamp(pl.mana / mm, 0, 1) * 100 + '%';
+    setW('mpb', pl.mana / mm);
     setTxt('mpt', Math.floor(pl.mana) + ' / ' + mm + ' mana');
   }
   for (const [s, id, d] of spellEls) {
-    s.firstChild.style.height = clamp((pl.scd[id] || 0) / (d.cd || 1), 0, 1) * 100 + '%';
+    const h = (Math.round(clamp((pl.scd[id] || 0) / (d.cd || 1), 0, 1) * 1000) / 10).toFixed(1) + '%';
+    if (s._h !== h) s.firstChild.style.height = s._h = h;
     const low = pl.mana < (d.mana || 0);
     if (s._low !== low) {
       s._low = low;

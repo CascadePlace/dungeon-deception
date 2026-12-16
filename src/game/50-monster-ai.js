@@ -61,14 +61,10 @@ function spawnMonster(kind, x, z, o) {
   };
   md.g.position.set(x, 0, z);
   world.add(md.g);
-  const hb = new THREE.Group(),
-    bg = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.04, 0.13),
-      new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.7, depthWrite: false }),
-    ),
-    fg = new THREE.PlaneGeometry(1, 0.08);
-  fg.translate(0.5, 0, 0);
-  const fgm = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xd83a2a, depthWrite: false }));
+  const H = HBAR.g ? HBAR : hbarInit(),
+    hb = new THREE.Group(),
+    bg = new THREE.Mesh(H.g, H.m);
+  const fgm = new THREE.Mesh(H.fg, H.fm);
   fgm.position.set(-0.5, 0, 0.002);
   hb.add(bg, fgm);
   hb.visible = false;
@@ -83,6 +79,16 @@ function spawnMonster(kind, x, z, o) {
   monsters.push(m);
   if (typeof enemySpawned === 'function') enemySpawned(m, o);
   return m;
+}
+// health bars: one geometry and material pair shared by every monster
+const HBAR = { g: null, m: null, fg: null, fm: null };
+function hbarInit() {
+  HBAR.g = new THREE.PlaneGeometry(1.04, 0.13);
+  HBAR.fg = new THREE.PlaneGeometry(1, 0.08).translate(0.5, 0, 0);
+  HBAR.g.userData.keep = HBAR.fg.userData.keep = 1;
+  HBAR.m = new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.7, depthWrite: false });
+  HBAR.fm = new THREE.MeshBasicMaterial({ color: 0xd83a2a, depthWrite: false });
+  return HBAR;
 }
 function detectR(m) {
   let r = m.kind === 'orc' ? 8.5 : 9.5;

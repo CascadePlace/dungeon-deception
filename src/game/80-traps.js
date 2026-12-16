@@ -365,8 +365,7 @@ function trapInit() {
     opacity: 0.5,
     depthWrite: false,
   });
-  T.light = new THREE.PointLight(0xff6a1a, 0, 11, 1.6);
-  scene.add(T.light);
+  T.light = vLight(0xff6a1a, 0, 11, 1.6, 4); // virtual light from the fixed pool (10-three-setup.js)
   T.lvMats = [];
   T.time = 0;
   T.told = {};
@@ -774,7 +773,11 @@ const TRAP_CAUSE = {
   flame: 'A flame trap',
 };
 function trapHurt(k, mult) {
-  const ok = hurtPlayer((8 + li * 3) * mult * (typeof trapDmgMul === 'function' ? trapDmgMul() : 1), null, TRAP_CAUSE[k] || 'A trap');
+  const ok = hurtPlayer(
+    (8 + li * 3) * mult * (typeof trapDmgMul === 'function' ? trapDmgMul() : 1),
+    null,
+    TRAP_CAUSE[k] || 'A trap',
+  );
   if (ok) trapTell(k);
   if (ok) stats.trapHits = (stats.trapHits || 0) + 1;
   return ok;

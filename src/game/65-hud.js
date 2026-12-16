@@ -34,12 +34,24 @@ function setHtml(id, v) {
     $(id).innerHTML = v;
   }
 }
+// per-frame HUD writes only touch the DOM when the value changed (style writes invalidate style even when equal)
+function setW(id, f, prop) {
+  const v = (Math.round(clamp(f, 0, 1) * 10000) / 100).toFixed(2) + '%',
+    k = id + (prop || 'width');
+  if (hudCache[k] !== v) {
+    hudCache[k] = v;
+    $(id).style[prop || 'width'] = v;
+  }
+}
+function setHid(el, v) {
+  if (el.hidden !== v) el.hidden = v; // others also show and hide these, so compare with the element itself
+}
 function updateHUD() {
   const mh = maxHp();
   setTxt('plv', 'Lv ' + P.lvl);
-  $('hpb').style.width = (P.hp / mh) * 100 + '%';
+  setW('hpb', P.hp / mh);
   setTxt('hpt', Math.ceil(P.hp) + ' / ' + mh);
-  $('xpb').style.width = (P.xp / xpNeed(P.lvl)) * 100 + '%';
+  setW('xpb', P.xp / xpNeed(P.lvl));
   setTxt('xpt', `XP ${Math.floor(P.xp)} / ${xpNeed(P.lvl)}`);
   setTxt('coins', P.coins);
   setTxt('pots', (P.potions.minor || 0) + (P.potions.greater || 0));
@@ -63,21 +75,23 @@ function updateHUD() {
       (typeof objGoalsHtml === 'function' ? objGoalsHtml() : ''),
   );
   const bb = boss && !boss.dead && boss.state === 'fight';
-  $('bossbar').hidden = !bb;
+  setHid($('bossbar'), !bb);
   if (bb) {
     setTxt('bossn', boss.name);
-    $('bossb').style.width = (boss.hp / boss.maxHp) * 100 + '%';
+    setW('bossb', boss.hp / boss.maxHp);
   }
-  barEls.forEach((s) => {
+  for (const s of barEls) {
     const id = s.dataset.id,
       t = s.dataset.t;
     let f;
     if (id) {
-      s.classList.toggle('on', P.attack === id);
+      const on = P.attack === id;
+      if (s._on !== on) s.classList.toggle('on', (s._on = on));
       f = (pl.cd[id] || 0) / attackCd(id);
     } else f = (pl.tcd[t] || 0) / TECH[t].cd;
-    s.firstChild.style.height = clamp(f, 0, 1) * 100 + '%';
-  });
+    const h = (Math.round(clamp(f, 0, 1) * 1000) / 10).toFixed(1) + '%';
+    if (s._h !== h) s.firstChild.style.height = s._h = h;
+  }
   const hint = $('hint');
   if (focus && !modal) {
     setHtml(
@@ -85,8 +99,8 @@ function updateHUD() {
       `<kbd>${isTouch() ? 'Use' : esc(keyOf('use', 'Enter'))}</kbd>` +
         esc(typeof plainText === 'function' ? plainText(focus.label(), true) : focus.label()),
     );
-    hint.hidden = false;
-  } else hint.hidden = true;
+    setHid(hint, false);
+  } else setHid(hint, true);
   let lore = '';
   const cx = tl(pl.pos.x),
     cz = tl(pl.pos.z);
@@ -101,8 +115,8 @@ function updateHUD() {
   if (!lore && map.portalActive && inBossRoom())
     lore = 'The portal at the chamber’s end shimmereth. Step within to make thine escape.';
   setTxt('lore', lore);
-  $('lore').hidden = !lore || !!modal;
-  $('lockhint').hidden = !!modal || locked || lockFailed || !!focus; // never on top of the Use prompt
+  setHid($('lore'), !lore || !!modal);
+  setHid($('lockhint'), !!modal || locked || lockFailed || !!focus); // never on top of the Use prompt
 }
 const mini = $('mini'),
   mctx = mini.getContext('2d');

@@ -1732,5 +1732,6 @@ function makeMonster(kind, boss) {
     mk(boss ? G.wpnBoss : G.wpnM, boss ? metal : metal, wpn);
     mk(G.wpnG, gear, wpn);
   }
+  rigidSkin(g); // one skinned draw call per material instead of one per part (36-perf.js)
   return { g, b, hip, legL, legR, armL, armR, head, wpn, skin, kneeL, kneeR, elbowL, elbowR };
 }

@@ -31,9 +31,8 @@ const SPB = {
   MR_MUL: 1.6,
 };
 const WORM = { c: null, sw: [], snd: null };
-/* one persistent light for the rift, added at load so no shader recompiles later */
-const WORML = new THREE.PointLight(0x9a5cff, 0, 11, 2);
-scene.add(WORML);
+/* the rift's light: a virtual light from the fixed pool (10-three-setup.js), so no shader recompiles */
+const WORML = vLight(0x9a5cff, 0, 11, 2, 7);
 const SPB_SND = {
   open: () => {
     noise(1.1, 0.4, 300, 1.2, 'bandpass', 2400);

@@ -6,8 +6,7 @@ function addHitStop(s) {
   hitStop = Math.max(hitStop, s);
 }
 const FX = { sparks: [], mats: {}, trail: null, tex: null };
-const hexL = new THREE.PointLight(0x6aff3c, 0, 8, 2);
-scene.add(hexL);
+const hexL = vLight(0x6aff3c, 0, 8, 2, 6); // virtual light from the fixed pool (10-three-setup.js)
 function fxTex() {
   if (FX.tex) return FX.tex;
   const c = document.createElement('canvas');
@@ -22,28 +21,40 @@ function fxTex() {
   FX.tex = new THREE.CanvasTexture(c);
   return FX.tex;
 }
-function fxMat(col, blood) {
-  const k = col + (blood ? 'b' : '');
-  return (
-    FX.mats[k] ||
-    (FX.mats[k] = new THREE.SpriteMaterial({
-      map: fxTex(),
-      color: col,
-      blending: blood ? THREE.NormalBlending : THREE.AdditiveBlending,
-      transparent: true,
-      depthWrite: false,
-      fog: false,
-      opacity: blood ? 0.9 : 1,
-    }))
-  );
+// Sparks and blood drops: two pooled THREE.Points (additive sparks, normally blended blood), one draw call each,
+// drawn like the old one-sprite-per-particle version (same texture, colour, world size, tone mapping, no fog).
+const SPARK_N = 384;
+function sparkPool(blood) {
+  const g = new THREE.BufferGeometry(),
+    pos = new Float32Array(SPARK_N * 3),
+    col = new Float32Array(SPARK_N * 3),
+    sz = new Float32Array(SPARK_N);
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('aSize', new THREE.BufferAttribute(sz, 1).setUsage(THREE.DynamicDrawUsage));
+  g.setDrawRange(0, 0);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: fxTex() }, uScale: FIREU.uScale, uOp: { value: blood ? 0.9 : 1 } },
+    vertexShader:
+      'attribute float aSize;attribute vec3 color;varying vec3 vC;uniform float uScale;void main(){vC=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*uScale/max(.05,-mv.z);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:
+      'uniform sampler2D map;uniform float uOp;varying vec3 vC;void main(){vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vC*t.rgb,t.a*uOp);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}',
+    blending: blood ? THREE.NormalBlending : THREE.AdditiveBlending,
+    transparent: true,
+    depthWrite: false,
+  });
+  const p = new THREE.Points(g, mat);
+  p.frustumCulled = false;
+  scene.add(p);
+  return { p, pos, col, sz, a: [] };
 }
+const SPK = [null, null]; // [sparks, blood], made on first use
+const _spC = new THREE.Color();
 function spawnSparks(x, y, z, n, col, spd, blood, dir) {
+  const S = SPK[blood ? 1 : 0] || (SPK[blood ? 1 : 0] = sparkPool(blood));
+  _spC.set(col);
   for (let i = 0; i < n; i++) {
-    const s = new THREE.Sprite(fxMat(col, blood)),
-      sz = blood ? 0.06 + Math.random() * 0.06 : 0.04 + Math.random() * 0.06;
-    s.scale.set(sz, sz, 1);
-    s.position.set(x, y, z);
-    scene.add(s);
+    const sz = blood ? 0.06 + Math.random() * 0.06 : 0.04 + Math.random() * 0.06;
     const a = Math.random() * PI * 2,
       u = Math.random() * 2 - 1,
       r = Math.sqrt(1 - u * u),
@@ -54,16 +65,55 @@ function spawnSparks(x, y, z, n, col, spd, blood, dir) {
       vx += dir[0] * spd * 0.7;
       vz += dir[1] * spd * 0.7;
     }
-    FX.sparks.push({
-      s,
+    const life = (blood ? 0.45 : 0.25) + Math.random() * 0.3;
+    if (S.a.length >= SPARK_N) S.a.shift(); // full: the oldest goes
+    S.a.push({
+      x,
+      y,
+      z,
       sz,
       vx,
       vy: Math.abs(u) * v * 0.8 + (blood ? 0.8 : 1.4),
       vz,
       t: 0,
-      life: (blood ? 0.45 : 0.25) + Math.random() * 0.3,
-      blood,
+      life,
+      r: _spC.r,
+      g: _spC.g,
+      b: _spC.b,
     });
+  }
+}
+function updateSparks(dt) {
+  FIREU.uScale.value = renderer.domElement.height / (2 * Math.tan((camera.fov * PI) / 360));
+  for (let b = 0; b < 2; b++) {
+    const S = SPK[b];
+    if (!S) continue;
+    const A = S.a,
+      grav = b ? 11 : 7;
+    let n = 0;
+    for (let i = 0; i < A.length; i++) {
+      const p = A[i];
+      p.t += dt;
+      p.vy -= grav * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.z += p.vz * dt;
+      const k = 1 - p.t / p.life;
+      if (k <= 0 || p.y < floorAt(p.x, p.z)) continue;
+      A[n] = p;
+      S.pos[n * 3] = p.x;
+      S.pos[n * 3 + 1] = p.y;
+      S.pos[n * 3 + 2] = p.z;
+      S.col[n * 3] = p.r;
+      S.col[n * 3 + 1] = p.g;
+      S.col[n * 3 + 2] = p.b;
+      S.sz[n] = p.sz * (0.35 + 0.65 * k);
+      n++;
+    }
+    A.length = n;
+    const g = S.p.geometry;
+    g.setDrawRange(0, n);
+    g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = g.attributes.aSize.needsUpdate = true;
   }
 }
 const TRAIL_N = 12,
@@ -130,22 +180,7 @@ function updateTrail() {
 }
 function updateFx(dt) {
   spellsUpdate(dt);
-  for (let i = FX.sparks.length - 1; i >= 0; i--) {
-    const p = FX.sparks[i],
-      s = p.s;
-    p.t += dt;
-    p.vy -= (p.blood ? 11 : 7) * dt;
-    s.position.x += p.vx * dt;
-    s.position.y += p.vy * dt;
-    s.position.z += p.vz * dt;
-    const k = 1 - p.t / p.life;
-    if (k <= 0 || s.position.y < floorAt(s.position.x, s.position.z)) {
-      scene.remove(s);
-      FX.sparks.splice(i, 1);
-      continue;
-    }
-    s.scale.setScalar(p.sz * (0.35 + 0.65 * k));
-  }
+  updateSparks(dt);
   updateTrail();
   updateHex(dt);
   updateKnives(dt);

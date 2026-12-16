@@ -433,9 +433,8 @@ function themeTex() {
 function themeInitLights() {
   if (themeLights) return themeLights;
   themeLights = [0, 1].map(() => {
-    const l = new THREE.PointLight(0xff8040, 0, 8, 1.6);
+    const l = vLight(0xff8040, 0, 8, 1.6, 3); // virtual light from the fixed pool (10-three-setup.js)
     l.userData = { src: null, want: null, k: 0 };
-    scene.add(l);
     return l;
   });
   return themeLights;

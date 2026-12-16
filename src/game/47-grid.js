@@ -74,32 +74,47 @@ function los(ax, az, bx2, bz, r) {
   }
   return true;
 }
+// breadth-first search buffers, reused across calls (a stamp per search marks the visited tiles, so nothing is cleared)
+const NS = { prev: null, mark: null, q: null, gen: 0 };
 function nextStep(sx, sy, tx, ty) {
   if (sx === tx && sy === ty) return null;
   const GW = map.GW,
-    N = GW * map.GH,
-    prev = new Int32Array(N).fill(-1),
+    N = GW * map.GH;
+  if (!NS.prev || NS.prev.length !== N) {
+    NS.prev = new Int32Array(N);
+    NS.mark = new Uint32Array(N);
+    NS.q = new Int32Array(N);
+    NS.gen = 0;
+  }
+  const prev = NS.prev,
+    mark = NS.mark,
+    q = NS.q,
+    gen = ++NS.gen,
     s = sy * GW + sx,
     t = ty * GW + tx;
+  if (s < 0 || s >= N || t < 0 || t >= N) return null;
   prev[s] = s;
-  const q = [s];
-  for (let h = 0; h < q.length; h++) {
+  mark[s] = gen;
+  let qn = 1;
+  q[0] = s;
+  for (let h = 0; h < qn; h++) {
     const c = q[h];
     if (c === t) break;
     const cx = c % GW,
       cy = (c - cx) / GW;
-    for (const [a, b] of DIRS) {
-      const nx = cx + a,
-        ny = cy + b;
+    for (let d = 0; d < 4; d++) {
+      const nx = cx + DIRS[d][0],
+        ny = cy + DIRS[d][1];
       if (solid(nx, ny)) continue;
       const n = ny * GW + nx;
-      if (prev[n] < 0) {
+      if (mark[n] !== gen) {
+        mark[n] = gen;
         prev[n] = c;
-        q.push(n);
+        q[qn++] = n;
       }
     }
   }
-  if (prev[t] < 0) return null;
+  if (mark[t] !== gen) return null;
   let c = t;
   while (prev[c] !== s) c = prev[c];
   return [c % GW, Math.floor(c / GW)];

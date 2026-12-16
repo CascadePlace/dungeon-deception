@@ -18,6 +18,20 @@ function cloneRig(md) {
     out = {};
   for (const k in md) if (md[k] && md[k].isObject3D) out[k] = map.get(md[k]);
   out.g = g;
+  const sks = new Map(); // rigidSkin rigs: point the clone at its own groups, one skeleton per rig as in the source
+  for (const o of b)
+    if (o.isSkinnedMesh) {
+      const s = o.skeleton;
+      if (!sks.has(s))
+        sks.set(
+          s,
+          new THREE.Skeleton(
+            s.bones.map((x) => map.get(x)),
+            s.boneInverses,
+          ),
+        );
+      o.bind(sks.get(s), o.bindMatrix);
+    }
   const skin = exOwn(md.skin.clone());
   b.forEach((o) => {
     if (o.isMesh && o.material === md.skin) o.material = skin;

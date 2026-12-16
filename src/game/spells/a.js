@@ -13,9 +13,8 @@ const SPA = {
   LB_STUN: 1.1,
   LB_STUN_BOSS: 0.45,
 };
-/* one persistent light for the nova, added at load so no shader recompiles later */
-const SPA_LT = new THREE.PointLight(0xffe2a8, 0, 16, 2);
-scene.add(SPA_LT);
+/* the nova's light: a virtual light from the fixed pool (10-three-setup.js), so no shader recompiles */
+const SPA_LT = vLight(0xffe2a8, 0, 16, 2, 10);
 const SPA_SND = {
   wardUp: () => {
     tone(220, 0.9, 'sine', 0.12, 660);

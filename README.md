@@ -43,7 +43,8 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
   files. `npm test` checks this.
 - Do not add `import`/`export` to fragments. `three` is available as `THREE`.
 - A test-only hook, `window.__DD_TEST__` (`startLevel`, `renderer`, `setSeed`, `getState`, `hurtPlayer`,
-  `pauseGame`, `openLoot`, `openEncounter`, `perf`, `getWorld`, `getMonsters`, and `econ` for the merchant, puzzles and objectives, `guide`; `openEncounter` always shows the card), exists only when the URL
+  `pauseGame`, `openLoot`, `openEncounter`, `perf`, `getWorld`, `getMonsters`, `cam` (the camera), `perfApi` (light pool,
+  culling, sparks, spell and hex triggers for measuring), and `econ` for the merchant, puzzles and objectives, `guide`; `openEncounter` always shows the card), exists only when the URL
   contains `?test`.
 - Keys: Esc pauses (opens the satchel menu); losing the pointer lock, window blur and hiding the tab also pause.
   P drinks a health potion and does **not** pause, because one key cannot do both. H or F1 opens the Controls tab; F flees
@@ -62,13 +63,14 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `04-meta-data.js`                               | pure: Elven Memory: `ACH` (27 achievements), `metaValidate`, `metaApply` (counters, shards, unlocks), `PERKS`, `LORE`, `STORY`, `codexCatalog` |
 | `03-settings.js`                                | settings store (`getSetting`/`setSetting`/`onSetting`), validation and migration, key remap (`kcode`), difficulty, plain speech |
 | `05-audio.js`                                   | WebAudio init, `tone`/`noise`, `SFX`                                                                     |
-| `10-three-setup.js`                             | renderer, scene, camera, lights pool                                                                     |
+| `10-three-setup.js`                             | renderer, scene, camera, the fixed light pool (`vLight`, `lightReq`, `lightsFlush`)                      |
 | `12-textures.js`                                | canvas textures, `LOOK` registry + `lookOf`, default brick/floor/ceiling textures, sprites               |
 | `15-model-helpers.js`                           | material/mesh helpers, shared geometries, particle fire                                                  |
 | `20-elf.js`                                     | the player elf model (`makeElf`)                                                                         |
 | `25-monster-models.js`                          | goblin/orc sculpted models (`mon_geo`, `makeMonster`)                                                    |
 | `30-skeleton-weapons.js`                        | skeleton corpses and weapon models (`makeSkeleton`, `makeWeapon`)                                        |
 | `35-player.js`                                  | wall LOD, adaptive resolution, player state (`P`, `pl`, `newPlayer`), `applyLook`                        |
+| `36-perf.js`                                    | fog/wall culling (`cullTick`), `mergeStatic`, `rigidSkin`, level texture cache (`lookTextures`), `perfWarm` |
 | `40-mapgen.js`                                  | `buildMap(def, seed)`: maze, secrets, puzzles, items, monsters, stairs                                   |
 | `41-deception-gen.js`                           | deception layer: mimics, illusory walls (tile 4), cursed tablets, liar logic                             |
 | `42-loot.js`                                    | loot rolls, item labels                                                                                  |
@@ -219,5 +221,14 @@ With `?test`, `window.__DD_TEST__.voice` exposes `queue()`, `last()`, `say`, `st
   `index.html`.
 - The smoke test checks that `renderer.info` geometry and texture counts stay bounded. If you add per-level
   GPU resources, dispose of them in `clearWorld` or mark them `userData.keep`.
+- **Lights**: never add a `THREE.PointLight` (or any light) to the scene: a new light makes every lit material
+  recompile. Ask the fixed pool instead: `const L = vLight(color, intensity, distance, decay, prio)` once at load
+  (it has the same `position`/`color`/`intensity`/`distance` fields), or `lightReq(prio, x, y, z, color, intensity,
+  distance)` every frame for short effects. `lightsFlush` hands the `LIGHT_N` real lights to the best requests by
+  priority (1 sconces .. 10 spell flashes) and distance to the player.
+- **Draw calls**: build static multi-part props from plain meshes and call `mergeStatic(group, [parts that move])`
+  at the end of the builder (one draw call per material); posable models built from groups use `rigidSkin(group)`.
+  Direct children of `world` are culled when they are past the fog or behind walls (`cullTick` switches their
+  `layers`, never `.visible`); a child holding fog-free materials is kept out to 36 units.
 - `tests/baseline/*.json` holds the smoke numbers from before and after the split (seed 424242), for
   reference.

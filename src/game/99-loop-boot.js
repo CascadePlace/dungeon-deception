@@ -33,6 +33,8 @@ function frame(now) {
     updateAmbient(dt, t);
     updateLights(t);
     if (!(typeof photoCam === 'function' && photoCam())) updateCamera(dt, t);
+    lightsFlush(dt, pl.pos.x, pl.pos.z, scene.fog ? scene.fog.far : 60);
+    cullTick();
     if (running) {
       updateHUD();
       if (++miniN % 3 === 0) drawMini();
@@ -81,6 +83,7 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
   window.__DD_TEST__ = {
     startLevel,
     renderer,
+    cam: camera,
     setSeed: (s) => {
       runSeed = s >>> 0;
     },
@@ -108,6 +111,7 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
     econ: typeof econTestApi === 'function' ? econTestApi() : null,
     guide: typeof guideTestApi === 'function' ? guideTestApi() : null,
     meta: typeof metaTestApi === 'function' ? metaTestApi() : null,
+    perfApi: typeof perfTestApi === 'function' ? perfTestApi() : null,
   };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready((d) => safeBoot(d || hot.data || {}));

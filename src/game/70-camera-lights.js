@@ -3,18 +3,36 @@ const camPos = new THREE.Vector3(),
   camLook = new THREE.Vector3();
 let camInit = false;
 // over-the-shoulder framing: the camera sits off the elf's left shoulder so the elf and the spear (right hand) stand to
-// the right of the screen centre; tall portrait screens pull back and widen the view so the elf fills less of it
-const CAMV = { fov: 62, fade: 1, mats: new Map(), faded: false };
+// the right of the screen centre. Tall portrait screens pull back and up, widen the view and look further ahead, so
+// the elf takes about a fifth of the screen height with the corridor ahead in view. The FOV setting is the base.
+const CAMV = { fov: 62, fade: 1, mats: new Map(), faded: false, best: 1 };
 function camFrame() {
   const a = camera.aspect,
     port = clamp((1 - a) / 0.55, 0, 1); // 0 on landscape, 1 on a phone held upright
   return {
-    side: lerp(-0.95, -0.35, port),
-    dist: lerp(4.4, 5.2, port),
-    up: lerp(1.15, 1.8, port),
-    fov: (typeof getSetting === 'function' ? getSetting('fov') : 62) + lerp(0, 8, port),
-    drop: lerp(0, 0.7, port),
+    side: lerp(-0.95, -0.3, port),
+    dist: lerp(4.4, 6.6, port),
+    up: lerp(1.15, 2.2, port), // (the ceiling caps the camera at WH - 0.25 anyway)
+    fov: (typeof getSetting === 'function' ? getSetting('fov') : 62) + lerp(0, 10, port),
+    drop: lerp(0, 0.8, port),
+    ahead: lerp(3, 4.6, port),
+    rise: lerp(0.9, 1.5, port), // how much higher the camera goes when walls pull it in (looks down over the elf)
   };
+}
+// how far (0..1) the camera can go from the head (hx,hz) toward (dx,dz) before a wall gets within 0.22 of it
+function camFree(hx, hz, dx, dz) {
+  for (let s = 0.025; s <= 1.0001; s += 0.025) {
+    const x = hx + (dx - hx) * s,
+      z = hz + (dz - hz) * s;
+    if (
+      solidAt(x + 0.22, z + 0.22) ||
+      solidAt(x - 0.22, z - 0.22) ||
+      solidAt(x + 0.22, z - 0.22) ||
+      solidAt(x - 0.22, z + 0.22)
+    )
+      return Math.max(0.1, s - 0.04);
+  }
+  return 1;
 }
 function updateCamera(dt, t) {
   const CF0 = camFrame();
@@ -28,34 +46,39 @@ function updateCamera(dt, t) {
     fz = Math.cos(yaw);
   const rx = -fz,
     rz = fx,
-    side = CF0.side,
     hx = pl.pos.x,
     hy = pl.pos.y + 1.55,
     hz = pl.pos.z,
-    dist = CF0.dist,
+    dist = CF0.dist;
+  // collision: if the shoulder offset is what hits the wall, slide toward the centre line before pulling in
+  let side = CF0.side,
     dx = hx - fx * dist + rx * side,
     dz = hz - fz * dist + rz * side,
-    dy = hy + CF0.up + camPitch * 1.4;
-  let best = 1;
-  for (let s = 0.05; s <= 1.0001; s += 0.05) {
-    const x = hx + (dx - hx) * s,
-      z = hz + (dz - hz) * s;
-    if (
-      solidAt(x + 0.22, z + 0.22) ||
-      solidAt(x - 0.22, z - 0.22) ||
-      solidAt(x + 0.22, z - 0.22) ||
-      solidAt(x - 0.22, z + 0.22)
-    ) {
-      best = Math.max(0.1, s - 0.08);
-      break;
+    want = camFree(hx, hz, dx, dz);
+  for (const k of [0.5, 0]) {
+    if (want >= 0.999) break;
+    const sx = hx - fx * dist + rx * side * k,
+      sz = hz - fz * dist + rz * side * k,
+      b = camFree(hx, hz, sx, sz);
+    if (b > want + 0.05) {
+      want = b;
+      side = CF0.side * k;
+      dx = sx;
+      dz = sz;
     }
   }
+  // pull in at once when a wall comes between (the position smoothing below softens it), ease back out slowly so
+  // passing pillars and doorways does not pump the camera in and out
+  if (!camInit || want < CAMV.best) CAMV.best = want;
+  else CAMV.best += (want - CAMV.best) * (1 - Math.exp(-dt * 2.5));
+  const best = CAMV.best,
+    dy = hy + CF0.up + camPitch * 1.4;
   const tx = hx + (dx - hx) * best,
     tz = hz + (dz - hz) * best,
-    ty = Math.min(WH - 0.25, hy + (dy - hy) * best + (1 - best) * 0.9);
-  const lx = hx + fx * 3 + rx * side * 0.6,
+    ty = Math.min(WH - 0.25, hy + (dy - hy) * best + (1 - best) * CF0.rise);
+  const lx = hx + fx * CF0.ahead + rx * side * 0.6,
     ly = hy - 0.35 - CF0.drop - (1 - best) * 0.4 - camPitch * 3,
-    lz = hz + fz * 3 + rz * side * 0.6;
+    lz = hz + fz * CF0.ahead + rz * side * 0.6;
   if (!camInit) {
     camPos.set(tx, ty, tz);
     camLook.set(lx, ly, lz);
@@ -79,8 +102,9 @@ function updateCamera(dt, t) {
     camera.position.z += (Math.random() - 0.5) * a;
   }
   camera.lookAt(camLook);
-  elf.g.visible = best > 0.25;
-  elfFade(dt, best);
+  const near = (best * dist) / 4.4; // how far out the camera is, in landscape terms (portrait sits further back)
+  elf.g.visible = near > 0.25;
+  elfFade(dt, near);
   fillL.position.set(lerp(camPos.x, hx, 0.45), hy + 0.3, lerp(camPos.z, hz, 0.45));
   fillL.intensity = def.dark ? (pl.torchLit ? 0.9 : 0.12) : 0.6;
 }
