@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dungeon Deception</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<div id="loading" class="cz">Kindling the torches…<small id="ldmsg">Summoning the dungeon</small></div>
+<div id="vign"></div>
+<div id="hurt"></div>
+<div id="pops"></div>
+
+<div id="hud" hidden>
+  <div id="stats" class="plate hud">
+    <div class="who"><span class="cz">Elf Ranger</span><span id="plv" class="cz">Lv 1</span></div>
+    <div class="bar"><i id="hpb"></i><span id="hpt">100 / 100</span></div>
+    <div class="bar mp" id="mpw" hidden><i id="mpb"></i><span id="mpt"></span></div>
+    <div class="bar xp"><i id="xpb"></i></div>
+    <div class="row"><span>Gold <b id="coins">0</b></span><span>Potions <b id="pots">0</b></span><span>Torches <b id="tch">0</b></span></div>
+    <div id="buffs"></div>
+  </div>
+  <div id="obj" class="plate hud">
+    <div id="lvname" class="cz"></div>
+    <canvas id="mini" width="176" height="176"></canvas>
+    <div id="goals"></div>
+  </div>
+  <div id="bossbar" class="hud" hidden><div id="bossn" class="cz"></div><div class="bar"><i id="bossb"></i></div></div>
+  <div id="lockhint" class="hud plate" hidden><kbd>Click</kbd>the dungeon to steer with thy mouse</div>
+  <div id="lore" class="hud plate" hidden></div>
+  <div id="hint" class="hud plate" hidden></div>
+  <div id="abar" class="hud"></div>
+  <div id="toasts" class="hud"></div>
+</div>
+<div id="banner" hidden><small id="bn1" class="cz"></small><h1 id="bn2"></h1><p id="bn3"></p></div>
+
+<div id="title" class="modal" hidden>
+  <div class="card title-card">
+    <h1>Dungeon<br>Deception</h1>
+    <p class="lede">Thou art an elf bearing naught but a wooden spear, cast into a labyrinth that lieth. Solve its riddles, uncover its hidden chambers, break the seals upon the iron gate, and slay the warden of every maze to descend ever deeper.</p>
+    <div class="btns"><button id="bnew" class="btn ember">Enter the dungeon, if thou darest</button><button id="bcont" class="btn" hidden>Continue</button></div>
+    <table class="keys">
+      <tr><td>Mouse</td><td>Look about and turn. Click the dungeon to capture the mouse; Esc setteth the cursor free</td></tr>
+      <tr><td>Arrow keys</td><td>Up and Down go forth and back, Left and Right step aside</td></tr>
+      <tr><td>Shift</td><td>Leap (o’er shockwaves)</td></tr>
+      <tr><td>Left click</td><td>Strike with thy chosen attack (hold to keep smiting)</td></tr>
+      <tr><td>Right click</td><td>Thy satchel: attacks, defence, potions, weapons and loot</td></tr>
+      <tr><td>Enter</td><td>Plunder, take up, pull levers, press bricks, read altars</td></tr>
+      <tr class="x"><td>1–6 · Q E R</td><td>Swift keys: choose an attack · parry, mend, iron skin</td></tr>
+      <tr class="x"><td>T · P · M</td><td>Kindle or snuff a torch · quaff a health potion · silence or summon the minstrels</td></tr>
+      <tr class="x"><td>Z X C V</td><td>Cast thy spells: forcefield, light, wormhole, mirror (learnt as thou growest)</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="enc" class="modal" hidden>
+  <div class="card enc">
+    <small class="cz" id="ek">A creature draweth nigh</small>
+    <h2 id="en"></h2>
+    <p id="ed" class="sub"></p>
+    <div class="threat"><span>Peril</span><b id="et"></b></div>
+    <div class="btns"><button id="eb" class="btn ember"><kbd>Enter</kbd>Do battle</button><button id="ef" class="btn"><kbd>F</kbd><span id="efl">Flee</span></button></div>
+  </div>
+</div>
+
+<div id="menu" class="modal" hidden>
+  <div class="card wide">
+    <div class="mhead"><h2>Satchel &amp; Skills</h2><button class="btn sm" data-a="close">Close</button></div>
+    <p id="mstats" class="sub"></p>
+    <div class="tabs" id="mtabs"><button data-a="tab:combat">Attacks</button><button data-a="tab:defense">Defence</button><button data-a="tab:potions">Potions</button><button data-a="tab:gear">Weapons &amp; Loot</button><button data-a="tab:spells">Spells</button></div>
+    <div id="mbody"></div>
+    <p class="sub">Right-click or Esc to close. The dungeon holdeth its breath whilst this lieth open.</p>
+  </div>
+</div>
+
+<div id="loot" class="modal" hidden>
+  <div class="card"><h2 id="lt"></h2><ul id="ll" class="loot"></ul>
+    <div class="btns"><button id="lta" class="btn ember"><kbd>Enter</kbd>Take it all</button><button id="ltx" class="btn">Leave it be</button></div></div>
+</div>
+
+<div id="puz" class="modal" hidden>
+  <div class="card"><h2 id="pzt"></h2><p id="pzq"></p><div id="pzb"></div><p id="pzs" class="sub"></p>
+    <div class="btns"><button id="pzx" class="btn sm">Step back (Esc)</button></div></div>
+</div>
+
+<div id="endc" class="modal" hidden>
+  <div class="card"><h2 id="endt"></h2><div id="endb"></div><div class="btns"><button id="endbtn" class="btn ember"></button></div></div>
+</div>
+
+<div id="touch" hidden>
+  <div class="joy" id="joy" role="application" aria-label="Movement joystick"><div class="joyk" id="joyk"></div></div>
+  <div class="tact"><button data-t="use">Enter</button><button data-t="menu">Menu</button><button data-t="jump">Jump</button><button data-t="atk">Attack</button><button data-t="spell" hidden>Spell</button></div>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+
+</html>
