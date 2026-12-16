@@ -25,12 +25,14 @@ addEventListener('keydown', (e) => {
   }
   if (modal === 'enc') {
     if (e.repeat) return;
+    if ((c === 'Enter' || c === 'NumpadEnter' || c === 'Space') && modalKeyNav('enc', c)) return;
     if (c === 'Enter' || c === 'NumpadEnter' || c === 'KeyB') chooseBattle();
     else if (c === 'KeyF') chooseFlee();
     return;
   }
   if (modal === 'loot') {
     if (e.repeat) return;
+    if (modalKeyNav('loot', c)) return;
     if (c === 'Enter' || c === 'NumpadEnter') takeAll();
     else if (c === 'Escape') leaveLoot();
     return;
@@ -39,6 +41,7 @@ addEventListener('keydown', (e) => {
     if (puzCtx && puzCtx.key && !e.repeat && puzCtx.key(c)) return;
     if (/^Digit[1-9]$/.test(c) && puzCtx && puzCtx.pick) puzCtx.pick(+c.slice(5) - 1);
     else if (c === 'Escape') closeModal();
+    else if (!e.repeat) modalKeyNav('puz', c);
     return;
   }
   if (modal === 'menu') {
@@ -46,11 +49,12 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (modal === 'shop') {
-    if (!e.repeat && typeof shopKey === 'function') shopKey(c);
+    if (!e.repeat && !modalKeyNav('shop', c) && typeof shopKey === 'function') shopKey(c);
     return;
   }
   if (modal === 'endc') {
-    if ((c === 'Enter' || c === 'NumpadEnter') && !e.repeat) $('endbtn').click();
+    if (e.repeat || modalKeyNav('endc', c)) return;
+    if (c === 'Enter' || c === 'NumpadEnter') $('endbtn').click();
     return;
   }
   if (!running || e.repeat) return;

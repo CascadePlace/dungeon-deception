@@ -202,7 +202,14 @@ function mimicPay(m) {
   const x = m.mon.x,
     z = m.mon.z;
   addGroundItem({ k: 'coins', a: Math.round((18 + Math.random() * 16) * (1 + li * 0.35)) }, x + 0.6, z);
+  mimicHoard(m, x, z);
+  toast('The mimic is slain. Its gullet spilleth gold.', 'gold');
+}
+// the slain mimic's hoard (also rebuilt by a checkpoint)
+function mimicHoard(m, x, z) {
   const loot = m.s.loot;
+  m.hx = x;
+  m.hz = z;
   addI({
     x,
     z,
@@ -210,11 +217,11 @@ function mimicPay(m) {
     label: () => 'Search the mimic’s hoard',
     act() {
       this.off = true;
+      m.hd = true;
       if (m.kind === 'bones') m.s.looted = true;
       openLoot('The mimic’s swallowed hoard', loot);
     },
   });
-  toast('The mimic is slain. Its gullet spilleth gold.', 'gold');
 }
 function mimicTick(m, dt, t, px, pz) {
   if (m.sprung) {

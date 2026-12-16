@@ -16,11 +16,17 @@ function rebuildBar() {
     tc
       .map(
         (id) =>
-          `<div class="slot tech" data-t="${id}"><i></i><span class="k">${TECH[id].key}</span><span class="n">${TECH[id].n}</span></div>`,
+          `<div class="slot tech" data-t="${id}"><i></i><span class="k">${esc(techKeyLbl(id))}</span><span class="n">${TECH[id].n}</span></div>`,
       )
       .join('');
   barEls = [...el.children];
   spellsBar(el);
+}
+// the key a technique is bound to now (Q/E/R by default; remappable in Settings)
+function techKeyLbl(id) {
+  const t = TECH[id];
+  if (!t) return '';
+  return typeof boundKeyLabel === 'function' ? boundKeyLabel('Key' + t.key, t.key) : t.key;
 }
 function setTxt(id, v) {
   if (hudCache[id] !== v) {
@@ -114,7 +120,7 @@ function updateHUD() {
         : 'Darkness… seek a torch: the burning wall sconces (Enter), or the pockets of the dead.';
   if (!lore && map.portalActive && inBossRoom())
     lore = 'The portal at the chamber’s end shimmereth. Step within to make thine escape.';
-  setTxt('lore', lore);
+  setTxt('lore', typeof plainText === 'function' ? plainText(lore) : lore);
   setHid($('lore'), !lore || !!modal);
   setHid($('lockhint'), !!modal || locked || lockFailed || !!focus); // never on top of the Use prompt
 }
@@ -135,11 +141,14 @@ function drawMini() {
     for (let x = cx - rad; x <= cx + rad; x++) if (x >= 0 && y >= 0 && x < GW && y < GH) seen[y * GW + x] = 1;
   mctx.fillStyle = '#000';
   mctx.fillRect(0, 0, n, n);
+  // illusory walls already walked through show as passages
+  const ill = typeof DD !== 'undefined' && DD.ills && DD.ills.length ? DD.ills.filter((r) => r.found) : null,
+    illSet = ill && ill.length ? new Set(ill.map((r) => r.s.door[1] * GW + r.s.door[0])) : null;
   for (let y = 0; y < GH; y++)
     for (let x = 0; x < GW; x++) {
       const i = y * GW + x;
       if (!seen[i]) continue;
-      const v = map.g[i];
+      const v = illSet && illSet.has(i) ? 0 : map.g[i];
       mctx.fillStyle =
         v === 0
           ? map.ramps.has(i)

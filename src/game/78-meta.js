@@ -95,8 +95,11 @@ const curseOn = (k) => {
   const r = runOf();
   return !!r && r.curses.includes(k);
 };
+const ngpOf = () => (runOf() && runOf().ngp) || 0;
+// monster health and damage multiplier for New Game+ (50-monster-ai.js)
+const ngpK = () => ngpScale(ngpOf());
 function curseK(kind) {
-  if (kind === 'mimic') return curseOn('bite') ? 2 : 1;
+  if (kind === 'mimic') return (curseOn('bite') ? 2 : 1) * ngpMimicK(ngpOf());
   if (kind === 'traps') return curseOn('traps') ? 2 : 1;
   return 1;
 }
@@ -143,7 +146,7 @@ function runBadgeText() {
   if (r.mode === 'seed') b.push('Seed ' + (r.seedText || runSeed));
   if (r.iron) b.push('Ironman');
   if (r.curses.length) b.push('Cursed ×' + curseMult(r.curses));
-  if (r.ngp) b.push('NG+' + r.ngp);
+  if (r.ngp) b.push('New Game+ ' + r.ngp + ' (foes +' + Math.round((ngpScale(r.ngp) - 1) * 100) + '%)');
   return b.join(' · ');
 }
 function runBadge() {
@@ -333,6 +336,7 @@ function runStartHook(p, mode, o) {
   if (p.run.mode === 'daily') p.run.day = o.day || dayKey();
   if (o.seedText) p.run.seedText = o.seedText;
   p.run.ngp = o.ngp || 0;
+  const forced = ngpCurse(p.run.ngp, runSeed); // New Game+ always carries one curse
   if (p.run.mode !== 'daily') {
     const iron = $('tiron');
     p.run.iron = !!(iron && iron.checked);
@@ -342,6 +346,8 @@ function runStartHook(p, mode, o) {
       p.run.asked = true;
       previewOf = null; // curses change the map (mimics, traps): never reuse the title backdrop level
     }
+    if (forced && !p.run.curses.includes(forced)) p.run.curses = cleanCurses(p.run.curses.concat(forced));
+    if (p.run.ngp) previewOf = null;
   }
   if (p.run.perks.includes('potion')) p.potions.minor++;
   if (p.run.perks.includes('torch')) p.torches++;
@@ -358,6 +364,15 @@ function startRun(seed, mode, o) {
   pl.torchLit = false;
   closeModal();
   startLevel(0);
+  const r = P.run;
+  if (r.ngp) {
+    const c = ngpCurse(r.ngp, runSeed);
+    toast(
+      `New Game+ ${r.ngp}: monsters have ${Math.round((ngpScale(r.ngp) - 1) * 100)}% more health and damage, mimics are more common` +
+        (c ? `, and the curse “${CURSES[c].n}” is on.` : '.'),
+      'bad',
+    );
+  }
 }
 // the Daily Descent keeps its own save slot, so it never overwrites the normal save
 const saveSlotKey = () => {
@@ -378,9 +393,7 @@ function startDaily() {
   if (s) {
     initAudio();
     closeModal();
-    applySave(s);
-    startLevel(s.li);
-    if (s.cp && typeof cpRestore === 'function') cpRestore(s.cp);
+    resumeSave(s);
     return;
   }
   const k = dayKey();
@@ -396,8 +409,9 @@ function ascendGate(n) {
     'The Endless Depths',
     'Below the eighth labyrinth the stair goeth on for ever. Take on curses for a higher score, or descend as thou art.',
     (list) => {
-      r.curses = list;
-      emitGame('ascend', { n: list.length });
+      const forced = ngpCurse(r.ngp, runSeed);
+      r.curses = forced && !list.includes(forced) ? cleanCurses(list.concat(forced)) : list;
+      emitGame('ascend', { n: r.curses.length });
       closeModal();
       startLevel(n);
     },

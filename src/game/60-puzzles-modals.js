@@ -258,6 +258,7 @@ function completeLevel() {
   endAction = 'next';
   if (typeof endExtra === 'function') endExtra();
   if (typeof metaLevelDone === 'function') metaLevelDone(); // achievements, Daily best, story (78-meta.js)
+  if (typeof cpLevelDone === 'function') cpLevelDone(); // Continue now lands at the pedlar (74-checkpoints.js)
   openModal('endc');
 }
 function renderMenu() {
@@ -296,7 +297,7 @@ function renderMenu() {
           const t = TECH[id],
             has = P.techs.includes(id),
             cd = pl.tcd[id] || 0;
-          return `<button class="opt" ${has && cd <= 0 ? `data-a="tech:${id}"` : 'disabled'}><span class="k">${t.key}</span><span class="t"><b>${t.n}</b><small>${has ? t.desc + (cd > 0 ? ` Ready in ${Math.ceil(cd)}s.` : '') : 'Learnt at level ' + t.lv + '.'}</small></span>${has && cd <= 0 ? '<em>Use</em>' : ''}</button>`;
+          return `<button class="opt" ${has && cd <= 0 ? `data-a="tech:${id}"` : 'disabled'}><span class="k">${esc(techKeyLbl(id))}</span><span class="t"><b>${t.n}</b><small>${has ? t.desc + (cd > 0 ? ` Ready in ${Math.ceil(cd)}s.` : '') : 'Learnt at level ' + t.lv + '.'}</small></span>${has && cd <= 0 ? '<em>Use</em>' : ''}</button>`;
         })
         .join('');
   } else if (mtab === 'potions') {
@@ -368,7 +369,15 @@ $('pzb').addEventListener('click', (e) => {
   if (!puzCtx) return;
   const b = e.target.closest('[data-i],[data-p],[data-s],[data-x]');
   if (!b) return;
-  const d = b.dataset;
+  const d = b.dataset,
+    // keep keyboard focus on the same control when the puzzle redraws itself
+    sel = ['i', 'p', 's', 'x'].filter((k) => d[k] != null).map((k) => `[data-${k}="${d[k]}"]`)[0];
+  setTimeout(() => {
+    const box = $('pzb');
+    if (modal !== 'puz' || box.contains(document.activeElement)) return;
+    const f = (sel && box.querySelector(`button${sel}:not(:disabled)`)) || box.querySelector('button:not(:disabled)');
+    if (f) f.focus({ preventScroll: true });
+  }, 0);
   if (d.i != null) {
     if (puzCtx.pick) puzCtx.pick(+d.i);
   } else if (d.p != null) {

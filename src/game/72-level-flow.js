@@ -52,6 +52,7 @@ function startLevel(i, preview) {
   rebuildBar();
   if (preview) return;
   running = true;
+  if (typeof cpNext !== 'undefined') cpNext = null;
   save();
   $('hud').hidden = false;
   const b = $('banner');
@@ -67,12 +68,15 @@ function startLevel(i, preview) {
       : `${map.puzzles.length} seals to kindle, secret chambers to find, and ${def.boss.n} awaiting thee at the end.`;
   const th = typeof trapHint === 'function' ? trapHint() : '';
   if (th) $('bn3').textContent += ' ' + th;
+  if (typeof keyText === 'function') $('bn3').textContent = keyText($('bn3').textContent);
   void b.offsetWidth;
   b.hidden = false;
   clearTimeout(startLevel.bt);
   startLevel.bt = setTimeout(() => (b.hidden = true), 5600);
 }
 function saveData() {
+  if (typeof cpNext !== 'undefined' && cpNext)
+    return { v: SAVE_V, li: cpNext.li, P: cpNext.P, seed: runSeed, cp: null, shop: 1 };
   return levelStartP ? { v: SAVE_V, li, P: levelStartP, seed: runSeed, cp: cpCur } : null;
 }
 function save() {

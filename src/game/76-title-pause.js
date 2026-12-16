@@ -8,12 +8,16 @@ function setTitleSave(s) {
     n = $('bnew');
   if (!n.dataset.label) n.dataset.label = n.textContent;
   c.hidden = !titleSave;
-  if (titleSave) c.textContent = 'Continue: ' + levelDef(titleSave.li).n + (titleSave.cp ? ' (checkpoint)' : '');
+  if (titleSave)
+    c.textContent = titleSave.shop
+      ? 'Continue: the pedlar, then ' + levelDef(titleSave.li).n
+      : 'Continue: ' + levelDef(titleSave.li).n + (titleSave.cp ? ' (checkpoint)' : '');
   n.textContent = titleSave ? 'New game' : n.dataset.label;
   c.classList.toggle('ember', !!titleSave);
   n.classList.toggle('ember', !titleSave);
 }
-const modalButtons = (id) => [...$(id).querySelectorAll('button')].filter((b) => !b.hidden && !b.disabled);
+const modalButtons = (id) =>
+  [...$(id).querySelectorAll('button,input[type=checkbox]')].filter((b) => !b.hidden && !b.disabled && b.offsetParent);
 function focusTitle() {
   const b = modal === 'confirm' ? $('cfn') : titleSave ? $('bcont') : $('bnew');
   try {
@@ -25,7 +29,8 @@ function titleKey(c) {
   const bs = modalButtons(modal),
     i = bs.indexOf(document.activeElement);
   if (c === 'Enter' || c === 'NumpadEnter' || c === 'Space') {
-    if (i >= 0) bs[i].click();
+    if (i >= 0)
+      bs[i].click(); // a focused checkbox (Ironman) toggles
     else {
       focusTitle();
       document.activeElement && document.activeElement.click();
@@ -35,6 +40,31 @@ function titleKey(c) {
     const d = c === 'ArrowLeft' || c === 'ArrowUp' ? -1 : 1;
     bs[(i < 0 ? 0 : i + d + bs.length) % bs.length].focus({ preventScroll: true });
   }
+}
+// any card: Enter/Space press the focused button (the game blocks their default action), arrows move between buttons.
+// Returns true when it handled the key.
+function modalKeyNav(id, c) {
+  const box = $(id),
+    a = document.activeElement;
+  if (!box) return false;
+  const inBox = a && a !== box && box.contains(a);
+  if (c === 'Enter' || c === 'NumpadEnter' || c === 'Space') {
+    if (inBox && a.matches('button,input[type=checkbox]') && !a.disabled) {
+      a.click();
+      return true;
+    }
+    return false;
+  }
+  if (!/^Arrow/.test(c)) return false;
+  if (inBox && a.matches('input[type=text],input[type=range],select,textarea')) return false;
+  const bs = [...box.querySelectorAll('button,input[type=checkbox]')].filter(
+    (b) => !b.disabled && !b.hidden && b.offsetParent,
+  );
+  if (!bs.length) return false;
+  const i = bs.indexOf(a),
+    d = c === 'ArrowLeft' || c === 'ArrowUp' ? -1 : 1;
+  bs[(i < 0 ? 0 : i + d + bs.length) % bs.length].focus({ preventScroll: true });
+  return true;
 }
 function askNewGame() {
   if (!readSave()) return newGame();
@@ -64,9 +94,7 @@ function continueGame() {
   const s = readSave(); // same validated path as boot
   closeModal();
   if (!s) return newGame();
-  applySave(s);
-  startLevel(s.li);
-  if (s.cp && typeof cpRestore === 'function') cpRestore(s.cp); // resume mid-level
+  resumeSave(s); // the pedlar, a checkpoint or the level start (74-checkpoints.js)
 }
 $('bnew').onclick = askNewGame;
 $('bcont').onclick = continueGame;

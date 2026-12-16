@@ -7,11 +7,13 @@ const PEG_KEYS = ['KeyA', 'KeyB', 'KeyC', 'KeyD', 'KeyE'],
 function altarLabel(pz) {
   if (pz.type === 'mirrors') return 'Study the mirror altar';
   if (pz.type === 'scale') return 'Approach the scale of judgement';
+  if (pz.type === 'plates') return 'Study the vault of pressure plates';
   return 'Lay hands upon the rune altar';
 }
 function openAltar(pz) {
   if (pz.type === 'mirrors' && pz.mir) openMirrors(pz);
   else if (pz.type === 'scale' && pz.scale) openScale(pz);
+  else if (pz.type === 'plates' && pz.plates) openPlates(pz);
   else openRunes(pz);
 }
 // a puzzle failure: hurts, unless puzzle assist is on
@@ -619,5 +621,135 @@ function openScale(pz) {
     pick(i) {
       this.piece(i);
     },
+  };
+}
+
+/* ---- pressure plates: a small vault seen from above (rules and solver in 44-puzzle-gen.js). Every plate needs weight
+   at once: push the crate, lure the caged goblin (it steps toward you after each move), drop your coin pouch. ---- */
+function openPlates(pz) {
+  const PL = pz.plates,
+    plates = plateCells(PL),
+    hist = [];
+  let st = platesStart(PL),
+    fin = false,
+    stuck = false;
+  $('pzt').textContent = 'The vault of pressure plates';
+  $('pzq').textContent =
+    'Every plate must carry weight at the same time. Push the crate, lure the caged goblin (it steps toward you after each move), or drop your coin pouch. Elves tread too lightly to press a plate.';
+  const box = $('pzb');
+  box.className = 'plP';
+  const has = (i) =>
+    i === st.e ? 'elf' : st.c.includes(i) ? 'crate' : i === st.g ? 'gob' : i === st.p && st.p >= 0 ? 'pouch' : '';
+  const NAME = { elf: 'You', crate: 'Crate', gob: 'Goblin', pouch: 'Coin pouch' },
+    GLY = { elf: '', crate: '', gob: 'G', pouch: '$' };
+  const draw = () => {
+    let cells = '';
+    PL.grid.forEach((row, y) =>
+      [...row].forEach((ch, x) => {
+        const i = y * PL.w + x,
+          k = has(i),
+          pl = ch === 'o',
+          on = pl && k && k !== 'elf';
+        cells += `<div class="plc${ch === '#' ? ' wall' : ''}${pl ? ' plate' : ''}${on ? ' down' : ''}">${
+          k ? `<span class="pl-${k}">${GLY[k]}</span>` : ''
+        }${st.p === i && k === 'elf' ? '<span class="pl-pouch sm">$</span>' : ''}</div>`;
+      }),
+    );
+    const n = platesPressed(PL, st);
+    box.innerHTML =
+      `<div class="plgrid" style="--plw:${PL.w}" role="img" aria-label="${esc(describe())}">${cells}</div>` +
+      `<div class="plside"><div class="plpad" role="group" aria-label="Move">` +
+      `<button class="btn sm" data-x="U" aria-label="Move up">Up</button><button class="btn sm" data-x="L" aria-label="Move left">Left</button><button class="btn sm" data-x="D" aria-label="Move down">Down</button><button class="btn sm" data-x="R" aria-label="Move right">Right</button></div>` +
+      `<div class="plact"><button class="btn sm" data-x="P" ${st.p === -1 && !fin ? '' : 'disabled'}>Drop pouch</button><button class="btn sm" data-x="undo" ${hist.length && !fin ? '' : 'disabled'}>Undo</button><button class="btn sm" data-x="reset" ${hist.length && !fin ? '' : 'disabled'}>Reset</button></div>` +
+      `<p class="plkey"><span class="pl-elf"></span> you <span class="pl-crate"></span> crate <span class="pl-gob">G</span> goblin <span class="pl-pouch">$</span> pouch <i class="plate-k"></i> plate</p>` +
+      `<p class="plcount" aria-live="polite">Plates pressed: <b>${n} of ${plates.length}</b>. Moves: ${hist.length}.</p></div>`;
+  };
+  function describe() {
+    const xy = (i) => `row ${Math.floor(i / PL.w)}, column ${i % PL.w}`;
+    const parts = [`You at ${xy(st.e)}`];
+    st.c.forEach((c) => parts.push(`crate at ${xy(c)}`));
+    if (st.g >= 0) parts.push(`goblin at ${xy(st.g)}`);
+    if (st.p >= 0) parts.push(`pouch at ${xy(st.p)}`);
+    parts.push('plates at ' + plates.map(xy).join('; '));
+    return parts.join('. ') + '.';
+  }
+  const refocus = (x) => {
+    const b = box.querySelector(`[data-x="${x}"]`);
+    if (b && !b.disabled) b.focus({ preventScroll: true });
+  };
+  const status = () => {
+    if (stuck) pzStatus('Stuck: the plates can no longer all be pressed from here. Undo or reset.');
+    else
+      pzStatus(
+        isTouch()
+          ? 'Tap Up, Down, Left and Right to move and push. Drop the pouch on a plate.'
+          : `Arrow keys or ${keyOf('forward', 'KeyW')} ${keyOf('left', 'KeyA')} ${keyOf('back', 'KeyS')} ${keyOf('right', 'KeyD')} to move and push. P drops the pouch, U undoes, R resets.`,
+      );
+  };
+  const tok = ++puzToken;
+  openModal('puz');
+  pzWide(true);
+  draw();
+  status();
+  const act = (mv) => {
+    if (fin) return;
+    if (mv === 'undo' || mv === 'reset') {
+      if (!hist.length) return;
+      st = mv === 'undo' ? hist.pop() : hist[0];
+      if (mv === 'reset') hist.length = 0;
+      stuck = false;
+      SFX.pick();
+      draw();
+      status();
+      return refocus(mv === 'undo' && hist.length ? 'undo' : 'U');
+    }
+    const n = platesStep(PL, st, mv);
+    if (!n) {
+      pzStatus(mv === 'P' ? 'You have no pouch to drop.' : 'That way is blocked.');
+      return;
+    }
+    const pushed = n.c.join() !== st.c.join();
+    hist.push(st);
+    st = n;
+    if (pushed || mv === 'P') SFX.lever();
+    if (platesSolved(PL, st)) {
+      fin = true;
+      draw();
+      SFX.solve();
+      pzStatus('Every plate sinks at once. Somewhere a seal kindles!');
+      setTimeout(() => {
+        if (tok !== puzToken) return;
+        closeModal();
+        solvePuzzle(pz);
+      }, 900);
+      return;
+    }
+    // a crate in a corner or a dropped pouch can make it unsolvable: say so (small vault, so a quick search)
+    stuck = (pushed || mv === 'P') && solvePlates(PL, st, 40000) == null;
+    draw();
+    status();
+    refocus(mv);
+  };
+  puzCtx = {
+    extra: act,
+    key(c) {
+      const k = typeof kcodeOf === 'function' ? kcodeOf(c) : c,
+        mv = {
+          ArrowUp: 'U',
+          ArrowDown: 'D',
+          ArrowLeft: 'L',
+          ArrowRight: 'R',
+          KeyW: 'U',
+          KeyS: 'D',
+          KeyA: 'L',
+          KeyD: 'R',
+        }[/^Arrow/.test(c) ? c : k];
+      if (mv) return (act(mv), true);
+      if (c === 'KeyP') return (act('P'), true);
+      if (c === 'KeyU' || c === 'Backspace') return (act('undo'), true);
+      if (c === 'KeyR') return (act('reset'), true);
+      return false;
+    },
+    state: () => st,
   };
 }

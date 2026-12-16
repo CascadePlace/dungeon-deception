@@ -709,6 +709,29 @@ function enemyHurt(m, dmg, crit, heavy) {
   }
   return dmg;
 }
+// spell and turned-foe damage (Wormhole, Mirror Curse; spells/b.js hurtMonsterBy): the boss ward, Krell's illusions,
+// armoured elites and the shieldbearer's shield apply too. a: the monster striking, or null for the Wormhole's maw.
+function enemySpellHurt(m, dmg, a) {
+  if (typeof bossHurt === 'function' && (m.boss || m.twin)) {
+    dmg = bossHurt(m, dmg, false, false);
+    if (dmg == null) return null;
+  }
+  if (m.elite === 'armoured') dmg *= 0.6;
+  if (m.type === 'shield' && !(m.guardT > 0)) {
+    // a foe striking the front of the shield is blocked like the player is; the maw tears at it from every side,
+    // but the braced shield still takes half
+    const front = a && !(m.stunT > 0) && Math.abs(angDiff(Math.atan2(a.x - m.x, a.z - m.z), m.yaw)) < 1.05;
+    if (front || !a) {
+      dmg *= front ? 0.15 : 0.5;
+      const now = performance.now();
+      if (!(m.blkPop > now)) {
+        m.blkPop = now + 700;
+        popup('Blocked', m.x, floorAt(m.x, m.z) + 1.5 * m.sc + 0.4, m.z, '');
+      }
+    }
+  }
+  return dmg;
+}
 function enemyCheatDeath(m, fell) {
   if (typeof bossCheatDeath === 'function' && (m.boss || m.twin)) return bossCheatDeath(m, fell);
   return false;

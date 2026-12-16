@@ -110,14 +110,46 @@ function validateCheckpoint(cp) {
     },
     seen: typeof cp.seen === 'string' && /^[01]*$/.test(cp.seen) ? cp.seen : '',
   };
+  if (isObj(cp.dd)) out.dd = validateCpExtra(cp.dd);
   return out;
+}
+// mimics, coffer lids, objective counters, trap tips (added after v3 shipped: optional, so older checkpoints still load)
+function validateCpExtra(dd) {
+  const st = {};
+  if (isObj(dd.st))
+    for (const k of ['playT', 'potions', 'trapHits', 'wardenParries', 'torchT'])
+      if (isNum(dd.st[k]) && dd.st[k] >= 0) st[k] = dd.st[k];
+  return {
+    st,
+    mim: Array.isArray(dd.mim)
+      ? dd.mim
+          .filter((r) => isObj(r) && (r.h === 'sec' || r.h === 'sk') && isInt0(r.i))
+          .map((r) => ({
+            h: r.h,
+            i: r.i,
+            sp: r.sp === true,
+            rv: r.rv === true,
+            pd: r.pd === true,
+            hd: r.hd === true,
+            x: isNum(r.x) ? r.x : null,
+            z: isNum(r.z) ? r.z : null,
+          }))
+      : [],
+    cof: intList(dd.cof),
+    told: Array.isArray(dd.told) ? dd.told.filter((k) => typeof k === 'string' && /^\w{1,24}$/.test(k)) : [],
+  };
 }
 // returns a clean { v, li, P, seed, cp } or null when the data is not a usable save
 function validateSave(raw, rand) {
   const s = migrateSave(raw);
   if (!s || !s.P || typeof s.P !== 'object' || Array.isArray(s.P)) return null;
   const seed = isNum(s.seed) ? s.seed >>> 0 : ((rand || Math.random)() * 1e9) >>> 0;
-  return { v: SAVE_V, li: isInt0(s.li) ? s.li : 0, P: validatePlayer(s.P), seed, cp: validateCheckpoint(s.cp) };
+  const out = { v: SAVE_V, li: isInt0(s.li) ? s.li : 0, P: validatePlayer(s.P), seed, cp: validateCheckpoint(s.cp) };
+  if (s.shop === 1 || s.shop === true) {
+    out.shop = 1; // saved at the end of the level before: Continue opens the pedlar, then this level
+    out.cp = null;
+  }
+  return out;
 }
 function readSave() {
   try {

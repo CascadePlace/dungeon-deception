@@ -9,19 +9,21 @@ MODALS.push('metam');
   d.innerHTML =
     '<div class="card wide" role="dialog" aria-labelledby="metah"><div class="mhead"><h2 id="metah"></h2><button type="button" class="btn sm" id="metax">Back</button></div><div id="metab"></div><p class="sub">Esc to go back.</p></div>';
   document.body.appendChild(d);
-  const card = document.querySelector('#title .title-card'),
-    btns = document.querySelector('#title .btns');
-  if (card && btns) {
-    const row = document.createElement('div');
-    row.className = 'btns metarow';
-    row.innerHTML =
-      '<button type="button" class="btn" id="bdaily">Daily Descent</button><button type="button" class="btn sm" id="bseed">Enter seed</button><button type="button" class="btn sm" id="blegacy">Legacy</button><button type="button" class="btn sm" id="bach">Achievements &amp; Codex</button>';
-    btns.after(row);
-    const opt = document.createElement('div');
-    opt.className = 'metaopt';
-    opt.innerHTML =
-      '<label class="ironl"><input type="checkbox" id="tiron"> Ironman: one life. Death wipes the run (for New game and seeded runs).</label><p id="tdaily" class="sub"></p>';
-    row.after(opt);
+  // title: Daily Descent joins the main actions (before Settings); the rest go in the "More ways to play" group
+  const prim = document.querySelector('#title .tprim'),
+    sec = $('tsub');
+  if (prim && sec) {
+    prim.insertAdjacentHTML('beforeend', '<button type="button" class="btn" id="bdaily">Daily Descent</button>');
+    const bs = $('bset');
+    if (bs) prim.appendChild(bs); // Settings last
+    $('bkeys').insertAdjacentHTML(
+      'beforebegin',
+      '<button type="button" class="btn sm" id="bseed">Enter seed</button><button type="button" class="btn sm" id="blegacy">Legacy</button><button type="button" class="btn sm" id="bach">Achievements &amp; Codex</button>',
+    );
+    sec.insertAdjacentHTML(
+      'afterend',
+      '<label class="ironl"><input type="checkbox" id="tiron"> <span><b>Ironman</b>: one life. Death ends the run (New game and seeded runs).</span></label><p id="tdaily" class="sub"></p>',
+    );
   }
   const tabs = $('mtabs');
   if (tabs)

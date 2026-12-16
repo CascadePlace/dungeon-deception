@@ -32,6 +32,10 @@ const G = loadFragments(
       'seedParam',
       'seedLink',
       'toRoman',
+      'ngpScale',
+      'ngpMimicK',
+      'ngpCurse',
+      'NGP_CURSES',
       'CURSES',
       'curseMult',
       'cleanCurses',
@@ -264,11 +268,11 @@ describe('achievements', () => {
     expect(G.metaApply(m, 'depth', { li: 12 })).toEqual(['endless5']);
     expect(G.metaApply(m, 'depth', { li: 17 })).toEqual(['endless10']);
     expect(G.metaApply(m, 'depth', { li: 4, iron: true })).toEqual(['iron5']);
-    ['levers', 'runes', 'riddle', 'relics', 'mosaic', 'gears', 'mirrors'].forEach((t) =>
+    ['levers', 'runes', 'riddle', 'relics', 'mosaic', 'gears', 'mirrors', 'scale'].forEach((t) =>
       G.metaApply(m, 'solve', { type: t }),
     );
     expect(m.ach.puzzles).toBeUndefined();
-    expect(G.metaApply(m, 'solve', { type: 'scale' })).toEqual(['puzzles']);
+    expect(G.metaApply(m, 'solve', { type: 'plates' })).toEqual(['puzzles']);
     expect(G.metaApply(m, 'finish', { diff: 'hard' })).toEqual(expect.arrayContaining(['hard', 'normal']));
     expect(G.metaApply(m, 'finish', { diff: 'story' })).toEqual(['story']);
     expect(G.metaApply(m, 'daily', { streak: 3 })).toEqual(['daily3']);
@@ -293,7 +297,7 @@ describe('legacy, codex and lore', () => {
   it('codex catalogue covers enemies, elites, wardens, traps, puzzles, relics, mosaics, riddles, lore', () => {
     const cat = G.codexCatalog();
     const secs = Object.fromEntries(cat.map((s) => [s.sec, s.list.length]));
-    expect(secs).toMatchObject({ boss: 8, trap: 7, deception: 3, puzzle: 8, relic: 4, lore: 16 });
+    expect(secs).toMatchObject({ boss: 8, trap: 7, deception: 3, puzzle: 9, relic: 4, lore: 16 });
     expect(secs.enemy).toBeGreaterThanOrEqual(6);
     expect(secs.elite).toBe(4);
     for (const s of cat) for (const e of s.list) expect(typeof e.n).toBe('string');
@@ -315,5 +319,21 @@ describe('legacy, codex and lore', () => {
     expect(G.trueEndReady(m)).toBe(false);
     ['sun', 'moon', 'star', 'ember'].forEach((r) => G.codexMark(m, 'relic', r));
     expect(G.trueEndReady(m)).toBe(true);
+  });
+});
+
+describe('New Game+', () => {
+  it('+20% monster health and damage per cycle, capped at +100%', () => {
+    expect(G.ngpScale(0)).toBe(1);
+    expect(G.ngpScale(1)).toBeCloseTo(1.2);
+    expect(G.ngpScale(3)).toBeCloseTo(1.6);
+    expect(G.ngpScale(9)).toBeCloseTo(2);
+  });
+  it('more mimics and one forced curse, chosen by the run seed', () => {
+    expect(G.ngpMimicK(0)).toBe(1);
+    expect(G.ngpMimicK(2)).toBeGreaterThan(1);
+    expect(G.ngpCurse(0, 5)).toBeNull();
+    for (const s of [0, 1, 2, 3, 77, 4294967295]) expect(G.NGP_CURSES).toContain(G.ngpCurse(1, s));
+    expect(G.ngpCurse(2, 12345)).toBe(G.ngpCurse(1, 12345));
   });
 });

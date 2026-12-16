@@ -175,7 +175,9 @@ addEventListener('keydown', (e) => {
 });
 /* ---- HUD chips: stance (always) and combo ---- */
 function combatHud(bf) {
-  bf.push(`<span class="stance">${STANCE[P.stance].n.replace(' stance', '')}<kbd>Tab</kbd></span>`);
+  bf.push(
+    `<span class="stance">${STANCE[P.stance].n.replace(' stance', '')}<kbd>${esc(typeof keyOf === 'function' ? keyOf('stance', 'Tab') : 'Tab')}</kbd></span>`,
+  );
   if (CMB.c.n > 0) bf.push(`<span class="combo">Combo x${CMB.c.n} +${Math.round(CMB.c.n * COMBO_STEP * 100)}%</span>`);
   if (GC.active && modal !== 'loot') gcRestore();
 }
