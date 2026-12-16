@@ -1,6 +1,7 @@
 [
  "00-util.js",
  "01-data.js",
+ "02-enemy-data.js",
  "05-audio.js",
  "10-three-setup.js",
  "12-textures.js",
@@ -14,6 +15,8 @@
  "45-world.js",
  "47-grid.js",
  "50-monster-ai.js",
+ "51-enemies.js",
+ "52-bosses.js",
  "55-combat-fx.js",
  "56-flame-torch.js",
  "58-player-combat.js",

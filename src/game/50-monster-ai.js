@@ -4,7 +4,7 @@ function spawnMonster(kind, x, z, o) {
     bd = o.boss,
     base = kind === 'orc' ? 1.3 : 0.9;
   const sc = isBoss ? Math.min(2.35, base * bd.sc) : base * (o.summon ? 0.9 : 1) * (1 + (R() - 0.5) * 0.12);
-  const md = makeMonster(kind, isBoss);
+  const md = makeMonster(kind, isBoss || !!o.bossLook);
   md.g.scale.setScalar(sc);
   const names =
     kind === 'orc'
@@ -78,11 +78,13 @@ function spawnMonster(kind, x, z, o) {
   world.add(al);
   m.alert = al;
   monsters.push(m);
+  if (typeof enemySpawned === 'function') enemySpawned(m, o);
   return m;
 }
 function detectR(m) {
   let r = m.kind === 'orc' ? 8.5 : 9.5;
   if (def.dark) r *= pl.torchLit ? 1.15 : 0.55;
+  if (m.xt && typeof enemyDetectR === 'function') r = enemyDetectR(m, r);
   return r;
 }
 function allowed(m, x, y) {
@@ -145,6 +147,7 @@ function wander(m, dt) {
 }
 function startWind(m) {
   m.atkN++;
+  if (m.xt && typeof enemyWind === 'function' && enemyWind(m)) return;
   if (m.hexBonus) {
     m.move = 'swing';
     m.windT = m.windMax = 0.55;
@@ -175,6 +178,10 @@ function startWind(m) {
   m.windT = m.windMax = m.boss ? 0.7 : m.kind === 'orc' ? 0.75 : 0.5;
 }
 function strike(m, d) {
+  if (m.xt && typeof enemyStrike === 'function' && enemyStrike(m, d)) {
+    m.move = '';
+    return;
+  }
   if (m.move === 'swing') {
     m.swingT = 0.25;
     m.lungeT = 0.16;
@@ -183,7 +190,7 @@ function strike(m, d) {
     m.hexBonus = false;
     if (d <= m.range + 0.65) {
       const a = Math.abs(angDiff(Math.atan2(pl.pos.x - m.x, pl.pos.z - m.z), m.yaw));
-      if (a < 1.3) hurtPlayer(m.dmg * bonus, m);
+      if (a < 1.3 && hurtPlayer(m.dmg * bonus, m) && m.vamp) enemyVamp(m, m.dmg * bonus);
     }
     m.cdT = (m.boss ? 1.0 : m.kind === 'orc' ? 1.5 : 1.15) + Math.random() * 0.5;
   } else if (m.move === 'hex') {
@@ -224,7 +231,10 @@ function strike(m, d) {
           break;
         }
       }
-      const s = spawnMonster('goblin', sx, sz, { summon: true });
+      const s = spawnMonster('goblin', sx, sz, {
+        summon: true,
+        type: typeof summonTypeFor === 'function' ? summonTypeFor(li, Math.random) : undefined,
+      });
       s.hb.visible = true;
       m.summoned++;
     }
@@ -235,6 +245,7 @@ function strike(m, d) {
 function updateMonsters(dt) {
   const px = pl.pos.x,
     pz = pl.pos.z;
+  if (typeof enemyFrame === 'function') enemyFrame(dt);
   for (const m of monsters) {
     if (m.swT != null) continue;
     if (m.fallT != null && !m.dead) {
@@ -317,10 +328,12 @@ function updateMonsters(dt) {
     const dx = px - m.x,
       dz = pz - m.z,
       d = Math.hypot(dx, dz);
-    let moving = 0;
+    let moving = 0,
+      xr = -1;
     if (m.guard) guardTick(m, d);
     if (m.burnT > 0) moving = burnFlee(m, dx, dz, d, dt);
     else if (m.wormT > 0 || m.bwT > 0 || m.foe) moving = spellBAI(m, dt);
+    else if (m.xt && (xr = enemyAI(m, dt, dx, dz, d)) >= 0) moving = xr;
     else if (m.state === 'wander' || m.state === 'confused') {
       moving = wander(m, dt);
       if (m.state === 'confused') {
@@ -492,8 +505,13 @@ function animMonster(m, dt, moving) {
     m.alert.visible = true;
     m.alert.position.set(m.x, fy + 1.5 * m.sc + 0.8, m.z);
   } else m.alert.visible = false;
+  if (m.xt) enemyPostAnim(m, dt, moving);
 }
 function hurtMonster(m, dmg, crit, heavy) {
+  if (m.xt && typeof enemyHurt === 'function') {
+    dmg = enemyHurt(m, dmg, crit, heavy);
+    if (dmg == null) return;
+  }
   m.hp -= dmg;
   m.flashT = 0.13;
   m.hurtT = 3;
@@ -520,6 +538,7 @@ function hurtMonster(m, dmg, crit, heavy) {
   if (m.hp <= 0) killMonster(m);
 }
 function killMonster(m, fell) {
+  if (m.xt && typeof enemyCheatDeath === 'function' && enemyCheatDeath(m, fell)) return;
   if (m.fireG) douse(m, true);
   m.dead = true;
   m.state = 'dead';
@@ -552,7 +571,8 @@ function killMonster(m, fell) {
       addGroundItem({ k: 'coins', a: Math.round((3 + Math.random() * 9) * (1 + li * 0.3)) }, m.x, m.z);
     else if (Math.random() < 0.25) addGroundItem({ k: 'potion', id: 'minor', a: 1 }, m.x, m.z);
   }
-  gainXp(m.summon ? 6 : xp);
+  if (m.xt && typeof enemyKilled === 'function') enemyKilled(m, fell);
+  gainXp(Math.round((m.summon ? 6 : xp) * (m.xpMul == null ? 1 : m.xpMul)));
 }
 function spawnWave(x, z, maxR, dmg, color) {
   const mesh = new THREE.Mesh(

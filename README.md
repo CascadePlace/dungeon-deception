@@ -51,6 +51,7 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `00-util.js`                                    | `$`, `esc`, constants (`TILE`, `WH`...), math helpers, `mulberry` PRNG, `R`/`ri`/`pick`/`shuffle`        |
 | `01-data.js`                                    | data tables: `WEAP`, `GEAR`, `ATT`, `STANCE`, `TECH`, `LV` + `levelDef`, riddles, runes, relics, mosaics |
+| `02-enemy-data.js`                              | enemy data (pure): `ETYPE`, `ELITE`, spawn tables `ROSTER`/`rollRoster`, `BOSS_KIT`, boss affixes        |
 | `05-audio.js`                                   | WebAudio init, `tone`/`noise`, `SFX`                                                                     |
 | `10-three-setup.js`                             | renderer, scene, camera, lights pool                                                                     |
 | `12-textures.js`                                | canvas textures, `LOOK` registry + `lookOf`, default brick/floor/ceiling textures, sprites               |
@@ -64,6 +65,8 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `45-world.js`                                   | world state lists, `buildWorld`/`clearWorld`, props, interactables                                       |
 | `47-grid.js`                                    | `floorAt`/`holeAt`/`groundAt`, collision grid helpers                                                    |
 | `50-monster-ai.js`                              | monster spawning and AI                                                                                  |
+| `51-enemies.js`                                 | goblin shaman, bomber, shadow stalker, orc shieldbearer, elite modifiers; extra test-hook helpers        |
+| `52-bosses.js`                                  | boss phases: enrage moves, Krell's illusion, Morvak's mirrors and false death, Grath, endless affixes    |
 | `55-combat-fx.js`                               | hit-stop, sparks, weapon trail, orc binding circles, goblin daggers                                      |
 | `56-flame-torch.js`                             | wielding the torch, setting goblins ablaze                                                               |
 | `58-player-combat.js`                           | attacks, techniques, damage, granting items                                                              |
@@ -94,6 +97,8 @@ Other source files: `src/index.html` (markup), `src/styles.css` (all CSS), `src/
   `src/game/looks/look8.js`), and add each one to `manifest.json` at the right point in the order. Register
   through the existing hooks: `defSpell(...)`, `LOOK[n] = {...}`, `THEME_BUILD`, `modHook`, and the
   `typeof fn === 'function'` checks.
+- Variants, elites, bosses and their twins carry `m.xt`; `50-monster-ai.js` calls the `enemy*` hooks in
+  `51-enemies.js` for them. `spawnMonster(kind, x, z, o)` also takes `o.type` and `o.elite`.
 - Keep edits to the hooks in existing files small, such as a one-line call or check, so that parallel work
   on different files merges cleanly.
 - Fragments are formatted with prettier (`printWidth` 120). Run `npm run format` before committing.
