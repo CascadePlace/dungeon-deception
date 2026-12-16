@@ -180,7 +180,7 @@ function spellsUpdate(dt) {
         fight = true;
         break;
       }
-    pl.mana = Math.min(mm, pl.mana + (fight ? MANA_REGEN : MANA_REGEN_CALM) * dt);
+    pl.mana = Math.min(mm, pl.mana + (fight ? MANA_REGEN : MANA_REGEN_CALM) * dt * (1 + affixSum('mana')));
   }
   for (const id of SPELL_ORDER) {
     const d = SPELLS[id];

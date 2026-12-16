@@ -4,7 +4,7 @@ const wieldsTorch = () => P.equip.weapon === 'flame_torch',
 function bestWeapon() {
   return P.weapons
     .filter((k) => k !== 'flame_torch')
-    .reduce((a, k) => (WEAP[k].dmg * WEAP[k].spd > WEAP[a].dmg * WEAP[a].spd ? k : a), 'wood_spear');
+    .reduce((a, k) => (weaponScore(k, getAff(k)) > weaponScore(a, getAff(a)) ? k : a), 'wood_spear');
 }
 function equipWeapon(id) {
   if (id === 'flame_torch') {

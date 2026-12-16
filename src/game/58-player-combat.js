@@ -17,7 +17,7 @@ function tryAttack(id, silent) {
       dz = m.z - pl.pos.z,
       d = Math.hypot(dx, dz);
     if (
-      d < W.reach + 1.4 + m.r &&
+      d < effReach(W) + 1.4 + m.r &&
       d < td &&
       Math.abs(angDiff(Math.atan2(dx, dz), pl.yaw)) < 1.35 &&
       los(pl.pos.x, pl.pos.z, m.x, m.z)
@@ -27,7 +27,7 @@ function tryAttack(id, silent) {
     }
   }
   if (tgt) pl.yaw = Math.atan2(tgt.x - pl.pos.x, tgt.z - pl.pos.z);
-  pl.cd[id] = A.cd / W.spd;
+  pl.cd[id] = attackCd(id);
   pl.anim = A.anim;
   pl.animDur = pl.animT = A.dur / W.spd;
   pl.hitQ = A.hits.map((t) => ({ t: t / W.spd, a: id }));
@@ -41,7 +41,9 @@ function tryAttack(id, silent) {
 function resolveHit(a) {
   const A = ATT[a],
     W = WEAP[P.equip.weapon],
-    reach = A.rad || W.reach * (A.reach || 1);
+    C = classOf(W),
+    reach = A.rad || effReach(W) * (A.reach || 1),
+    arc = Math.min(PI, A.arc * (C.arc || 1));
   if (a === 'sky') {
     SFX.slam();
     shake = 0.5;
@@ -55,27 +57,28 @@ function resolveHit(a) {
       d = Math.hypot(dx, dz);
     if (d > reach + m.r) continue;
     const ang = Math.abs(angDiff(Math.atan2(dx, dz), pl.yaw));
-    if (ang > A.arc && d > m.r + 0.5) continue;
+    if (ang > arc && d > m.r + 0.5) continue;
     if (!los(pl.pos.x, pl.pos.z, m.x, m.z)) continue;
     hits.push([d, m]);
   }
   hits.sort((p, q) => p[0] - q[0]);
-  if (!A.multi) hits = hits.slice(0, 1);
-  for (const h of hits) {
-    const m = h[1];
-    let dmg = W.dmg * A.mult * STANCE[P.stance].deal * (0.88 + Math.random() * 0.24);
-    const crit = Math.random() < 0.1;
-    if (crit) dmg *= 1.75;
-    hurtMonster(m, dmg, crit, A.mult >= 1.8);
-    if (W.fire && pl.torchLit && (m.kind === 'goblin' || m.kind === 'orc') && !m.dead) ignite(m);
+  let pierce = null;
+  if (!A.multi) {
+    if (C.pierce && hits.length) pierce = spearPierce(hits[0][1], hits[0][0], reach);
+    hits = hits.slice(0, 1);
   }
+  if (hits.length) comboHit(a);
+  for (const h of hits) strike(h[1], A, 1);
+  if (pierce) strike(pierce, A, C.pierce);
 }
 function hurtPlayer(dmg, src) {
   if (P.hp <= 0 || pl.invT > 0 || modal === 'endc') return false;
   if (pl.parryT > 0) {
+    const perfect = isPerfectParry(pl.parryT);
     pl.parryT = 0;
     SFX.parry();
-    popup('Parried', pl.pos.x, 2, pl.pos.z, 'good');
+    if (perfect) perfectParry(src);
+    else popup('Parried', pl.pos.x, 2, pl.pos.z, 'good');
     spawnSparks(
       pl.pos.x + Math.sin(pl.yaw) * 0.6,
       pl.pos.y + 1.3,
@@ -93,15 +96,16 @@ function hurtPlayer(dmg, src) {
     }
     return false;
   }
-  const st = STANCE[P.stance];
-  if (st.dodge && Math.random() < st.dodge) {
+  const dodge = stanceVal('dodge');
+  if (dodge && Math.random() < dodge) {
     popup('Evaded', pl.pos.x, 2, pl.pos.z, 'good');
     return false;
   }
   dmg = spellsHurtFilter(dmg, src);
   if (!(dmg > 0)) return false;
-  const d = dmg * st.take * (30 / (30 + armor())) * (pl.ironT > 0 ? 0.4 : 1) * (0.9 + Math.random() * 0.2);
+  const d = dmg * stanceVal('take') * (30 / (30 + armor())) * (pl.ironT > 0 ? 0.4 : 1) * (0.9 + Math.random() * 0.2);
   P.hp -= d;
+  comboReset();
   SFX.hurt();
   shake = Math.max(shake, 0.25);
   const h = $('hurt');
@@ -193,6 +197,8 @@ function gainXp(n) {
     toast(`Thou hast reached level ${P.lvl}! Thy vigour is restored and groweth.`, 'gold');
     checkUnlocks();
     spellsLevelUp();
+    if (P.lvl > TALENT_CAP)
+      toast('You gained a talent point. Spend it in the Talents tab of your satchel (Esc).', 'gold');
   }
 }
 function learn(kind, id) {
@@ -249,7 +255,7 @@ function useTech(id) {
   }
   pl.tcd[id] = TECH[id].cd;
   if (id === 'parry') {
-    pl.parryT = 1.0;
+    pl.parryT = PARRY_WIN;
     pl.anim = 'parry';
     pl.animT = pl.animDur = 0.35;
     SFX.parry();
@@ -323,44 +329,12 @@ function grant(it) {
           (def.dark && !pl.torchLit ? ' — press T to kindle one.' : ''),
       );
       break;
-    case 'weapon': {
-      const w = WEAP[it.id];
-      if (P.weapons.includes(it.id)) {
-        const v = 12 * w.tier + 8;
-        P.coins += v;
-        SFX.coin();
-        toast(`A spare ${w.n}, sold for scrap at ${v} gold.`);
-        break;
-      }
-      P.weapons.push(it.id);
-      SFX.pick();
-      const cur = WEAP[P.equip.weapon];
-      if (!wieldsTorch() && w.dmg * w.spd > cur.dmg * cur.spd) {
-        P.equip.weapon = it.id;
-        applyLook();
-        toast(`Thou now wieldest the ${w.n} (${w.dmg} damage).`, 'gold');
-      } else toast(`The ${w.n} is stowed. Take it up from thy satchel.`);
+    case 'weapon':
+      grantWeapon(it);
       break;
-    }
-    case 'gear': {
-      const g = GEAR[it.id];
-      if (P.gear.includes(it.id)) {
-        const v = 10 * g.tier + 6;
-        P.coins += v;
-        SFX.coin();
-        toast(`A spare ${g.n}, sold for ${v} gold.`);
-        break;
-      }
-      P.gear.push(it.id);
-      SFX.pick();
-      const cur = P.equip[g.s];
-      if (!cur || GEAR[cur].ar < g.ar) {
-        P.equip[g.s] = it.id;
-        applyLook();
-        toast(`Thou donnest the ${g.n} (+${g.ar} armour).`, 'gold');
-      } else toast(`The ${g.n} is stowed. Change thy garb from thy satchel.`);
+    case 'gear':
+      grantGear(it);
       break;
-    }
     case 'relic': {
       const pz = map.puzzles[it.pz];
       pz.held[it.id] = true;

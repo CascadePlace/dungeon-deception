@@ -3,10 +3,13 @@ import { loadFragments } from '../helpers/sandbox.js';
 
 // pure fragments: helpers + data, map generation, loot rolls, grid constants and the trap generator
 // (buildMap calls genTraps when it exists, exactly as in the game, so it is loaded too)
-const G = loadFragments(['00-util.js', '01-data.js', '40-mapgen.js', '42-loot.js', '47-grid.js', '80-traps.js'], {
-  prelude: 'let li = 0, map = null;',
-  expose: ['mulberry', 'levelDef', 'LV', 'buildMap', 'TILE', 'PZN', 'setLi: (v) => { li = v }'],
-});
+const G = loadFragments(
+  ['00-util.js', '01-data.js', '40-mapgen.js', '42-loot.js', '43-gear.js', '47-grid.js', '80-traps.js'],
+  {
+    prelude: 'let li = 0, map = null;',
+    expose: ['mulberry', 'levelDef', 'LV', 'buildMap', 'TILE', 'PZN', 'setLi: (v) => { li = v }'],
+  },
+);
 
 const RUN_SEED = 424242; // same seed the smoke test uses
 const seedFor = (runSeed, i) => (runSeed * 31 + i * 7919) >>> 0; // as startLevel()

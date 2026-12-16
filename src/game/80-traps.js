@@ -767,7 +767,7 @@ function trapTell(k) {
   }
 }
 function trapHurt(k, mult) {
-  const ok = hurtPlayer((8 + li * 3) * mult, null);
+  const ok = hurtPlayer((8 + li * 3) * mult * (typeof trapDmgMul === 'function' ? trapDmgMul() : 1), null);
   if (ok) trapTell(k);
   return ok;
 }

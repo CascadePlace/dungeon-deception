@@ -105,9 +105,13 @@ function newPlayer() {
   };
 }
 const SLOTS = ['head', 'body', 'feet'];
-const armor = () => SLOTS.reduce((s, k) => s + (P.equip[k] ? GEAR[P.equip[k]].ar : 0), 0);
+const armor = () => SLOTS.reduce((s, k) => s + (P.equip[k] ? GEAR[P.equip[k]].ar : 0), 0) + affixArmor();
 const gearSpd = () => 1 + SLOTS.reduce((s, k) => s + ((P.equip[k] && GEAR[P.equip[k]].spd) || 0), 0);
-const maxHp = () => 100 + (P.lvl - 1) * 15 + SLOTS.reduce((s, k) => s + ((P.equip[k] && GEAR[P.equip[k]].hp) || 0), 0);
+const maxHp = () =>
+  100 +
+  (P.lvl - 1) * 15 +
+  talent('hardy') * 10 +
+  SLOTS.reduce((s, k) => s + ((P.equip[k] && GEAR[P.equip[k]].hp) || 0), 0);
 const xpNeed = (l) => Math.floor(70 * Math.pow(l, 1.45));
 const potName = (id) => (id === 'greater' ? 'Greater Health Potion' : 'Minor Health Potion');
 const pl = {

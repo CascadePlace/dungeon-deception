@@ -61,12 +61,14 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `35-player.js`                                  | wall LOD, adaptive resolution, player state (`P`, `pl`, `newPlayer`), `applyLook`                        |
 | `40-mapgen.js`                                  | `buildMap(def, seed)`: maze, secrets, puzzles, items, monsters, stairs                                   |
 | `42-loot.js`                                    | loot rolls, item labels                                                                                  |
+| `43-gear.js`                                    | weapon classes, affixes, item scores, talents, tiers 8-10 (pure helpers)                                 |
 | `45-world.js`                                   | world state lists, `buildWorld`/`clearWorld`, props, interactables                                       |
 | `47-grid.js`                                    | `floorAt`/`holeAt`/`groundAt`, collision grid helpers                                                    |
 | `50-monster-ai.js`                              | monster spawning and AI                                                                                  |
 | `55-combat-fx.js`                               | hit-stop, sparks, weapon trail, orc binding circles, goblin daggers                                      |
 | `56-flame-torch.js`                             | wielding the torch, setting goblins ablaze                                                               |
 | `58-player-combat.js`                           | attacks, techniques, damage, granting items                                                              |
+| `59-combat-depth.js`                            | class traits in hits, affixes, combos, perfect parry, Tab stances, talents                               |
 | `60-puzzles-modals.js`                          | puzzles and secrets, modal UI (title, encounter, menu, loot, puzzle, end)                                |
 | `65-hud.js`                                     | HUD, action bar, minimap                                                                                 |
 | `68-player-update.js`                           | player movement and animation                                                                            |

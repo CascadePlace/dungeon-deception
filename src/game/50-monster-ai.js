@@ -303,6 +303,10 @@ function updateMonsters(dt) {
       burnTick(m, dt);
       if (m.dead) continue;
     }
+    if (m.bleedT > 0 && typeof bleedTick === 'function') {
+      bleedTick(m, dt);
+      if (m.dead) continue;
+    }
     if (m.kbx || m.kbz) {
       moveEnt(m, m.kbx * dt, m.kbz * dt);
       const dk = Math.exp(-dt * 9);
@@ -547,12 +551,15 @@ function killMonster(m, fell) {
       if (o.summon && !o.dead) killMonster(o);
     });
     guardsFall();
-  } else if (!m.summon && !fell) {
+  } else if (m.summon && !fell && !m.noDrops) {
+    if (Math.random() < 0.5)
+      addGroundItem({ k: 'coins', a: Math.round((1 + Math.random() * 3) * (1 + li * 0.2)) }, m.x, m.z);
+  } else if (!m.summon && !fell && !m.noDrops) {
     if (Math.random() < 0.6)
       addGroundItem({ k: 'coins', a: Math.round((3 + Math.random() * 9) * (1 + li * 0.3)) }, m.x, m.z);
     else if (Math.random() < 0.25) addGroundItem({ k: 'potion', id: 'minor', a: 1 }, m.x, m.z);
   }
-  gainXp(m.summon ? 6 : xp);
+  gainXp(Math.round((m.summon ? 6 : xp) * (m.xpMul || 1)));
 }
 function spawnWave(x, z, maxR, dmg, color) {
   const mesh = new THREE.Mesh(

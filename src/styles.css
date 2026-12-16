@@ -207,3 +207,18 @@ body.touch #hint{bottom:calc(180px + var(--sab))}
 body.touch #lore{bottom:calc(226px + var(--sab))}
 @media(max-width:640px){#stats{width:min(250px,52vw);padding:8px 10px}#obj{width:min(150px,34vw)}#goals{font-size:12px}.slot{width:60px;height:56px}.slot .n{font-size:11px}#toasts{width:90vw;top:calc(190px + var(--sat))}#bossbar{top:auto;bottom:calc(240px + var(--sab));width:80vw}.card{padding:18px 16px}#hint{white-space:normal;width:max-content;max-width:90vw;text-align:center}}
 @media(prefers-reduced-motion:reduce){.toast,#banner{animation-duration:.01s;animation-delay:0s}#banner{animation:none;opacity:1}}
+/* combat depth: bleed, perfect parry, stance/combo chips, gear choices, talents */
+.pop.bleed{color:#e0303e;font-size:17px}
+.pop.perfect{color:#bff4ff;font-size:29px;text-shadow:0 0 10px #4ad0ff,0 2px 3px #000}
+#buffs .stance{border-color:#6a5a8a}
+#buffs .stance kbd{font-size:10px;margin-left:5px;padding:0 4px;border:1px solid #6a5a8a;border-radius:3px}
+#buffs .combo{border-color:var(--gold);color:#ffe2a6;font-weight:700}
+.loot small.det{display:block;font-size:12.5px;opacity:.8;margin-top:2px}
+.loot li.gc{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.loot li.gc .gct{flex:1 1 240px}
+.loot li.gc .gcb{display:flex;gap:6px}
+.loot li.gc .gcb button{padding:5px 10px;font-size:14px;min-height:36px}
+.kitrow{display:flex;gap:6px;align-items:stretch}
+.kitrow .opt{flex:1}
+.kitrow .sell{flex:0 0 auto;padding:4px 10px;font-size:13.5px}
+.tal-tree{margin-bottom:6px}

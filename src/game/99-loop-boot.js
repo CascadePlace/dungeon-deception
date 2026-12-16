@@ -81,6 +81,7 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
       puzzles: map ? map.puzzles.length : 0,
       secrets: map ? map.secrets.length : 0,
     }),
+    combat: typeof combatTestApi === 'function' ? combatTestApi() : null,
   };
 const hot = window.claude && window.claude.hot;
 try {

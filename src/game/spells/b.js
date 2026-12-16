@@ -19,6 +19,8 @@ const SPB = {
   WH_BOSSDPS: 14,
   WH_BOSSDPS_LV: 4,
   WH_N: 180,
+  WH_EXEC: 0.4 /* foes under 40% health are swallowed whole; the rest take a heavy blow and are flung out */,
+  WH_HIT: 0.45 /* share of max health dealt to foes that are flung out */,
   MR_RANGE: 10,
   MR_HALF: 1.22,
   MR_NEAR: 6,
@@ -267,11 +269,33 @@ function wormSwallow(c, m) {
   SPB_SND.swallow();
   popup('Swallowed!', m.x, floorAt(m.x, m.z) + 1.6 * m.sc, m.z, 'good');
 }
+/* a foe reaches the maw: kills from the rift give half experience and no drops */
+function wormReach(c, m) {
+  const S = SPB;
+  m.xpMul = 0.5;
+  m.noDrops = true;
+  if (m.hp < m.maxHp * S.WH_EXEC) {
+    wormSwallow(c, m);
+    return;
+  }
+  m.wormSpared = c;
+  hurtMonsterBy(m, m.maxHp * S.WH_HIT, null, 'good');
+  if (m.dead) return;
+  m.xpMul = 1;
+  m.noDrops = false;
+  const dx = m.x - c.x,
+    dz = m.z - c.z,
+    d = Math.hypot(dx, dz) || 1;
+  m.kbx = (dx / d) * 9;
+  m.kbz = (dz / d) * 9;
+  m.stunT = Math.max(m.stunT, 1.2);
+  popup('Flung out!', m.x, floorAt(m.x, m.z) + 1.6 * m.sc, m.z, 'good');
+}
 function wormPull(c, dt, k) {
   const S = SPB,
     R = S.WH_R;
   for (const m of monsters) {
-    if (m.dead || m.swT != null || m.fallT != null) continue;
+    if (m.dead || m.swT != null || m.fallT != null || m.wormSpared === c) continue;
     const dx = c.x - m.x,
       dz = c.z - m.z,
       d = Math.hypot(dx, dz);
@@ -299,7 +323,7 @@ function wormPull(c, dt, k) {
     m.yaw += dt * (3 + 14 * near);
     m.flinchT = Math.max(m.flinchT || 0, 0.12 * near);
     if (HEX.c && HEX.c.m === m && HEX.c.state !== 'fade') hexEnd('fizzle');
-    if (Math.hypot(c.x - m.x, c.z - m.z) < S.WH_CORE + m.r * 0.5) wormSwallow(c, m);
+    if (Math.hypot(c.x - m.x, c.z - m.z) < S.WH_CORE + m.r * 0.5) wormReach(c, m);
   }
 }
 function wormKill() {
@@ -716,8 +740,9 @@ if (typeof defSpell === 'function') {
     mana: 45,
     cd: 20,
     color: 0xa070ff,
-    desc: 'Teareth open a swirling rift a few paces before thee for four heartbeats. It draggeth every foe within nine paces into its maw and swalloweth them whole. Mighty wardens are not devoured, yet are they battered sore.',
-    learnMsg: 'Thou hast learnt the spell of Wormhole! Press C to tear open a rift that devoureth thy foes.',
+    desc: 'Opens a rift a few paces ahead for 4s that pulls in foes within 9 paces. Foes under 40% health are swallowed whole; the rest take heavy damage and are flung out. Rift kills give half experience and no loot. Wardens are never swallowed, but are battered.',
+    learnMsg:
+      'Thou hast learnt the spell of Wormhole! Press C to open a rift that batters foes and swallows the weakened.',
     cast: wormCast,
     update: wormUpdate,
     clear: wormClear,

@@ -1,9 +1,10 @@
 /* ---------- loot ---------- */
 function rollWeapon(t) {
   const ids = Object.keys(WEAP).filter((k) => k !== 'wood_spear' && k !== 'flame_torch');
-  const tier = clamp(Math.round(t + (R() * 2 - 1)), 1, 7);
+  const top = li >= 8 ? WEAP_DEEP_TIER : WEAP_MAX_TIER,
+    tier = clamp(Math.round(t + (R() * 2 - 1)), 1, top);
   const c = ids.filter((k) => WEAP[k].tier === tier);
-  return pick(c.length ? c : ids);
+  return pick(c.length ? c : ids.filter((k) => WEAP[k].tier <= top));
 }
 function rollGear(t) {
   const ids = Object.keys(GEAR);
@@ -32,16 +33,43 @@ function itemLabel(it) {
     case 'torch':
       return it.a > 1 ? it.a + ' torches' : 'A torch';
     case 'weapon': {
-      const w = WEAP[it.id];
-      return `${w.n} (${w.dmg} damage, reach ${w.reach})`;
+      ensureAffixes(it);
+      const w = WEAP[it.id],
+        c = classOf(w);
+      return `${affixName(w.n, it.af)} (${w.dmg} damage, reach ${+effReach(w).toFixed(2)}${c.n && w.k !== 'torch' ? ', ' + c.n.toLowerCase() : ''})`;
     }
     case 'gear': {
+      ensureAffixes(it);
       const g = GEAR[it.id];
-      return `${g.n} (+${g.ar} armour${g.spd ? ', faster feet' : ''}${g.hp ? ', +' + g.hp + ' health' : ''})`;
+      return `${affixName(g.n, it.af)} (+${g.ar} armour${g.spd ? ', faster feet' : ''}${g.hp ? ', +' + g.hp + ' health' : ''})`;
     }
     case 'relic':
       return RELICS[it.id].n + ' (a holy relic of the shrine)';
     default:
       return 'A scroll of ancient arts';
   }
+}
+/* affixes are rolled the first time an item is shown or taken (keeps map generation's PRNG sequence unchanged) */
+function ensureAffixes(it) {
+  if (!it || it.af) return it;
+  if (it.k === 'weapon')
+    it.af = WEAP[it.id].k === 'torch' || it.id === 'wood_spear' ? [] : rollAffixes('w', WEAP[it.id].tier, li);
+  else if (it.k === 'gear') it.af = rollAffixes('g', GEAR[it.id].tier, li);
+  return it;
+}
+/* longer description for tooltips and the loot list: class trait, affixes, score against what is equipped now */
+function itemDetail(it) {
+  if (it.k !== 'weapon' && it.k !== 'gear') return '';
+  ensureAffixes(it);
+  const parts = [];
+  if (it.k === 'weapon') {
+    const w = WEAP[it.id];
+    parts.push(`${classOf(w).n || 'Weapon'}: ${classOf(w).desc || ''}`);
+    parts.push(...affixDesc(it.af, w.tier));
+  } else parts.push(...affixDesc(it.af, GEAR[it.id].tier));
+  if (typeof P !== 'undefined' && P && P.equip) {
+    const cur = it.k === 'weapon' ? equippedItem('weapon') : equippedItem(GEAR[it.id].s);
+    parts.push(`Score ${itemScore(it)}` + (cur ? ` (yours: ${itemScore(cur)})` : ''));
+  }
+  return parts.join(' · ');
 }

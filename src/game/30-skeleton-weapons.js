@@ -1407,6 +1407,7 @@ function skw_buildWeapon(id) {
     iron: metal(0x4e4a45, { roughness: 0.5, metalness: 0.75 }),
     gold: metal(0xd9aa48, { roughness: 0.28, metalness: 0.9 }),
   };
+  if (w.glow) M.metal = metal(w.t, { roughness: 0.22, emissive: w.glow, emissiveIntensity: 0.7, envMapIntensity: 1.3 });
   const add = (k, g) => {
       (P[k] || (P[k] = [])).push(g);
       return g;
