@@ -43,60 +43,65 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
   files. `npm test` checks this.
 - Do not add `import`/`export` to fragments. `three` is available as `THREE`.
 - A test-only hook, `window.__DD_TEST__` (`startLevel`, `renderer`, `setSeed`, `getState`, `hurtPlayer`,
-  `pauseGame`, `openLoot`, `openEncounter`, `perf`, `getWorld`, `getMonsters`), exists only when the URL
+  `pauseGame`, `openLoot`, `openEncounter` (always shows the card), `perf`, `getWorld`, `getMonsters`, `guide`), exists only when the URL
   contains `?test`.
 - Keys: Esc pauses (opens the satchel menu); losing the pointer lock, window blur and hiding the tab also pause.
-  P drinks a health potion and does **not** pause, because one key cannot do both.
+  P drinks a health potion and does **not** pause, because one key cannot do both. H or F1 opens the Controls tab; F flees
+  in real time. The `encounters` setting (`always` | `smart` | `off`, read with `getSetting` when present) decides when the
+  Battle/Flee card appears; `guideReset()` clears the tutorial tips.
 
 ### File map (`src/game/`, in load order)
 
-| Fragment                                        | Domain                                                                                                   |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `00-util.js`                                    | `$`, `esc`, constants (`TILE`, `WH`...), math helpers, `mulberry` PRNG, `R`/`ri`/`pick`/`shuffle`        |
-| `01-data.js`                                    | data tables: `WEAP`, `GEAR`, `ATT`, `STANCE`, `TECH`, `LV` + `levelDef`, riddles, runes, relics, mosaics |
-| `02-errors.js`                                  | `showFatal`: plain-English load errors in `#loading` (no WebGL, uncaught errors during start-up)         |
-| `02-enemy-data.js`                              | enemy data (pure): `ETYPE`, `ELITE`, spawn tables `ROSTER`/`rollRoster`, `BOSS_KIT`, boss affixes        |
-| `05-audio.js`                                   | WebAudio init, `tone`/`noise`, `SFX`                                                                     |
-| `10-three-setup.js`                             | renderer, scene, camera, lights pool                                                                     |
-| `12-textures.js`                                | canvas textures, `LOOK` registry + `lookOf`, default brick/floor/ceiling textures, sprites               |
-| `15-model-helpers.js`                           | material/mesh helpers, shared geometries, particle fire                                                  |
-| `20-elf.js`                                     | the player elf model (`makeElf`)                                                                         |
-| `25-monster-models.js`                          | goblin/orc sculpted models (`mon_geo`, `makeMonster`)                                                    |
-| `30-skeleton-weapons.js`                        | skeleton corpses and weapon models (`makeSkeleton`, `makeWeapon`)                                        |
-| `35-player.js`                                  | wall LOD, adaptive resolution, player state (`P`, `pl`, `newPlayer`), `applyLook`                        |
-| `40-mapgen.js`                                  | `buildMap(def, seed)`: maze, secrets, puzzles, items, monsters, stairs                                   |
-| `41-deception-gen.js`                           | deception layer: mimics, illusory walls (tile 4), cursed tablets, liar logic                             |
-| `42-loot.js`                                    | loot rolls, item labels                                                                                  |
-| `43-gear.js`                                    | weapon classes, affixes, item scores, talents, tiers 8-10 (pure helpers)                                 |
-| `45-world.js`                                   | world state lists, `buildWorld`/`clearWorld`, props, interactables                                       |
-| `47-grid.js`                                    | `floorAt`/`holeAt`/`groundAt`, collision grid helpers                                                    |
-| `50-monster-ai.js`                              | monster spawning and AI                                                                                  |
-| `51-enemies.js`                                 | goblin shaman, bomber, shadow stalker, orc shieldbearer, elite modifiers; extra test-hook helpers        |
-| `52-bosses.js`                                  | boss phases: enrage moves, Krell's illusion, Morvak's mirrors and false death, Grath, endless affixes    |
-| `55-combat-fx.js`                               | hit-stop, sparks, weapon trail, orc binding circles, goblin daggers                                      |
-| `56-flame-torch.js`                             | wielding the torch, setting goblins ablaze                                                               |
-| `58-player-combat.js`                           | attacks, techniques, damage, granting items                                                              |
-| `59-combat-depth.js`                            | class traits in hits, affixes, combos, perfect parry, Tab stances, talents                               |
-| `60-puzzles-modals.js`                          | puzzles and secrets, modal UI (title, encounter, menu, loot, puzzle, end)                                |
-| `62-deception.js`                               | deception runtime: tells, Light Burst reveal, `openRiddle`, `noteSeen`                                   |
-| `65-hud.js`                                     | HUD, action bar, minimap                                                                                 |
-| `68-player-update.js`                           | player movement and animation                                                                            |
-| `70-camera-lights.js`                           | camera, torch lights, ambience, tweens                                                                   |
-| `72-level-flow.js`                              | `startLevel`, save                                                                                       |
-| `73-save.js`                                    | save v2: `migrateSave`, `validateSave`, `readSave`, `applySave` (one load path: boot and Continue)       |
-| `75-input.js`                                   | keyboard, mouse, pointer lock, touch joystick                                                            |
-| `76-title-pause.js`                             | title screen (Continue/New game, overwrite confirm), `pauseGame` on lock loss/blur/hidden, context lost  |
-| `80-traps.js`                                   | booby traps module (`genTraps`, build, update)                                                           |
-| `85-themes.js`                                  | level themes: atmosphere tables, instancing helpers, level scan, shared prop builders                    |
-| `themes/decor0-mossy.js` ... `decor7-throne.js` | per-theme decor builders (one per labyrinth)                                                             |
-| `87-themes-hooks.js`                            | `THEME_BUILD`, decor particles, `buildDecor`/`applyTheme`/`updateDecor`, `modHook`/`runHook`             |
-| `looks/look0.js` ... `look7.js`                 | per-labyrinth wall/floor/ceiling textures and wall geometry (`LOOK[n] = {...}`)                          |
-| `spells/core.js`                                | mana, learning, casting, spell HUD, `defSpell` registry                                                  |
-| `spells/a.js`                                   | Forcefield (Z), Light Burst (X)                                                                          |
-| `spells/b.js`                                   | Wormhole (C), Mirror Curse (V)                                                                           |
-| `92-bossorcs.js`                                | the warden's orc guard                                                                                   |
-| `94-music.js`                                   | procedural music                                                                                         |
-| `99-loop-boot.js`                               | main loop `frame()`, `boot()`, the test hook                                                             |
+| Fragment                                        | Domain                                                                                                               |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `00-util.js`                                    | `$`, `esc`, constants (`TILE`, `WH`...), math helpers, `mulberry` PRNG, `R`/`ri`/`pick`/`shuffle`                    |
+| `01-data.js`                                    | data tables: `WEAP`, `GEAR`, `ATT`, `STANCE`, `TECH`, `LV` + `levelDef`, riddles, runes, relics, mosaics             |
+| `02-errors.js`                                  | `showFatal`: plain-English load errors in `#loading` (no WebGL, uncaught errors during start-up)                     |
+| `02-enemy-data.js`                              | enemy data (pure): `ETYPE`, `ELITE`, spawn tables `ROSTER`/`rollRoster`, `BOSS_KIT`, boss affixes                    |
+| `05-audio.js`                                   | WebAudio init, `tone`/`noise`, `SFX`                                                                                 |
+| `10-three-setup.js`                             | renderer, scene, camera, lights pool                                                                                 |
+| `12-textures.js`                                | canvas textures, `LOOK` registry + `lookOf`, default brick/floor/ceiling textures, sprites                           |
+| `15-model-helpers.js`                           | material/mesh helpers, shared geometries, particle fire                                                              |
+| `20-elf.js`                                     | the player elf model (`makeElf`)                                                                                     |
+| `25-monster-models.js`                          | goblin/orc sculpted models (`mon_geo`, `makeMonster`)                                                                |
+| `30-skeleton-weapons.js`                        | skeleton corpses and weapon models (`makeSkeleton`, `makeWeapon`)                                                    |
+| `35-player.js`                                  | wall LOD, adaptive resolution, player state (`P`, `pl`, `newPlayer`), `applyLook`                                    |
+| `40-mapgen.js`                                  | `buildMap(def, seed)`: maze, secrets, puzzles, items, monsters, stairs                                               |
+| `41-deception-gen.js`                           | deception layer: mimics, illusory walls (tile 4), cursed tablets, liar logic                                         |
+| `42-loot.js`                                    | loot rolls, item labels                                                                                              |
+| `43-gear.js`                                    | weapon classes, affixes, item scores, talents, tiers 8-10 (pure helpers)                                             |
+| `45-world.js`                                   | world state lists, `buildWorld`/`clearWorld`, props, interactables                                                   |
+| `47-grid.js`                                    | `floorAt`/`holeAt`/`groundAt`, collision grid helpers                                                                |
+| `50-monster-ai.js`                              | monster spawning and AI                                                                                              |
+| `51-enemies.js`                                 | goblin shaman, bomber, shadow stalker, orc shieldbearer, elite modifiers; extra test-hook helpers                    |
+| `52-bosses.js`                                  | boss phases: enrage moves, Krell's illusion, Morvak's mirrors and false death, Grath, endless affixes                |
+| `55-combat-fx.js`                               | hit-stop, sparks, weapon trail, orc binding circles, goblin daggers                                                  |
+| `56-flame-torch.js`                             | wielding the torch, setting goblins ablaze                                                                           |
+| `58-player-combat.js`                           | attacks, techniques, damage, granting items                                                                          |
+| `59-combat-depth.js`                            | class traits in hits, affixes, combos, perfect parry, Tab stances, talents                                           |
+| `60-puzzles-modals.js`                          | puzzles and secrets, modal UI (title, encounter, menu, loot, puzzle, end)                                            |
+| `62-deception.js`                               | deception runtime: tells, Light Burst reveal, `openRiddle`, `noteSeen`                                               |
+| `63-encounters.js`                              | guide memory (`dungeon-deception-guide`), key names/remap, `encounters` setting, real-time alert and Flee (F)        |
+| `65-hud.js`                                     | HUD, action bar, minimap                                                                                             |
+| `66-guide.js`                                   | contextual tips, one-time skill cards, Tips and Controls tabs (H/F1), map key, touch extras, title backdrop throttle |
+| `68-player-update.js`                           | player movement and animation                                                                                        |
+| `70-camera-lights.js`                           | camera, torch lights, ambience, tweens                                                                               |
+| `72-level-flow.js`                              | `startLevel`, save                                                                                                   |
+| `73-save.js`                                    | save v2: `migrateSave`, `validateSave`, `readSave`, `applySave` (one load path: boot and Continue)                   |
+| `74-checkpoints.js`                             | mid-level checkpoints: `cpSave` when a seal is lit or a secret opened, `cpRestore` on Continue                       |
+| `75-input.js`                                   | keyboard, mouse, pointer lock, touch joystick                                                                        |
+| `76-title-pause.js`                             | title screen (Continue/New game, overwrite confirm), `pauseGame` on lock loss/blur/hidden, context lost              |
+| `80-traps.js`                                   | booby traps module (`genTraps`, build, update)                                                                       |
+| `85-themes.js`                                  | level themes: atmosphere tables, instancing helpers, level scan, shared prop builders                                |
+| `themes/decor0-mossy.js` ... `decor7-throne.js` | per-theme decor builders (one per labyrinth)                                                                         |
+| `87-themes-hooks.js`                            | `THEME_BUILD`, decor particles, `buildDecor`/`applyTheme`/`updateDecor`, `modHook`/`runHook`                         |
+| `looks/look0.js` ... `look7.js`                 | per-labyrinth wall/floor/ceiling textures and wall geometry (`LOOK[n] = {...}`)                                      |
+| `spells/core.js`                                | mana, learning, casting, spell HUD, `defSpell` registry                                                              |
+| `spells/a.js`                                   | Forcefield (Z), Light Burst (X)                                                                                      |
+| `spells/b.js`                                   | Wormhole (C), Mirror Curse (V)                                                                                       |
+| `92-bossorcs.js`                                | the warden's orc guard                                                                                               |
+| `94-music.js`                                   | procedural music                                                                                                     |
+| `99-loop-boot.js`                               | main loop `frame()`, `boot()`, the test hook                                                                         |
 
 Other source files: `src/index.html` (markup), `src/styles.css` (all CSS), `src/main.js` (entry),
 `vite.config.js`, `tools/vite-plugin-game.js`.

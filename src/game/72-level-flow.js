@@ -29,6 +29,7 @@ function startLevel(i, preview) {
   spellsLevelStart();
   P.hp = maxHp();
   levelStartP = JSON.parse(JSON.stringify(P));
+  cpCur = null; // a new level (or a retry) drops the mid-level checkpoint
   stats = { kills: 0, secrets: 0, coins0: P.coins, t0: performance.now() };
   hemi.intensity = def.dark ? 0.05 : 0.34;
   scene.fog.color.setHex(def.dark ? 0x000000 : 0x080605);
@@ -70,7 +71,7 @@ function startLevel(i, preview) {
   startLevel.bt = setTimeout(() => (b.hidden = true), 5600);
 }
 function saveData() {
-  return levelStartP ? { v: SAVE_V, li, P: levelStartP, seed: runSeed } : null;
+  return levelStartP ? { v: SAVE_V, li, P: levelStartP, seed: runSeed, cp: cpCur } : null;
 }
 function save() {
   try {

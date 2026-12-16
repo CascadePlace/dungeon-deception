@@ -8,7 +8,7 @@ function setTitleSave(s) {
     n = $('bnew');
   if (!n.dataset.label) n.dataset.label = n.textContent;
   c.hidden = !titleSave;
-  if (titleSave) c.textContent = 'Continue: ' + levelDef(titleSave.li).n;
+  if (titleSave) c.textContent = 'Continue: ' + levelDef(titleSave.li).n + (titleSave.cp ? ' (checkpoint)' : '');
   n.textContent = titleSave ? 'New game' : n.dataset.label;
   c.classList.toggle('ember', !!titleSave);
   n.classList.toggle('ember', !titleSave);
@@ -65,6 +65,7 @@ function continueGame() {
   if (!s) return newGame();
   applySave(s);
   startLevel(s.li);
+  if (s.cp && typeof cpRestore === 'function') cpRestore(s.cp); // resume mid-level
 }
 $('bnew').onclick = askNewGame;
 $('bcont').onclick = continueGame;

@@ -1,7 +1,9 @@
 /* ---------- save validation & migration (one load path for boot and Continue) ---------- */
 // v1: { v:1, li, P, seed } with P as it was at the start of the level (flame_torch and spells may be missing)
 // v2: same shape, but P is validated and merged onto newPlayer() defaults
-const SAVE_V = 2;
+// v3: adds cp, a mid-level checkpoint (or null): where the player stood and what they had done in the level when a
+//     seal was lit or a secret opened. P stays the level-start snapshot, so death/retry still restarts the level.
+const SAVE_V = 3;
 function migrateSave(s) {
   if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
   const v = s.v === undefined ? 1 : s.v;
@@ -10,6 +12,11 @@ function migrateSave(s) {
   if (v < 2) {
     // v1 -> v2: older saves predate the flame torch and spells; validateSave fills those in
     s.v = 2;
+  }
+  if (s.v < 3) {
+    // v2 -> v3: no checkpoint yet; Continue starts at the beginning of the level as before
+    s.cp = null;
+    s.v = 3;
   }
   return s;
 }
@@ -47,12 +54,59 @@ function validatePlayer(raw) {
   if (raw.prevWeapon !== undefined && !p.weapons.includes(raw.prevWeapon)) delete p.prevWeapon;
   return p;
 }
-// returns a clean { v, li, P, seed } or null when the data is not a usable save
+// a checkpoint is only kept when it is well formed; anything odd drops it (Continue then starts the level afresh)
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const intList = (v) => (Array.isArray(v) ? [...new Set(v.filter(isInt0))] : []);
+function validateCheckpoint(cp) {
+  if (!isObj(cp) || !isObj(cp.P) || !isObj(cp.pos)) return null;
+  const { x, y, z } = cp.pos;
+  if (!isNum(x) || !isNum(z)) return null;
+  const st = isObj(cp.stats) ? cp.stats : {};
+  const out = {
+    P: validatePlayer(cp.P),
+    pos: { x, y: isNum(y) ? y : 0, z },
+    yaw: isNum(cp.yaw) ? cp.yaw : 0,
+    fuel: isNum(cp.fuel) && cp.fuel > 0 ? cp.fuel : 0,
+    torchLit: cp.torchLit === true,
+    items: intList(cp.items),
+    kills: intList(cp.kills),
+    secrets: intList(cp.secrets),
+    sconces: intList(cp.sconces),
+    puzzles: Array.isArray(cp.puzzles)
+      ? cp.puzzles
+          .filter((p) => isObj(p) && isInt0(p.i))
+          .map((p) => ({
+            i: p.i,
+            solved: p.solved === true,
+            held: Array.isArray(p.held) ? p.held.filter((h) => typeof h === 'string') : [],
+            levers: Array.isArray(p.levers) ? p.levers.map((b) => b === true) : [],
+          }))
+      : [],
+    drops: Array.isArray(cp.drops)
+      ? cp.drops.filter((d) => isObj(d) && isObj(d.it) && typeof d.it.k === 'string' && isNum(d.x) && isNum(d.z))
+      : [],
+    loot: isObj(cp.loot)
+      ? {
+          sec: Array.isArray(cp.loot.sec) ? cp.loot.sec.map((l) => (Array.isArray(l) ? l.filter(isObj) : null)) : [],
+          sk: Array.isArray(cp.loot.sk) ? cp.loot.sk.map((l) => (Array.isArray(l) ? l.filter(isObj) : null)) : [],
+        }
+      : { sec: [], sk: [] },
+    stats: {
+      kills: isInt0(st.kills) ? st.kills : 0,
+      secrets: isInt0(st.secrets) ? st.secrets : 0,
+      coins0: isInt0(st.coins0) ? st.coins0 : 0,
+      el: isNum(st.el) && st.el >= 0 ? st.el : 0,
+    },
+    seen: typeof cp.seen === 'string' && /^[01]*$/.test(cp.seen) ? cp.seen : '',
+  };
+  return out;
+}
+// returns a clean { v, li, P, seed, cp } or null when the data is not a usable save
 function validateSave(raw, rand) {
   const s = migrateSave(raw);
   if (!s || !s.P || typeof s.P !== 'object' || Array.isArray(s.P)) return null;
   const seed = isNum(s.seed) ? s.seed >>> 0 : ((rand || Math.random)() * 1e9) >>> 0;
-  return { v: SAVE_V, li: isInt0(s.li) ? s.li : 0, P: validatePlayer(s.P), seed };
+  return { v: SAVE_V, li: isInt0(s.li) ? s.li : 0, P: validatePlayer(s.P), seed, cp: validateCheckpoint(s.cp) };
 }
 function readSave() {
   try {

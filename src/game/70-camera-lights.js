@@ -2,20 +2,39 @@
 const camPos = new THREE.Vector3(),
   camLook = new THREE.Vector3();
 let camInit = false;
+// over-the-shoulder framing: the camera sits off the elf's left shoulder so the elf and the spear (right hand) stand to
+// the right of the screen centre; tall portrait screens pull back and widen the view so the elf fills less of it
+const CAMV = { fov: 62, fade: 1, mats: new Map(), faded: false };
+function camFrame() {
+  const a = camera.aspect,
+    port = clamp((1 - a) / 0.55, 0, 1); // 0 on landscape, 1 on a phone held upright
+  return {
+    side: lerp(-0.95, -0.35, port),
+    dist: lerp(4.4, 5.2, port),
+    up: lerp(1.15, 1.8, port),
+    fov: lerp(62, 70, port),
+    drop: lerp(0, 0.7, port),
+  };
+}
 function updateCamera(dt, t) {
+  const CF0 = camFrame();
+  if (Math.abs(camera.fov - CF0.fov) > 0.05) {
+    camera.fov = CF0.fov;
+    camera.updateProjectionMatrix();
+  }
   const yaw = pl.yaw + (running ? 0 : Math.sin(t * 0.25) * 0.6),
     fx = Math.sin(yaw),
     fz = Math.cos(yaw);
   const rx = -fz,
     rz = fx,
-    side = 0.62,
+    side = CF0.side,
     hx = pl.pos.x,
     hy = pl.pos.y + 1.55,
     hz = pl.pos.z,
-    dist = 4.3,
+    dist = CF0.dist,
     dx = hx - fx * dist + rx * side,
     dz = hz - fz * dist + rz * side,
-    dy = hy + 1.3 + camPitch * 1.4;
+    dy = hy + CF0.up + camPitch * 1.4;
   let best = 1;
   for (let s = 0.05; s <= 1.0001; s += 0.05) {
     const x = hx + (dx - hx) * s,
@@ -33,9 +52,9 @@ function updateCamera(dt, t) {
   const tx = hx + (dx - hx) * best,
     tz = hz + (dz - hz) * best,
     ty = Math.min(WH - 0.25, hy + (dy - hy) * best + (1 - best) * 0.9);
-  const lx = hx + fx * 3 + rx * side * 0.45,
-    ly = hy - 0.35 - (1 - best) * 0.4 - camPitch * 3,
-    lz = hz + fz * 3 + rz * side * 0.45;
+  const lx = hx + fx * 3 + rx * side * 0.6,
+    ly = hy - 0.35 - CF0.drop - (1 - best) * 0.4 - camPitch * 3,
+    lz = hz + fz * 3 + rz * side * 0.6;
   if (!camInit) {
     camPos.set(tx, ty, tz);
     camLook.set(lx, ly, lz);
@@ -59,8 +78,46 @@ function updateCamera(dt, t) {
   }
   camera.lookAt(camLook);
   elf.g.visible = best > 0.25;
+  elfFade(dt, best);
   fillL.position.set(lerp(camPos.x, hx, 0.45), hy + 0.3, lerp(camPos.z, hz, 0.45));
   fillL.intensity = def.dark ? (pl.torchLit ? 0.9 : 0.12) : 0.6;
+}
+// fade the elf when it stands over the middle of the view (walls push the camera in close behind it)
+function elfFade(dt, best) {
+  let want = 1;
+  if (elf.g.visible && running) {
+    tmpV.set(pl.pos.x, pl.pos.y + 1.2, pl.pos.z).project(camera);
+    const centre = Math.abs(tmpV.x) < 0.22 && tmpV.y > -0.6 && tmpV.y < 0.5;
+    if (centre && best < 0.55) want = 0.35;
+  }
+  CAMV.fade += (want - CAMV.fade) * Math.min(1, dt * 8);
+  if (CAMV.fade > 0.985) {
+    if (CAMV.faded) {
+      CAMV.faded = false;
+      elf.g.traverse((o) => {
+        if (o.isMesh && o.userData.fadeOrig && o.material === o.userData.fadeMat) o.material = o.userData.fadeOrig;
+      });
+    }
+    return;
+  }
+  CAMV.faded = true;
+  elf.g.traverse((o) => {
+    if (!o.isMesh || Array.isArray(o.material)) return;
+    if (o.material !== o.userData.fadeMat) {
+      // shared materials (mc cache) are cloned once per original so nothing else fades with the elf
+      let c = CAMV.mats.get(o.material);
+      if (!c) {
+        c = o.material.clone();
+        c.transparent = true;
+        c.userData.baseOp = o.material.opacity;
+        CAMV.mats.set(o.material, c);
+      }
+      o.userData.fadeOrig = o.material;
+      o.userData.fadeMat = c;
+      o.material = c;
+    }
+    o.material.opacity = o.material.userData.baseOp * CAMV.fade;
+  });
 }
 function updateLights(t) {
   const px = pl.pos.x,

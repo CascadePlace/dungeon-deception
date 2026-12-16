@@ -40,6 +40,7 @@ function updateHUD() {
   $('hpb').style.width = (P.hp / mh) * 100 + '%';
   setTxt('hpt', Math.ceil(P.hp) + ' / ' + mh);
   $('xpb').style.width = (P.xp / xpNeed(P.lvl)) * 100 + '%';
+  setTxt('xpt', `XP ${Math.floor(P.xp)} / ${xpNeed(P.lvl)}`);
   setTxt('coins', P.coins);
   setTxt('pots', (P.potions.minor || 0) + (P.potions.greater || 0));
   setTxt('tch', P.torches);
@@ -78,7 +79,7 @@ function updateHUD() {
   });
   const hint = $('hint');
   if (focus && !modal) {
-    setHtml('hint', '<kbd>Enter</kbd>' + esc(focus.label()));
+    setHtml('hint', `<kbd>${isTouch() ? 'Use' : esc(keyOf('use', 'Enter'))}</kbd>` + esc(focus.label()));
     hint.hidden = false;
   } else hint.hidden = true;
   let lore = '';
@@ -96,7 +97,7 @@ function updateHUD() {
     lore = 'The portal at the chamber’s end shimmereth. Step within to make thine escape.';
   setTxt('lore', lore);
   $('lore').hidden = !lore || !!modal;
-  $('lockhint').hidden = !!modal || locked || lockFailed;
+  $('lockhint').hidden = !!modal || locked || lockFailed || !!focus; // never on top of the Use prompt
 }
 const mini = $('mini'),
   mctx = mini.getContext('2d');
@@ -152,6 +153,7 @@ function drawMini() {
     mctx.fillStyle = '#7ad8ff';
     mctx.fillRect(ox + (map.gateX + 8) * s, oy + (map.gate[1] - 0.5) * s, s * 1.5, s * 2);
   }
+  if (typeof drawMiniExtra === 'function') drawMiniExtra(mctx, ox, oy, s);
   const px = ox + (pl.pos.x / TILE) * s,
     py = oy + (pl.pos.z / TILE) * s,
     fx = Math.sin(pl.yaw),
