@@ -36,7 +36,7 @@ const MON_TEX = (() => {
     fn(x, n);
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.encoding = THREE.sRGBEncoding;
+    t.colorSpace = THREE.SRGBColorSpace;
     return t;
   };
   const R = Math.random,

@@ -1,6 +1,6 @@
 # Dungeon Deception
 
-A third-person dungeon crawler that runs in the browser, built with three.js r128. You play an elf
+A third-person dungeon crawler that runs in the browser, built with three.js r187. You play an elf
 ranger working through eight procedurally generated labyrinths and then an endless descent. Each level has
 puzzles that kindle the seals on the boss gate, secret chambers, traps, goblins and orcs, spells and a warden
 at the end. Every labyrinth has its own look (earth cave, basalt and magma, burnt keep, log palisade, crystal
@@ -37,7 +37,7 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 - `src/game/manifest.json` lists the fragments in order.
 - `tools/vite-plugin-game.js` provides `virtual:game`. It concatenates the fragments in manifest order into
   one function, `export default function runGame(THREE) { 'use strict'; ...fragments... }`.
-- `src/main.js` imports three from npm (pinned to `three@0.128.0`) and calls `runGame(THREE)`.
+- `src/main.js` imports three from npm (pinned to `three@0.187.0`) and calls `runGame(THREE)`.
 - Any fragment can use or assign any top-level name from any other fragment. Order matters only for code
   that runs at load time: a `const`/`let` must be initialised before top-level code that runs immediately
   reads it. Function declarations are hoisted.
@@ -232,5 +232,20 @@ With `?test`, `window.__DD_TEST__.voice` exposes `queue()`, `last()`, `say`, `st
   at the end of the builder (one draw call per material); posable models built from groups use `rigidSkin(group)`.
   Direct children of `world` are culled when they are past the fog or behind walls (`cullTick` switches their
   `layers`, never `.visible`); a child holding fog-free materials is kept out to 36 units.
+- **three.js version and the r128 look**: the game was made on r128 and moved to r187. `10-three-setup.js` keeps the
+  r128 look, so all colours, light values and bump scales keep their old meaning:
+  - `THREE.ColorManagement.enabled = false`: hex colours, vertex colours, fog and background are used as given (no
+    sRGB-to-linear conversion). Colour canvas textures set `t.colorSpace = THREE.SRGBColorSpace`; data maps
+    (roughness, metalness) leave it unset. `renderer.outputColorSpace = THREE.SRGBColorSpace`.
+  - Lights: write intensities in the old (legacy) units, as before. `lightsFlush` and every `hemi.intensity`
+    assignment multiply by `LIGHT_K` (= PI) for three's physical units; set hemisphere intensity as
+    `x * LIGHT_K` if you add another assignment. The legacy distance falloff `(1 - d/distance)^decay` is patched back
+    into `ShaderChunk.lights_pars_begin`, so `distance` and `decay` keep their r128 meaning.
+  - `chunkPatch` also restores r128 bump mapping (unnormalised derivatives; an sRGB colour map used as a bump map is
+    re-encoded before use) and removes the newer diffuse/specular energy-conservation terms of `MeshStandardMaterial`.
+    It warns in the console if a later three changes those chunks.
+  - Custom `ShaderMaterial`s that want tone mapping and output conversion end with
+    `#include <tonemapping_fragment>` and `#include <colorspace_fragment>` (the old `encodings_fragment` is gone).
+  - A `SkinnedMesh` is frustum-culled by its own `boundingSphere`, not its geometry's (`rigidSkin` sets it).
 - `tests/baseline/*.json` holds the smoke numbers from before and after the split (seed 424242), for
   reference.

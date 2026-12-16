@@ -1,6 +1,7 @@
 /* ===== themes module ===== */
 /* ---------- level themes: atmosphere, decor props, ambient particles ---------- */
-// One entry per hand-made level (li 0..7). Fog and background are screen colours (r128 applies fog after encoding).
+// One entry per hand-made level (li 0..7). Fog and background are screen colours (fog is mixed in after the output colour conversion, and
+// ColorManagement is off: see 10-three-setup.js).
 const THEME_T = [
   {
     n: 'mossy',

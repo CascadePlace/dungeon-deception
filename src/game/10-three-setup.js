@@ -16,7 +16,12 @@ if (!renderer) {
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
 renderer.setSize(innerWidth, innerHeight);
-renderer.outputEncoding = THREE.sRGBEncoding;
+// Colour: the game's colours (hex values, vertex colours, fog, background) were all tuned on three r128, which used them
+// as given. Turning ColorManagement off keeps that: no sRGB-to-linear conversion of THREE.Color values, so fog and the
+// background stay screen colours (fog is still mixed in after the output conversion). Canvas textures are tagged
+// SRGBColorSpace and are decoded to linear when sampled, as r128's sRGBEncoding did.
+THREE.ColorManagement.enabled = false;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
 renderer.domElement.id = 'gl';
@@ -25,7 +30,91 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050302);
 scene.fog = new THREE.Fog(0x050302, 4, 40);
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.05, 140);
-const hemi = new THREE.HemisphereLight(0x9a8468, 0x1a120c, 0.3);
+/* Lights: three r165 removed the legacy light mode the game was lit with. Two things changed and both are undone here,
+   so every intensity, distance and decay in the game keeps its r128 meaning:
+   - legacy mode scaled punctual and hemisphere light by PI; the physical mode does not. Real lights get the game's
+     intensity times LIGHT_K (= PI) where they are set: lightsFlush() for the point-light pool, and every
+     hemi.intensity assignment.
+   - the physical falloff 1/d^decay (with a smooth window at `distance`) replaces the legacy curve
+     (1 - d/distance)^decay. The legacy curve is put back in the shared lighting chunk; the game's lights were all
+     placed and tuned with it (the physical curve blows out walls next to a torch and darkens the corridor beyond). */
+const LIGHT_K = Math.PI;
+// r128 shading kept where later three changed it (both chunks are shared by every lit material, so this runs before
+// anything compiles): a missing pattern only warns, and the look then drifts to the newer behaviour.
+function chunkPatch(name, re, to) {
+  const src = THREE.ShaderChunk[name];
+  if (src && re.test(src)) THREE.ShaderChunk[name] = src.replace(re, to);
+  else console.warn('three: shader chunk ' + name + ' changed; r128 look not restored');
+}
+chunkPatch(
+  'lights_pars_begin',
+  /float getDistanceAttenuation\([^)]*\) \{[\s\S]*?\n\}\n/,
+  `float getDistanceAttenuation( const in float lightDistance, const in float cutoffDistance, const in float decayExponent ) {
+	if ( cutoffDistance > 0.0 && decayExponent > 0.0 ) return pow( saturate( - lightDistance / cutoffDistance + 1.0 ), decayExponent );
+	return 1.0;
+}
+`,
+);
+// Bump maps, two changes:
+// - newer three normalises the screen-space position derivatives, which makes bumps the same strength at every
+//   distance. Every bumpScale in the game was tuned on r128, where the relief is strong close up and fades with
+//   distance, so the unnormalised derivatives come back.
+// - most walls and floors use their colour texture as the bump map too. r128 decoded sRGB only in colour slots, so
+//   bump heights were the raw (sRGB-encoded) texel values. Now an SRGBColorSpace texture is decoded by the GPU in
+//   every slot, so materials whose bump map is sRGB re-encode the sampled height (BUMP_SRGB, one program variant).
+chunkPatch(
+  'bumpmap_pars_fragment',
+  /vec3 vSigmaX = normalize\( dFdx\( surf_pos\.xyz \) \);\s*vec3 vSigmaY = normalize\( dFdy\( surf_pos\.xyz \) \);/,
+  'vec3 vSigmaX = dFdx( surf_pos.xyz ); vec3 vSigmaY = dFdy( surf_pos.xyz );',
+);
+chunkPatch(
+  'bumpmap_pars_fragment',
+  /(vec2 dHdxy_fwd\(\) \{[\s\S]*?)texture2D\( bumpMap, (\w+) \)\.x([\s\S]*?)texture2D\( bumpMap, ([\w +]+?) \)\.x([\s\S]*?)texture2D\( bumpMap, ([\w +]+?) \)\.x/,
+  `float bumpTexel( const in vec2 uv ) {
+		vec4 t = texture2D( bumpMap, uv );
+		#ifdef BUMP_SRGB
+			t = sRGBTransferOETF( t );
+		#endif
+		return t.x;
+	}
+	$1bumpTexel( $2 )$3bumpTexel( $4 )$5bumpTexel( $6 )`,
+);
+// Energy conservation added to MeshStandardMaterial after r128 (diffuse light minus what the specular lobe reflects,
+// and a multi-scatter boost of the specular lobe) darkens every wall and floor, most at grazing angles. The game's
+// lights and materials were tuned without it, so it is taken back out.
+chunkPatch(
+  'lights_physical_pars_fragment',
+  /(reflectedLight\.directDiffuse \+= irradiance \* diffuseBRDF) \* \( 1\.0 - F \);/,
+  '$1;',
+);
+chunkPatch(
+  'lights_physical_pars_fragment',
+  /(vec3 diffuse = irradiance \* BRDF_Lambert\( material\.diffuseContribution \)) \* \( 1\.0 - singleScattering - multiScattering \);/,
+  '$1;',
+);
+chunkPatch(
+  'lights_fragment_begin',
+  /material\.multiScatteringCompensation = [^;]*;/,
+  'material.multiScatteringCompensation = vec3( 1.0 );',
+);
+{
+  const SP = THREE.MeshStandardMaterial.prototype,
+    srgbBump = (m) => !!(m.bumpMap && m.bumpMap.colorSpace === THREE.SRGBColorSpace);
+  SP.customProgramCacheKey = function () {
+    return srgbBump(this) ? 'bumpSRGB' : '';
+  };
+  SP.onBeforeCompile = function (sh) {
+    if (srgbBump(this)) sh.fragmentShader = '#define BUMP_SRGB\n' + sh.fragmentShader;
+  };
+}
+// Newer three draws a transparent double-sided material in two passes (back faces, then front faces), which doubles
+// the draw calls of every glow, flame card and fading part. r128 drew them in one pass and the game was tuned on that.
+Object.defineProperty(THREE.Material.prototype, 'forceSinglePass', {
+  get: () => true,
+  set() {},
+  configurable: true,
+});
+const hemi = new THREE.HemisphereLight(0x9a8468, 0x1a120c, 0.3 * LIGHT_K);
 scene.add(hemi);
 /* ---- fixed light pool ----
    The shader of every lit material is compiled for a fixed number of point lights, so adding or removing a light
@@ -120,7 +209,7 @@ function lightsFlush(dt, px, pz, far) {
     l.color.copy(v.color);
     l.distance = v.distance;
     l.decay = v.decay;
-    l.intensity = v.intensity * s.k;
+    l.intensity = v.intensity * s.k * LIGHT_K; // legacy units to physical (see LIGHT_K)
   }
   for (let i = 0; i < LREQ.n; i++) LREQ.a[i].intensity = 0;
   LREQ.n = 0;

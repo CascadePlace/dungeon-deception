@@ -112,7 +112,7 @@ function applyTheme() {
   scene.fog.far = far;
   hemi.color.setHex(mix('sky'));
   hemi.groundColor.setHex(mix('gnd'));
-  hemi.intensity = hi;
+  hemi.intensity = hi * LIGHT_K;
   const sc = mix('sc');
   pool.forEach((l) => l.color.setHex(sc));
   if (wallMat) {
@@ -179,7 +179,7 @@ function updateDecor(dt, t) {
   for (const p of S.pulse) p.m.opacity = p.b * (1 + p.a * Math.sin(t * p.s + p.p));
   if (S.shimmer && S.far) {
     scene.fog.far = S.far * (1 + 0.05 * Math.sin(t * 1.7) * Math.sin(t * 0.63));
-    hemi.intensity = S.hi * (1 + 0.1 * Math.sin(t * 2.3) * Math.sin(t * 0.9 + 1));
+    hemi.intensity = LIGHT_K * S.hi * (1 + 0.1 * Math.sin(t * 2.3) * Math.sin(t * 0.9 + 1));
   }
   // two pooled theme lights follow the nearest glowing decor (crystals, braziers, lava seams...)
   const L = themeLights;

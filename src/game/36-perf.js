@@ -279,9 +279,8 @@ function rigidSkin(root, skip) {
     geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
     geo.computeBoundingSphere();
     geo.boundingSphere.radius *= 1.6; // limbs swing outside the bind pose
-    const mat = ms[0].material;
-    mat.skinning = true; // three r128 needs the flag; later versions ignore it
-    const mesh = new THREE.SkinnedMesh(geo, mat);
+    const mesh = new THREE.SkinnedMesh(geo, ms[0].material);
+    mesh.boundingSphere = geo.boundingSphere.clone(); // a SkinnedMesh is frustum-culled by its own sphere (r151+)
     for (const o of ms) o.parent.remove(o);
     root.add(mesh);
     meshes.push(mesh);

@@ -294,7 +294,7 @@ function elf_canvas(w, h, fn) {
   x.putImageData(d, 0, 0);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.encoding = THREE.sRGBEncoding;
+  t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 2;
   return t;
 }
