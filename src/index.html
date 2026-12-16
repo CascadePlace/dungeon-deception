@@ -22,7 +22,7 @@
     <div class="who"><span class="cz">Elf Ranger</span><span id="plv" class="cz">Lv 1</span></div>
     <div class="bar"><i id="hpb"></i><span id="hpt">100 / 100</span></div>
     <div class="bar mp" id="mpw" hidden><i id="mpb"></i><span id="mpt"></span></div>
-    <div class="bar xp"><i id="xpb"></i></div>
+    <div class="bar xp"><i id="xpb"></i><span id="xpt"></span></div>
     <div class="row"><span>Gold <b id="coins">0</b></span><span>Potions <b id="pots">0</b></span><span>Torches <b id="tch">0</b></span></div>
     <div id="buffs"></div>
   </div>
@@ -30,11 +30,15 @@
     <div id="lvname" class="cz"></div>
     <canvas id="mini" width="176" height="176"></canvas>
     <div id="goals"></div>
+    <button id="mkey" type="button" aria-expanded="false" aria-controls="mlegend">Map key</button>
+    <div id="mlegend" hidden></div>
   </div>
   <div id="bossbar" class="hud" hidden><div id="bossn" class="cz"></div><div class="bar"><i id="bossb"></i></div></div>
   <div id="lockhint" class="hud plate" hidden><kbd>Click</kbd>the dungeon to steer with thy mouse</div>
   <div id="lore" class="hud plate" hidden></div>
   <div id="hint" class="hud plate" hidden></div>
+  <div id="encalert" class="hud plate" role="status" hidden></div>
+  <div id="tip" class="hud plate" role="status" hidden></div>
   <div id="abar" class="hud"></div>
   <div id="toasts" class="hud"></div>
 </div>
@@ -42,22 +46,11 @@
 
 <div id="title" class="modal" hidden>
   <div class="card title-card">
-    <h1>Dungeon<br>Deception</h1>
+    <h1>Dungeon <br>Deception</h1>
     <p class="lede">Thou art an elf bearing naught but a wooden spear, cast into a labyrinth that lieth. Solve its riddles, uncover its hidden chambers, break the seals upon the iron gate, and slay the warden of every maze to descend ever deeper.</p>
     <div class="btns"><button id="bcont" class="btn" hidden>Continue</button><button id="bnew" class="btn ember">Enter the dungeon, if thou darest</button></div>
-    <table class="keys">
-      <tr><td>Mouse</td><td>Look around and turn. Click the dungeon to capture the mouse</td></tr>
-      <tr><td>Esc</td><td>Pause (also opens your satchel). The game also pauses when the window loses focus</td></tr>
-      <tr><td>Arrow keys</td><td>Up and Down go forth and back, Left and Right step aside</td></tr>
-      <tr><td>Shift</td><td>Leap (o’er shockwaves)</td></tr>
-      <tr><td>Left click</td><td>Strike with thy chosen attack (hold to keep smiting)</td></tr>
-      <tr><td>Right click</td><td>Thy satchel: attacks, defence, potions, weapons and loot</td></tr>
-      <tr><td>Enter</td><td>Plunder, take up, pull levers, press bricks, read altars</td></tr>
-      <tr class="x"><td>1–6 · Q E R</td><td>Swift keys: choose an attack · parry, mend, iron skin</td></tr>
-      <tr class="x"><td>Tab</td><td>Cycle through the stances you know</td></tr>
-      <tr class="x"><td>T · P · M</td><td>Light or put out a torch · drink a health potion (P does not pause: use Esc) · music on or off</td></tr>
-      <tr class="x"><td>Z X C V</td><td>Cast thy spells: forcefield, light, wormhole, mirror (learnt as thou growest)</td></tr>
-    </table>
+    <h3 class="kh">Controls</h3>
+    <dl id="tkeys" class="keys"></dl>
   </div>
 </div>
 
@@ -75,9 +68,9 @@
   <div class="card wide">
     <div class="mhead"><h2>Satchel &amp; Skills</h2><button class="btn sm" data-a="close">Close</button></div>
     <p id="mstats" class="sub"></p>
-    <div class="tabs" id="mtabs"><button data-a="tab:combat">Attacks</button><button data-a="tab:defense">Defence</button><button data-a="tab:potions">Potions</button><button data-a="tab:gear">Weapons &amp; Loot</button><button data-a="tab:spells">Spells</button><button data-a="tab:talents">Talents</button></div>
+    <div class="tabs" id="mtabs"><button data-a="tab:combat">Attacks</button><button data-a="tab:defense">Defence</button><button data-a="tab:potions">Potions</button><button data-a="tab:gear">Weapons &amp; Loot</button><button data-a="tab:spells">Spells</button><button data-a="tab:talents">Talents</button><button data-a="tab:tips">Tips</button><button data-a="tab:help">Controls</button></div>
     <div id="mbody"></div>
-    <p class="sub">Right-click or Esc to close. The dungeon holdeth its breath whilst this lieth open.</p>
+    <p class="sub mfoot"><span class="kb-only">Esc or right-click to close. H shows the controls.</span><span class="touch-only">Tap Close or Menu to go back.</span> The game is paused while this is open.</p>
   </div>
 </div>
 
@@ -101,13 +94,23 @@
     <p id="shopq" class="sub"></p><div id="shopb"></div><p id="shops" class="sub" aria-live="polite"></p></div>
 </div>
 
+<div id="skillc" class="modal" hidden>
+  <div class="card skc" role="dialog" aria-labelledby="skt"><small class="cz">Something new</small><h2 id="skt"></h2><div id="skb"></div>
+    <div class="btns"><button id="skok" class="btn ember"><kbd class="kb-only">Enter</kbd>Got it</button></div></div>
+</div>
+
 <div id="endc" class="modal" hidden>
   <div class="card"><h2 id="endt"></h2><div id="endb"></div><div class="btns"><button id="endbtn" class="btn ember"></button></div></div>
 </div>
 
 <div id="touch" hidden>
   <div class="joy" id="joy" role="application" aria-label="Movement joystick"><div class="joyk" id="joyk"></div></div>
-  <div class="tact"><button data-t="use">Enter</button><button data-t="menu">Menu</button><button data-t="jump">Jump</button><button data-t="atk">Attack</button><button data-t="spell" hidden>Spell</button></div>
+  <div class="tpad">
+    <div id="tchoose" hidden></div>
+    <button data-t="flee" class="tflee" hidden>Flee</button>
+    <div class="tsec"><button data-t="pot" aria-label="Drink a potion">Potion<b id="tpotn"></b></button><button data-t="torch" aria-label="Light or put out a torch">Torch<b id="ttchn"></b></button><button data-t="parry" hidden>Parry</button><button data-t="skills" aria-label="Choose attack or spell" hidden>Skills</button></div>
+    <div class="tact"><button data-t="use">Use</button><button data-t="menu">Menu</button><button data-t="jump">Jump</button><button data-t="atk">Attack</button><button data-t="spell" hidden>Spell</button></div>
+  </div>
 </div>
 
 <script type="module" src="./main.js"></script>

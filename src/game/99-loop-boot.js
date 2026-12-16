@@ -2,6 +2,7 @@
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame);
+  if (typeof bgThrottle === 'function' && bgThrottle(now)) return; // the title backdrop renders slowly
   const raw = last ? (now - last) / 1000 : 0.016,
     dt = Math.min(0.05, raw);
   last = now;
@@ -22,6 +23,7 @@ function frame(now) {
       if (typeof objTick === 'function') objTick(dt);
       updateFocus();
     }
+    if (typeof guideTick === 'function') guideTick(dt, t, live);
     if (modHook.decor) runHook('decor', dt, t);
     animElf(live ? sdt : 0);
     wallLodTick(dt);
@@ -84,7 +86,7 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
     hurtPlayer,
     pauseGame,
     openLoot,
-    openEncounter,
+    openEncounter: (m) => openEncounter(m, true),
     perf: PERF,
     getWorld: () => world,
     getMonsters: () => monsters,
@@ -103,6 +105,7 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
     dd: typeof ddTestApi === 'function' ? ddTestApi() : null,
     combat: typeof combatTestApi === 'function' ? combatTestApi() : null,
     econ: typeof econTestApi === 'function' ? econTestApi() : null,
+    guide: typeof guideTestApi === 'function' ? guideTestApi() : null,
   };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready((d) => safeBoot(d || hot.data || {}));

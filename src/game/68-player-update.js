@@ -320,7 +320,11 @@ function animElf(dt) {
     e.head.rotation.x = 0;
     elfPot.visible = false;
   }
+  // at rest the spear leans out over the shoulder instead of standing upright in the middle of the view
+  const rest = pl.animT > 0 || wieldsTorch() ? 0 : 1;
+  pl.wRest = lerp(pl.wRest == null ? 1 : pl.wRest, rest, Math.min(1, dt * (rest ? 5 : 16)));
   e.wpn.rotation.x = wrx;
+  e.wpn.rotation.z = 0.45 * pl.wRest; // tip leans out over the right shoulder
   e.wpn.position.set(wx, wy, wz);
   e.armR.rotation.x = arx;
   e.g.position.copy(pl.pos);

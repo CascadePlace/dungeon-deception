@@ -29,7 +29,7 @@ describe('validateSave', () => {
   });
   it('repairs the partly corrupted save that used to hang boot', () => {
     const s = G.validateSave({ v: 1, li: 0, P: { equip: {} }, seed: 1 });
-    expect(s).toMatchObject({ v: 2, li: 0, seed: 1 });
+    expect(s).toMatchObject({ v: G.SAVE_V, li: 0, seed: 1 });
     expect(s.P).toEqual(G.newPlayer());
   });
   it('migrates a v1 save: adds the flame torch and spells, keeps progress', () => {
@@ -100,10 +100,10 @@ describe('validateSave', () => {
     const s = G.validateSave({ v: 2, li: 1, seed: 5, P });
     expect(s.P.equip).toEqual({ weapon: 'wood_spear', head: 'leather_cap', body: null, feet: null });
   });
-  it('a valid v2 save round-trips unchanged', () => {
+  it('a valid v2 save migrates to v3 with no checkpoint', () => {
     const P = G.newPlayer();
     const s = { v: 2, li: 4, seed: 123, P };
-    expect(G.validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    expect(G.validateSave(JSON.parse(JSON.stringify(s)))).toEqual({ ...s, v: 3, cp: null });
   });
 });
 
@@ -117,7 +117,7 @@ describe('readSave', () => {
   it('reads and validates through the same path as boot', () => {
     store.set(G.SAVE_KEY, JSON.stringify({ v: 1, li: 2, P: { equip: {} }, seed: 9 }));
     const s = G.readSave();
-    expect(s).toMatchObject({ v: 2, li: 2, seed: 9 });
+    expect(s).toMatchObject({ v: G.SAVE_V, li: 2, seed: 9 });
     expect(s.P.equip.weapon).toBe('wood_spear');
   });
 });

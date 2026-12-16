@@ -43,10 +43,12 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
   files. `npm test` checks this.
 - Do not add `import`/`export` to fragments. `three` is available as `THREE`.
 - A test-only hook, `window.__DD_TEST__` (`startLevel`, `renderer`, `setSeed`, `getState`, `hurtPlayer`,
-  `pauseGame`, `openLoot`, `openEncounter`, `perf`, `getWorld`, `getMonsters`, and `econ` for the merchant, puzzles and objectives), exists only when the URL
+  `pauseGame`, `openLoot`, `openEncounter`, `perf`, `getWorld`, `getMonsters`, and `econ` for the merchant, puzzles and objectives, `guide`; `openEncounter` always shows the card), exists only when the URL
   contains `?test`.
 - Keys: Esc pauses (opens the satchel menu); losing the pointer lock, window blur and hiding the tab also pause.
-  P drinks a health potion and does **not** pause, because one key cannot do both.
+  P drinks a health potion and does **not** pause, because one key cannot do both. H or F1 opens the Controls tab; F flees
+  in real time. The `encounters` setting (`always` | `smart` | `off`, read with `getSetting` when present) decides when the
+  Battle/Flee card appears; `guideReset()` clears the tutorial tips.
 
 ### File map (`src/game/`, in load order)
 
@@ -84,12 +86,15 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `61-puzzles.js`                                 | puzzle modals: runes, relic shrine, mosaic (rotation), gears (free pegs), mirrors, weight scale          |
 | `62-deception.js`                               | deception runtime: tells, Light Burst reveal, `openRiddle`, `noteSeen`                                   |
 | `63-objectives.js`                              | bonus objectives at runtime: extra `stats` fields, goals-panel rows, level-complete rewards              |
+| `63-encounters.js`                              | guide memory (`dungeon-deception-guide`), key names/remap, `encounters` setting, real-time alert and Flee (F)        |
 | `65-hud.js`                                     | HUD, action bar, minimap                                                                                 |
+| `66-guide.js`                                   | contextual tips, one-time skill cards, Tips and Controls tabs (H/F1), map key, touch extras, title backdrop throttle |
 | `68-player-update.js`                           | player movement and animation                                                                            |
 | `70-camera-lights.js`                           | camera, torch lights, ambience, tweens                                                                   |
 | `72-level-flow.js`                              | `startLevel`, save                                                                                       |
-| `73-save.js`                                    | save v2: `migrateSave`, `validateSave`, `readSave`, `applySave` (one load path: boot and Continue)       |
+| `73-save.js`                                    | save v3 (mid-level checkpoint `cp`): `migrateSave`, `validateSave`, `readSave`, `applySave` (one load path: boot and Continue)       |
 | `74-merchant.js`                                | "The Hooded Pedlar" between levels: seeded stock, reforge, sharpening; `econTestApi`                     |
+| `74-checkpoints.js`                             | mid-level checkpoints: `cpSave` when a seal is lit or a secret opened, `cpRestore` on Continue                       |
 | `75-input.js`                                   | keyboard, mouse, pointer lock, touch joystick                                                            |
 | `76-title-pause.js`                             | title screen (Continue/New game, overwrite confirm), `pauseGame` on lock loss/blur/hidden, context lost  |
 | `77-settings-ui.js`                             | Settings panel (satchel tab + title), applies settings live, dialog roles, focus, live regions, colour-blind map                |

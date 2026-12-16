@@ -121,7 +121,9 @@ function threat(m) {
         ? ['Perilous', 'high']
         : ['Most deadly', 'deadly'];
 }
-function openEncounter(m) {
+// force: always show the card (test hook); otherwise the encounters setting may handle it in real time
+function openEncounter(m, force) {
+  if (!force && typeof encounterGate === 'function' && encounterGate(m)) return;
   encM = m;
   $('ek').textContent = m.boss
     ? 'The warden of this labyrinth' + guardNote()
@@ -153,6 +155,10 @@ function chooseBattle() {
 function chooseFlee() {
   const m = encM;
   closeModal();
+  fleeResolve(m);
+}
+// the flee roll, shared by the card and the real-time Flee key/button (63-encounters.js)
+function fleeResolve(m) {
   if (!m || m.dead) return;
   if (Math.random() < fleeChance(m)) {
     pl.boostT = 3;
@@ -295,6 +301,7 @@ function renderMenu() {
         .join('') +
       `<h3>Torchlight</h3><button class="opt" data-a="torch"><span class="k">${P.torches}</span><span class="t"><b>${pl.torchLit ? 'Snuff out thy torch' : 'Kindle a torch'}</b><small>${pl.torchLit ? `Thy torch hath about ${Math.ceil(pl.fuel)}s of flame left.` : P.torches > 0 || pl.fuel > 0 ? 'Each torch burneth nigh on three minutes. Dark labyrinths are deadly without one.' : 'Thou carriest no torches. Take burning ones from the wall sconces with Enter.'}</small></span><em>${pl.torchLit ? 'Snuff' : 'Kindle'}</em></button>`;
   } else if (mtab === 'spells') h = spellsMenuHtml();
+  else if (mtab === 'tips' || mtab === 'help') h = typeof guideMenuHtml === 'function' ? guideMenuHtml(mtab) : '';
   else if (mtab === 'talents') h = talentsMenuHtml();
   else if (mtab === 'settings' && typeof settingsHtml === 'function') h = settingsHtml('m');
   else h = gearMenuHtml();
