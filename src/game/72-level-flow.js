@@ -1,24 +1,77 @@
 /* ---------- level flow ---------- */
-function startLevel(i,preview){
- li=i;def=levelDef(i);clearWorld();
- map=buildMap(def,(runSeed*31+i*7919)>>>0);buildWorld();
- pl.pos.set(map.start.x,0,map.start.z);pl.safe=null;pl.lastHole=null;pl.yaw=map.start.yaw;pl.vy=0;pl.onGround=true;pl.animT=0;pl.hitQ=[];pl.cd={};pl.tcd={};pl.dashT=pl.kbT=pl.boostT=pl.parryT=pl.ironT=pl.mendT=0;pl.invT=1;
- if(!def.dark&&pl.torchLit&&!wieldsTorch())pl.torchLit=false;
- if(def.dark&&pl.fuel>0)pl.torchLit=true;
- camInit=false;focus=null;spellsLevelStart();
- P.hp=maxHp();levelStartP=JSON.parse(JSON.stringify(P));
- stats={kills:0,secrets:0,coins0:P.coins,t0:performance.now()};
- hemi.intensity=def.dark?.05:.34;scene.fog.color.setHex(def.dark?0x000000:0x080605);scene.background.setHex(def.dark?0x000000:0x050302);scene.fog.near=def.dark?1.5:5;scene.fog.far=def.dark?21:44;
- hemi.color.setHex(0x9a8468);hemi.groundColor.setHex(0x1a120c);pool.forEach(l=>l.color.setHex(0xff8a3a));
- if(typeof applyTheme==='function'){try{applyTheme()}catch(e){console.error(e)}}
- applyLook();rebuildBar();
- if(preview)return;
- running=true;save();$('hud').hidden=false;
- const b=$('banner');b.hidden=true;$('bn1').textContent=(o=>o?'The '+o+' Labyrinth':'Labyrinth '+(i+1))(['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth'][i]);$('bn2').textContent=def.n;
- $('bn3').textContent=def.dark?'A lightless labyrinth. Kindle a torch with T, and take burning torches from the walls with Enter.':i===0?'Solve the puzzles to kindle the seals upon the iron gate, find the hidden chambers, then vanquish the warden beyond.':`${map.puzzles.length} seals to kindle, ${map.secrets.length} secret chambers, and ${def.boss.n} awaiting thee at the end.`;
- const th=typeof trapHint==='function'?trapHint():'';if(th)$('bn3').textContent+=' '+th;
- void b.offsetWidth;b.hidden=false;clearTimeout(startLevel.bt);startLevel.bt=setTimeout(()=>b.hidden=true,5600)}
-function saveData(){return levelStartP?{v:1,li,P:levelStartP,seed:runSeed}:null}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData()))}catch(e){}}
-try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>saveData())}catch(e){}
-
+function startLevel(i, preview) {
+  li = i;
+  def = levelDef(i);
+  clearWorld();
+  map = buildMap(def, (runSeed * 31 + i * 7919) >>> 0);
+  buildWorld();
+  pl.pos.set(map.start.x, 0, map.start.z);
+  pl.safe = null;
+  pl.lastHole = null;
+  pl.yaw = map.start.yaw;
+  pl.vy = 0;
+  pl.onGround = true;
+  pl.animT = 0;
+  pl.hitQ = [];
+  pl.cd = {};
+  pl.tcd = {};
+  pl.dashT = pl.kbT = pl.boostT = pl.parryT = pl.ironT = pl.mendT = 0;
+  pl.invT = 1;
+  if (!def.dark && pl.torchLit && !wieldsTorch()) pl.torchLit = false;
+  if (def.dark && pl.fuel > 0) pl.torchLit = true;
+  camInit = false;
+  focus = null;
+  spellsLevelStart();
+  P.hp = maxHp();
+  levelStartP = JSON.parse(JSON.stringify(P));
+  stats = { kills: 0, secrets: 0, coins0: P.coins, t0: performance.now() };
+  hemi.intensity = def.dark ? 0.05 : 0.34;
+  scene.fog.color.setHex(def.dark ? 0x000000 : 0x080605);
+  scene.background.setHex(def.dark ? 0x000000 : 0x050302);
+  scene.fog.near = def.dark ? 1.5 : 5;
+  scene.fog.far = def.dark ? 21 : 44;
+  hemi.color.setHex(0x9a8468);
+  hemi.groundColor.setHex(0x1a120c);
+  pool.forEach((l) => l.color.setHex(0xff8a3a));
+  if (typeof applyTheme === 'function') {
+    try {
+      applyTheme();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  applyLook();
+  rebuildBar();
+  if (preview) return;
+  running = true;
+  save();
+  $('hud').hidden = false;
+  const b = $('banner');
+  b.hidden = true;
+  $('bn1').textContent = ((o) => (o ? 'The ' + o + ' Labyrinth' : 'Labyrinth ' + (i + 1)))(
+    ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'][i],
+  );
+  $('bn2').textContent = def.n;
+  $('bn3').textContent = def.dark
+    ? 'A lightless labyrinth. Kindle a torch with T, and take burning torches from the walls with Enter.'
+    : i === 0
+      ? 'Solve the puzzles to kindle the seals upon the iron gate, find the hidden chambers, then vanquish the warden beyond.'
+      : `${map.puzzles.length} seals to kindle, ${map.secrets.length} secret chambers, and ${def.boss.n} awaiting thee at the end.`;
+  const th = typeof trapHint === 'function' ? trapHint() : '';
+  if (th) $('bn3').textContent += ' ' + th;
+  void b.offsetWidth;
+  b.hidden = false;
+  clearTimeout(startLevel.bt);
+  startLevel.bt = setTimeout(() => (b.hidden = true), 5600);
+}
+function saveData() {
+  return levelStartP ? { v: 1, li, P: levelStartP, seed: runSeed } : null;
+}
+function save() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData()));
+  } catch (e) {}
+}
+try {
+  window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => saveData());
+} catch (e) {}
