@@ -30,6 +30,7 @@ function spellErr(id, e) {
   }
 }
 function spellKeyLbl(d) {
+  if (typeof boundKeyLabel === 'function' && d.key) return boundKeyLabel(d.key, d.keyLabel);
   return d.keyLabel || String(d.key || '').replace(/^Key|^Digit/, '');
 }
 function spellHex(c) {

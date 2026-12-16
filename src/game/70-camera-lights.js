@@ -3,7 +3,8 @@ const camPos = new THREE.Vector3(),
   camLook = new THREE.Vector3();
 let camInit = false;
 function updateCamera(dt, t) {
-  const yaw = pl.yaw + (running ? 0 : Math.sin(t * 0.25) * 0.6),
+  const still = typeof motionReduced === 'function' && motionReduced(),
+    yaw = pl.yaw + (running || still ? 0 : Math.sin(t * 0.25) * 0.6),
     fx = Math.sin(yaw),
     fz = Math.cos(yaw);
   const rx = -fz,
@@ -43,13 +44,14 @@ function updateCamera(dt, t) {
   }
   const k = 1 - Math.exp(-dt * 11);
   camPos.x += (tx - camPos.x) * k;
-  camPos.y += (ty - camPos.y) * k;
+  camPos.y += (ty - camPos.y) * (still ? 1 - Math.exp(-dt * 4) : k); // reduced motion: damp vertical bob
   camPos.z += (tz - camPos.z) * k;
   if (solidAt(camPos.x, camPos.z)) camPos.set(tx, ty, tz);
   camLook.x += (lx - camLook.x) * k;
   camLook.y += (ly - camLook.y) * k;
   camLook.z += (lz - camLook.z) * k;
   camera.position.copy(camPos);
+  if (shake > 0 && typeof shakeAllowed === 'function' && !shakeAllowed()) shake = 0; // settings: shake off / reduced motion
   if (shake > 0) {
     shake = Math.max(0, shake - dt);
     const a = shake * 0.18;

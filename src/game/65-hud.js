@@ -78,7 +78,10 @@ function updateHUD() {
   });
   const hint = $('hint');
   if (focus && !modal) {
-    setHtml('hint', '<kbd>Enter</kbd>' + esc(focus.label()));
+    setHtml(
+      'hint',
+      '<kbd>Enter</kbd>' + esc(typeof plainText === 'function' ? plainText(focus.label(), true) : focus.label()),
+    );
     hint.hidden = false;
   } else hint.hidden = true;
   let lore = '';
@@ -152,6 +155,7 @@ function drawMini() {
     mctx.fillStyle = '#7ad8ff';
     mctx.fillRect(ox + (map.gateX + 8) * s, oy + (map.gate[1] - 0.5) * s, s * 1.5, s * 2);
   }
+  if (typeof miniCB === 'function') miniCB(ox, oy, s);
   const px = ox + (pl.pos.x / TILE) * s,
     py = oy + (pl.pos.z / TILE) * s,
     fx = Math.sin(pl.yaw),

@@ -76,10 +76,12 @@ let hurtFlashT = -1e9;
 function flashHurt(k) {
   const now = performance.now();
   if (now - hurtFlashT < 500) return;
+  const fk = typeof getSetting === 'function' ? getSetting('flash') : 1; // settings: flash intensity 0..1
+  if (!(fk > 0)) return;
   hurtFlashT = now;
   const h = $('hurt');
   h.style.transition = 'none';
-  h.style.opacity = Math.min(0.45, 0.45 * (k || 1));
+  h.style.opacity = Math.min(0.45, 0.45 * (k || 1)) * fk;
   requestAnimationFrame(() => {
     h.style.transition = 'opacity .5s';
     h.style.opacity = 0;
@@ -118,7 +120,13 @@ function hurtPlayer(dmg, src, cause) {
   }
   dmg = spellsHurtFilter(dmg, src);
   if (!(dmg > 0)) return false;
-  const d = dmg * stanceVal('take') * (30 / (30 + armor())) * (pl.ironT > 0 ? 0.4 : 1) * (0.9 + Math.random() * 0.2);
+  const d =
+    dmg *
+    (typeof diffTaken === 'function' ? diffTaken() : 1) *
+    stanceVal('take') *
+    (30 / (30 + armor())) *
+    (pl.ironT > 0 ? 0.4 : 1) *
+    (0.9 + Math.random() * 0.2);
   P.hp -= d;
   comboReset();
   SFX.hurt();
@@ -147,7 +155,7 @@ function hurtPlayer(dmg, src, cause) {
 }
 function pitFall(h) {
   const kind = (h && h.kind) || 'lava',
-    dmg = (kind === 'lava' ? 16 : 10) + li * 3;
+    dmg = ((kind === 'lava' ? 16 : 10) + li * 3) * (typeof diffTaken === 'function' ? diffTaken() : 1);
   P.hp -= dmg;
   SFX.hurt();
   shake = Math.max(shake, 0.5);

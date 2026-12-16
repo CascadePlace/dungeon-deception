@@ -133,7 +133,10 @@ function updateDecor(dt, t) {
   if (!S || !world || S.world !== world) return;
   const px = pl.pos.x,
     pz = pl.pos.z;
+  const lo = typeof lowFx === 'function' && lowFx(); // quality Low: hide ambient decor particles
   for (const P of S.parts) {
+    P.p.visible = !lo;
+    if (lo) continue;
     const pos = P.pos,
       vel = P.vel,
       ph = P.ph,

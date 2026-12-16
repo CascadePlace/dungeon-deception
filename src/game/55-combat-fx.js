@@ -2,6 +2,7 @@
 let hitStop = 0;
 const sm01 = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 function addHitStop(s) {
+  if (typeof motionReduced === 'function' && motionReduced()) return;
   hitStop = Math.max(hitStop, s);
 }
 const FX = { sparks: [], mats: {}, trail: null, tex: null };

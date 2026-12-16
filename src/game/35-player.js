@@ -111,6 +111,8 @@ function newPlayer() {
     stance: 'balanced',
     kills: 0,
     spells: [],
+    diff: typeof getSetting === 'function' ? getSetting('difficulty') : 'normal', // per-run difficulty (settings)
+    diffLog: [], // mid-run difficulty changes: { li, from, to }
   };
 }
 const SLOTS = ['head', 'body', 'feet'];

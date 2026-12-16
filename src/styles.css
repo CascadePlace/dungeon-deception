@@ -206,7 +206,6 @@ body.touch #toasts{top:calc(140px + var(--sat))}
 body.touch #hint{bottom:calc(180px + var(--sab))}
 body.touch #lore{bottom:calc(226px + var(--sab))}
 @media(max-width:640px){#stats{width:min(250px,52vw);padding:8px 10px}#obj{width:min(150px,34vw)}#goals{font-size:12px}.slot{width:60px;height:56px}.slot .n{font-size:11px}#toasts{width:90vw;top:calc(190px + var(--sat))}#bossbar{top:auto;bottom:calc(240px + var(--sab));width:80vw}.card{padding:18px 16px}#hint{white-space:normal;width:max-content;max-width:90vw;text-align:center}}
-@media(prefers-reduced-motion:reduce){.toast,#banner{animation-duration:.01s;animation-delay:0s}#banner{animation:none;opacity:1}}
 /* deception: one-time hints, cursed tablets, riddle lockout */
 .toast.ddhint{border-color:#5fbf9a;color:#d6fff0;animation-duration:9s;max-width:520px}
 #pzq .ddrule{display:block;font:600 15px 'Alegreya Sans',sans-serif;color:#ffd27a;border:1px solid #7a5a2a;border-radius:6px;padding:6px 10px;margin-bottom:10px}

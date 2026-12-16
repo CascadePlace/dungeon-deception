@@ -165,7 +165,7 @@ function stanceSummary(id) {
   return out.length ? out.join(', ') + '.' : 'no bonuses or drawbacks.';
 }
 addEventListener('keydown', (e) => {
-  if (e.code !== 'Tab' || modal) return;
+  if (kcode(e) !== 'Tab' || modal) return;
   e.preventDefault();
   if (!running || e.repeat || !P) return;
   cycleStance();

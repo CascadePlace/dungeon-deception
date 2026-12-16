@@ -94,7 +94,7 @@ function wormSndStart() {
     o.connect(og);
     og.connect(f);
     f.connect(g);
-    g.connect(MG);
+    g.connect(SB || MG);
     s.start(t, Math.random());
     o.start(t);
     lfo.start(t);
