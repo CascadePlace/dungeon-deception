@@ -185,7 +185,7 @@ const LV = [
     dark: 0,
     gob: 3,
     orc: 0,
-    pz: 1,
+    pz: 2, // puzzles (seals) in this labyrinth
     sec: 2,
     pal: [118, 92, 64],
     moss: 1,
@@ -198,7 +198,7 @@ const LV = [
     dark: 0,
     gob: 4,
     orc: 1,
-    pz: 1,
+    pz: 3,
     sec: 2,
     pal: [66, 58, 56],
     moss: 0,
@@ -212,7 +212,7 @@ const LV = [
     stairs: 1,
     gob: 4,
     orc: 2,
-    pz: 2,
+    pz: 3,
     sec: 2,
     pal: [92, 70, 52],
     moss: 0,
@@ -225,7 +225,7 @@ const LV = [
     dark: 0,
     gob: 4,
     orc: 3,
-    pz: 2,
+    pz: 4,
     sec: 3,
     pal: [118, 92, 64],
     moss: 0.12,
@@ -238,7 +238,7 @@ const LV = [
     dark: 1,
     gob: 5,
     orc: 3,
-    pz: 2,
+    pz: 4,
     sec: 3,
     pal: [54, 62, 86],
     moss: 0.35,
@@ -251,7 +251,7 @@ const LV = [
     dark: 0,
     gob: 5,
     orc: 5,
-    pz: 3,
+    pz: 5,
     sec: 3,
     pal: [92, 92, 98],
     moss: 0,
@@ -264,7 +264,7 @@ const LV = [
     dark: 1,
     gob: 6,
     orc: 5,
-    pz: 3,
+    pz: 5,
     sec: 4,
     pal: [56, 46, 72],
     moss: 0,
@@ -277,7 +277,7 @@ const LV = [
     dark: 1,
     gob: 6,
     orc: 7,
-    pz: 3,
+    pz: 6,
     sec: 4,
     pal: [150, 104, 64],
     moss: 0,
@@ -295,7 +295,7 @@ function levelDef(i) {
     stairs: d % 3 === 1 ? 1 : 0,
     gob: 6 + d,
     orc: 7 + d,
-    pz: 3,
+    pz: 6,
     sec: 4,
     pal: [
       [90, 84, 96],
@@ -390,7 +390,7 @@ const RELICS = {
   ember: { n: 'Ember Heart', c: 0xff5a24, w: 'the ember' },
 };
 const ORD = ['First', 'Then', 'Next'];
-const PZN = [2, 3, 3, 4, 4, 5, 5, 6];
+const PZN = LV.map((d) => d.pz); // LV[].pz is the one source of truth; kept for older callers
 const MOSAICS = [
   {
     n: 'The Elven Tree',

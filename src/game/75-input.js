@@ -31,12 +31,17 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (modal === 'puz') {
-    if (/^Digit[1-7]$/.test(c) && puzCtx && puzCtx.pick) puzCtx.pick(+c.slice(5) - 1);
+    if (puzCtx && puzCtx.key && !e.repeat && puzCtx.key(c)) return;
+    if (/^Digit[1-9]$/.test(c) && puzCtx && puzCtx.pick) puzCtx.pick(+c.slice(5) - 1);
     else if (c === 'Escape') closeModal();
     return;
   }
   if (modal === 'menu') {
     if (c === 'Escape' && !justPaused()) closeModal();
+    return;
+  }
+  if (modal === 'shop') {
+    if (!e.repeat && typeof shopKey === 'function') shopKey(c);
     return;
   }
   if (modal === 'endc') {

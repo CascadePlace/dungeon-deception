@@ -44,6 +44,11 @@ function validatePlayer(raw) {
   p.attack = p.learned.includes(raw.attack) ? raw.attack : p.learned[0];
   p.stance = p.stances.includes(raw.stance) ? raw.stance : d.stance;
   p.spells = cleanList(raw.spells, () => true) || [];
+  p.talx = isInt0(raw.talx) ? raw.talx : 0;
+  p.reforgeTok = isInt0(raw.reforgeTok) ? raw.reforgeTok : 0;
+  p.sharp = {};
+  if (raw.sharp && typeof raw.sharp === 'object')
+    for (const k of Object.keys(raw.sharp)) if (WEAP[k] && isInt0(raw.sharp[k])) p.sharp[k] = Math.min(3, raw.sharp[k]);
   if (raw.prevWeapon !== undefined && !p.weapons.includes(raw.prevWeapon)) delete p.prevWeapon;
   return p;
 }

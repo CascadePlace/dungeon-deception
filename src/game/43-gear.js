@@ -212,5 +212,6 @@ const TALENTS = {
   herbalist: { tree: 'Survival', n: 'Herbalist', max: 2, desc: 'Potions heal 15% more per rank.' },
   hardy: { tree: 'Survival', n: 'Hardy', max: 3, desc: '+10 max health per rank.' },
 };
-const talentPoints = (lvl, tal) =>
-  Math.max(0, lvl - TALENT_CAP) - Object.values(tal || {}).reduce((s, v) => s + (v || 0), 0);
+// bonus: extra points earned from bonus objectives (P.talx)
+const talentPoints = (lvl, tal, bonus) =>
+  Math.max(0, lvl - TALENT_CAP) + (bonus || 0) - Object.values(tal || {}).reduce((s, v) => s + (v || 0), 0);
