@@ -11,7 +11,7 @@ function updatePlayer(dt) {
   if (edgeX && !locked) pl.yaw -= edgeX * 2.2 * dt;
   const fin = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0) + joy.y,
     str = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0) + joy.x;
-  let spd = 5.0 * gearSpd() * stanceVal('spd') * (pl.boostT > 0 ? 1.5 : 1);
+  let spd = 6.5 * gearSpd() * stanceVal('spd') * (pl.boostT > 0 ? 1.5 : 1);
   if (fin < 0) spd *= 0.6;
   if (pl.animT > 0 && pl.anim !== 'parry') spd *= 0.45;
   let mf = fin,
@@ -164,7 +164,7 @@ function updateFocus() {
 }
 function animElf(dt) {
   const e = elf;
-  if (pl.moving) pl.walkPh += dt * pl.moving * 1.9;
+  if (pl.moving) pl.walkPh += dt * pl.moving * 1.6;
   pl.walkAmp = lerp(pl.walkAmp, pl.moving ? Math.min(1, pl.moving / 4) : 0, Math.min(1, dt * 10));
   const s = Math.sin(pl.walkPh) * pl.walkAmp;
   e.legL.rotation.x = pl.onGround ? s * 0.75 : -0.6;

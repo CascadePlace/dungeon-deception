@@ -58,7 +58,7 @@ function comboReset() {
   CMB.c = { n: 0, last: null, t: -99 };
 }
 /* ---- one blow against one foe ---- */
-function strike(m, A, mul, forceCrit) {
+function playerStrike(m, A, mul, forceCrit) {
   const W = WEAP[P.equip.weapon],
     C = classOf(W),
     af = wAff();
@@ -138,7 +138,7 @@ function perfectParry(src) {
   spawnSparks(fx, pl.pos.y + 1.3, fz, 12, 0xffffff, 3.5);
   if (src && src.hp != null && !src.dead && src.model) {
     const A = { mult: 1.5 };
-    strike(src, A, 1, true);
+    playerStrike(src, A, 1, true);
   }
 }
 /* ---- stance hotkey: Tab cycles the stances you know; ignored while any window is open ---- */
