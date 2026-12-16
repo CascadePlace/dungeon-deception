@@ -1,0 +1,105 @@
+# Dungeon Deception
+
+A third-person dungeon crawler that runs in the browser, built with three.js r128. You play an elf
+ranger working through eight procedurally generated labyrinths and then an endless descent. Each level has
+puzzles that kindle the seals on the boss gate, secret chambers, traps, goblins and orcs, spells and a warden
+at the end. Every labyrinth has its own look (earth cave, basalt and magma, burnt keep, log palisade, crystal
+cavern, ossuary, black marble, palace), and procedural music plays throughout.
+
+## Run, build, test
+
+```sh
+npm install
+npm run dev      # Vite dev server (http://localhost:5173); a change to any fragment reloads the page
+npm run build    # writes ./index.html: one self-contained file with three.js inlined
+npm test         # vitest unit tests (no browser)
+npm run smoke    # headless Chrome smoke test of the BUILT ./index.html (run npm run build first)
+npm run format   # prettier
+```
+
+`npm run smoke` uses `/usr/bin/google-chrome` with SwiftShader. Set `CHROME=/path/to/chrome` to use a
+different browser. It takes about 40 seconds. It saves a screenshot to `tests/artifacts/` (git-ignored).
+
+## `index.html` at the repo root is a build artefact
+
+GitHub Pages serves `index.html` straight from the root of `main`. That file is **generated**. Never edit it
+by hand. Edit the sources under `src/`, run `npm run build`, and commit the regenerated `index.html` together
+with your source change.
+
+## How the source is organised
+
+The game was originally one `'use strict'` IIFE with about 600 top-level names in one closure scope. Many of
+those names are mutable `let`s that are assigned from everywhere. To keep that behaviour exactly, the code is
+**split into fragments that share one scope**. The fragments are not ES modules:
+
+- `src/game/manifest.json` lists the fragments in order.
+- `tools/vite-plugin-game.js` provides `virtual:game`. It concatenates the fragments in manifest order into
+  one function, `export default function runGame(THREE) { 'use strict'; ...fragments... }`.
+- `src/main.js` imports three from npm (pinned to `three@0.128.0`) and calls `runGame(THREE)`.
+- Any fragment can use or assign any top-level name from any other fragment. Order matters only for code
+  that runs at load time: a `const`/`let` must be initialised before top-level code that runs immediately
+  reads it. Function declarations are hoisted.
+- Every fragment must be a sequence of complete top-level statements. Never split a statement across two
+  files. `npm test` checks this.
+- Do not add `import`/`export` to fragments. `three` is available as `THREE`.
+- A test-only hook, `window.__DD_TEST__` (`startLevel`, `renderer`, `setSeed`, `getState`), exists only when
+  the URL contains `?test`.
+
+### File map (`src/game/`, in load order)
+
+| Fragment                                        | Domain                                                                                                   |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `00-util.js`                                    | `$`, `esc`, constants (`TILE`, `WH`...), math helpers, `mulberry` PRNG, `R`/`ri`/`pick`/`shuffle`        |
+| `01-data.js`                                    | data tables: `WEAP`, `GEAR`, `ATT`, `STANCE`, `TECH`, `LV` + `levelDef`, riddles, runes, relics, mosaics |
+| `05-audio.js`                                   | WebAudio init, `tone`/`noise`, `SFX`                                                                     |
+| `10-three-setup.js`                             | renderer, scene, camera, lights pool                                                                     |
+| `12-textures.js`                                | canvas textures, `LOOK` registry + `lookOf`, default brick/floor/ceiling textures, sprites               |
+| `15-model-helpers.js`                           | material/mesh helpers, shared geometries, particle fire                                                  |
+| `20-elf.js`                                     | the player elf model (`makeElf`)                                                                         |
+| `25-monster-models.js`                          | goblin/orc sculpted models (`mon_geo`, `makeMonster`)                                                    |
+| `30-skeleton-weapons.js`                        | skeleton corpses and weapon models (`makeSkeleton`, `makeWeapon`)                                        |
+| `35-player.js`                                  | wall LOD, adaptive resolution, player state (`P`, `pl`, `newPlayer`), `applyLook`                        |
+| `40-mapgen.js`                                  | `buildMap(def, seed)`: maze, secrets, puzzles, items, monsters, stairs                                   |
+| `42-loot.js`                                    | loot rolls, item labels                                                                                  |
+| `45-world.js`                                   | world state lists, `buildWorld`/`clearWorld`, props, interactables                                       |
+| `47-grid.js`                                    | `floorAt`/`holeAt`/`groundAt`, collision grid helpers                                                    |
+| `50-monster-ai.js`                              | monster spawning and AI                                                                                  |
+| `55-combat-fx.js`                               | hit-stop, sparks, weapon trail, orc binding circles, goblin daggers                                      |
+| `56-flame-torch.js`                             | wielding the torch, setting goblins ablaze                                                               |
+| `58-player-combat.js`                           | attacks, techniques, damage, granting items                                                              |
+| `60-puzzles-modals.js`                          | puzzles and secrets, modal UI (title, encounter, menu, loot, puzzle, end)                                |
+| `65-hud.js`                                     | HUD, action bar, minimap                                                                                 |
+| `68-player-update.js`                           | player movement and animation                                                                            |
+| `70-camera-lights.js`                           | camera, torch lights, ambience, tweens                                                                   |
+| `72-level-flow.js`                              | `startLevel`, save                                                                                       |
+| `75-input.js`                                   | keyboard, mouse, pointer lock, touch joystick                                                            |
+| `80-traps.js`                                   | booby traps module (`genTraps`, build, update)                                                           |
+| `85-themes.js`                                  | level themes: atmosphere tables, instancing helpers, level scan, shared prop builders                    |
+| `themes/decor0-mossy.js` ... `decor7-throne.js` | per-theme decor builders (one per labyrinth)                                                             |
+| `87-themes-hooks.js`                            | `THEME_BUILD`, decor particles, `buildDecor`/`applyTheme`/`updateDecor`, `modHook`/`runHook`             |
+| `looks/look0.js` ... `look7.js`                 | per-labyrinth wall/floor/ceiling textures and wall geometry (`LOOK[n] = {...}`)                          |
+| `spells/core.js`                                | mana, learning, casting, spell HUD, `defSpell` registry                                                  |
+| `spells/a.js`                                   | Forcefield (Z), Light Burst (X)                                                                          |
+| `spells/b.js`                                   | Wormhole (C), Mirror Curse (V)                                                                           |
+| `92-bossorcs.js`                                | the warden's orc guard                                                                                   |
+| `94-music.js`                                   | procedural music                                                                                         |
+| `99-loop-boot.js`                               | main loop `frame()`, `boot()`, the test hook                                                             |
+
+Other source files: `src/index.html` (markup), `src/styles.css` (all CSS), `src/main.js` (entry),
+`vite.config.js`, `tools/vite-plugin-game.js`.
+
+## Notes for contributors and agents
+
+- **Put new features in new fragment files where you can** (for example `src/game/spells/c.js` or
+  `src/game/looks/look8.js`), and add each one to `manifest.json` at the right point in the order. Register
+  through the existing hooks: `defSpell(...)`, `LOOK[n] = {...}`, `THEME_BUILD`, `modHook`, and the
+  `typeof fn === 'function'` checks.
+- Keep edits to the hooks in existing files small, such as a one-line call or check, so that parallel work
+  on different files merges cleanly.
+- Fragments are formatted with prettier (`printWidth` 120). Run `npm run format` before committing.
+- Before committing, run `npm test`, `npm run build` and `npm run smoke`, and commit the rebuilt
+  `index.html`.
+- The smoke test checks that `renderer.info` geometry and texture counts stay bounded. If you add per-level
+  GPU resources, dispose of them in `clearWorld` or mark them `userData.keep`.
+- `tests/baseline/*.json` holds the smoke numbers from before and after the split (seed 424242), for
+  reference.
