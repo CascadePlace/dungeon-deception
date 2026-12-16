@@ -51,8 +51,9 @@ function clearWorld() {
   scene.remove(world);
   world.traverse((o) => {
     if (o.geometry && !o.isSprite && !o.geometry.userData.keep) o.geometry.dispose();
+    if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); // its bone texture (rigidSkin)
   });
-  curTex.forEach((t) => t.dispose());
+  curTex.forEach((t) => !TEXC.keep.has(t) && t.dispose()); // cached level textures stay (lookTextures)
   curTex = [];
   curGeo.forEach((g) => g.dispose());
   curGeo = [];
@@ -81,9 +82,10 @@ function buildWorld() {
     gat = (x, y) => (x < 0 || y < 0 || x >= GW || y >= GH ? 9 : Mp.g[y * GW + x]);
   const seed = (runSeed + li * 101) >>> 0;
   const LK = lookOf(),
-    wt = LK.wall ? LK.wall(def.pal, def.moss, seed + 1) : brickTex(def.pal, def.moss, seed + 1),
-    fl = LK.floor ? LK.floor(def.pal, seed + 2) : floorTexs(def.pal, seed + 2),
-    ct = LK.ceil ? LK.ceil(def.pal, seed + 3) : ceilTex(def.pal, seed + 3);
+    LT = lookTextures(LK, seed), // cached per (look, seed): 36-perf.js
+    wt = LT.wt,
+    fl = LT.fl,
+    ct = LT.ct;
   curTex = [wt, fl.map, fl.rough, ct].filter(Boolean);
   const lookT = (m) => {
     for (const k of ['map', 'bumpMap', 'emissiveMap', 'roughnessMap', 'metalnessMap', 'normalMap', 'alphaMap'])
@@ -94,10 +96,7 @@ function buildWorld() {
   if (wallG !== boxGeo) curGeo.push(wallG);
   wallMat = lookT(
     new THREE.MeshStandardMaterial(
-      Object.assign(
-        { map: wt, bumpMap: wt, bumpScale: 0.045, roughness: 0.93, metalness: 0 },
-        LK.wallMat ? LK.wallMat(wt) : {},
-      ),
+      Object.assign({ map: wt, bumpMap: wt, bumpScale: 0.045, roughness: 0.93, metalness: 0 }, LT.wm),
     ),
   );
   const wl = [];
@@ -192,7 +191,7 @@ function buildWorld() {
       new THREE.MeshStandardMaterial(
         Object.assign(
           { map: fl.map, roughnessMap: fl.rough, bumpMap: fl.map, bumpScale: 0.03, roughness: 1, metalness: 0.05 },
-          LK.floorMat ? LK.floorMat(fl) : {},
+          LT.fm,
         ),
       ),
     ),
@@ -201,7 +200,9 @@ function buildWorld() {
   world.add(floor);
   if (Mp.ramps.size) {
     const stMs = [mc(hexOf(def.pal, 0.95)), mc(hexOf(def.pal, 0.8))],
-      N = 7;
+      N = 7,
+      steps = new THREE.Group(); // every step of every stair, merged below into one mesh per material
+    steps.userData.noLift = 1;
     for (const [i, r] of Mp.ramps) {
       const tx = i % GW,
         ty = (i - tx) / GW,
@@ -217,15 +218,16 @@ function buildWorld() {
           len = TILE / N;
         const s = bx(r.ax ? len : TILE, hh, r.ax ? TILE : len, stMs[k % 2]);
         s.position.set(cx + r.ax * tm * TILE, lo - 0.04 + hh / 2, cz + r.ay * tm * TILE);
-        s.userData.noLift = 1;
-        world.add(s);
+        steps.add(s);
       }
     }
+    mergeStatic(steps);
+    world.add(steps);
   }
   ct.repeat.set(GW / 2, GH / 2);
   const ceil = new THREE.Mesh(
     new THREE.PlaneGeometry(GW * TILE, GH * TILE),
-    lookT(new THREE.MeshStandardMaterial(Object.assign({ map: ct, roughness: 1 }, LK.ceilMat ? LK.ceilMat(ct) : {}))),
+    lookT(new THREE.MeshStandardMaterial(Object.assign({ map: ct, roughness: 1 }, LT.cm))),
   );
   ceil.rotation.x = PI / 2;
   ceil.position.set((GW * TILE) / 2, WH, (GH * TILE) / 2);
@@ -565,16 +567,18 @@ function buildWorld() {
       opacity: 0.7,
       depthWrite: false,
     });
+  const dripG = new THREE.Group(); // stalactites and puddles, merged below into one mesh each
+  dripG.userData.noLift = 1;
   for (const d of Mp.drips) {
     dripPts.push({ x: d.x, z: d.z, t: d.t, fy: floorAt(d.x, d.z) });
-    const st = put(cone(0.07, 0.34, stM, 5), d.x, WH - 0.17, d.z, PI);
-    st.userData.noLift = 1;
-    world.add(st);
+    dripG.add(put(cone(0.07, 0.34, stM, 5), d.x, WH - 0.17, d.z, PI));
     const p = new THREE.Mesh(new THREE.CircleGeometry(0.4 + R() * 0.5, 18), pudM);
     p.rotation.x = -PI / 2;
-    p.position.set(d.x, 0.012, d.z);
-    world.add(p);
+    p.position.set(d.x, 0.012 + floorAt(d.x, d.z), d.z);
+    dripG.add(p);
   }
+  mergeStatic(dripG);
+  world.add(dripG);
   // monsters
   const ros =
     typeof rollRoster === 'function' ? rollRoster(li, def, Mp.mons, mulberry((runSeed * 31 + li * 7919) ^ 0xe11e)) : [];
@@ -605,6 +609,7 @@ function buildWorld() {
       if (h) o.position.y += h;
     }
   seen = new Uint8Array(GW * GH);
+  perfWarm();
 }
 
 function addGroundItem(it, x, z) {

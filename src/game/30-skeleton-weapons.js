@@ -2101,6 +2101,7 @@ function makeChest() {
   gl.scale.set(1.6, 1.6, 1);
   gl.position.y = 0.6;
   g.add(gl);
+  mergeStatic(g, [lid]);
   return { g, lid, gl };
 }
 // shape: 'triangle' | 'circle' | 'diamond' so the gem levers never rely on colour alone
@@ -2122,6 +2123,7 @@ function makeLever(gemC, shape) {
   gem.position.y = 0.52;
   piv.add(gem);
   piv.rotation.x = 0.55;
+  mergeStatic(g, [piv]);
   return { g, piv };
 }
 function makeAltar(tex) {
@@ -2143,6 +2145,7 @@ function makeAltar(tex) {
   sp.position.y = 1.6;
   g.add(sp);
   g.userData.sp = sp;
+  mergeStatic(g);
   return g;
 }
 function makeRelic(id) {
@@ -2187,6 +2190,7 @@ function makeShrine(n) {
   tab.position.set(0, 1.75, 0.06);
   g.add(tab);
   g.userData.sockets = sockets;
+  mergeStatic(g);
   return g;
 }
 function makeGear3D(r, col) {
@@ -2202,6 +2206,7 @@ function makeGear3D(r, col) {
     g.add(t);
   }
   g.add(put(cyl(r * 0.22, r * 0.22, 0.09, mc(0x3a2a1a), 10), 0, 0, 0, PI / 2));
+  mergeStatic(g); // the teeth and the disc: one draw call
   return g;
 }
 const mosaicURL = (pic) =>
@@ -2293,6 +2298,7 @@ function makeSconce(lit) {
   const fl = makeFlame(1);
   fl.position.set(0, 0.36, 0.38);
   g.add(fl);
+  mergeStatic(g, [stick]);
   fl.visible = lit;
   stick.visible = lit;
   return { g, flame: fl, stick };
@@ -2314,6 +2320,7 @@ function makeGate(K) {
     g.add(s);
     seals.push(s);
   }
+  mergeStatic(g, seals);
   return { g, seals };
 }
 function makePortal() {
@@ -2336,6 +2343,7 @@ function makePortal() {
     }),
   );
   g.add(disc);
+  mergeStatic(g, [disc]);
   return { g, disc };
 }
 function makeItemModel(it) {
@@ -2401,5 +2409,6 @@ function makeItemModel(it) {
   gl.scale.set(1.1, 1.1, 1);
   gl.position.y = 0.25;
   g.add(gl);
+  mergeStatic(g);
   return g;
 }

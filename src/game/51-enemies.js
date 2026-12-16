@@ -290,6 +290,16 @@ function enemyFrame(dt) {
     if (m.type === 'bomber' && m.fuseT != null) {
       m.fuseT -= dt;
       const k = 1 - Math.max(0, m.fuseT) / BOMB_FUSE;
+      lightReq(
+        4,
+        m.x,
+        floorAt(m.x, m.z) + 0.9 * m.sc,
+        m.z,
+        0xff8a30,
+        (0.6 + 1.2 * k) * (0.8 + 0.2 * Math.random()),
+        5,
+        2,
+      );
       if (m.tele) {
         const g = 0.35 + 0.65 * Math.min(1, k * 1.6);
         m.tele.scale.setScalar(BOMB_R * g);
