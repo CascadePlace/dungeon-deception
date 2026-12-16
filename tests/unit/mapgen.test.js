@@ -3,10 +3,13 @@ import { loadFragments } from '../helpers/sandbox.js';
 
 // pure fragments: helpers + data, map generation, loot rolls, grid constants and the trap generator
 // (buildMap calls genTraps when it exists, exactly as in the game, so it is loaded too)
-const G = loadFragments(['00-util.js', '01-data.js', '40-mapgen.js', '42-loot.js', '47-grid.js', '80-traps.js'], {
-  prelude: 'let li = 0, map = null;',
-  expose: ['mulberry', 'levelDef', 'LV', 'buildMap', 'TILE', 'PZN', 'setLi: (v) => { li = v }'],
-});
+const G = loadFragments(
+  ['00-util.js', '01-data.js', '40-mapgen.js', '41-deception-gen.js', '42-loot.js', '47-grid.js', '80-traps.js'],
+  {
+    prelude: 'let li = 0, map = null;',
+    expose: ['mulberry', 'levelDef', 'LV', 'buildMap', 'TILE', 'PZN', 'setLi: (v) => { li = v }'],
+  },
+);
 
 const RUN_SEED = 424242; // same seed the smoke test uses
 const seedFor = (runSeed, i) => (runSeed * 31 + i * 7919) >>> 0; // as startLevel()
@@ -65,7 +68,7 @@ describe('levelDef', () => {
   });
 });
 
-// tile grid: 0 floor, 1 wall, 2 secret door, 3 boss gate, 9 solid rock
+// tile grid: 0 floor, 1 wall, 2 secret door, 3 boss gate, 4 illusory wall (open for the player only), 9 solid rock
 function reach(m) {
   const seen = new Uint8Array(m.GW * m.GH),
     sx = Math.floor(m.start.x / G.TILE),
@@ -84,7 +87,7 @@ function reach(m) {
         ny = y + b,
         i = ny * m.GW + nx;
       if (nx < 0 || ny < 0 || nx >= m.GW || ny >= m.GH || seen[i]) continue;
-      if ([0, 2, 3].includes(m.g[i])) ((seen[i] = 1), q.push([nx, ny]));
+      if ([0, 2, 3, 4].includes(m.g[i])) ((seen[i] = 1), q.push([nx, ny]));
     }
   }
   return (x, z) => seen[Math.floor(z / G.TILE) * m.GW + Math.floor(x / G.TILE)] === 1;
@@ -111,7 +114,7 @@ describe('buildMap', () => {
       expect(m.g[m.gate[1] * m.GW + m.gate[0]]).toBe(3);
       for (const pz of m.puzzles) expect(ok(...tileXZ(pz.cell.tx, pz.cell.ty))).toBe(true);
       for (const s of m.secrets) {
-        expect(m.g[s.door[1] * m.GW + s.door[0]]).toBe(2);
+        expect(m.g[s.door[1] * m.GW + s.door[0]]).toBe(s.type === 'illusion' ? 4 : 2);
         expect(ok(...tileXZ(...s.center))).toBe(true);
       }
       expect(ok(...tileXZ(...m.gate))).toBe(true);

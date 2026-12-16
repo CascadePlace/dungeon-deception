@@ -58,7 +58,7 @@ function updateHUD() {
     gOpen = map.g[map.gate[1] * map.GW + map.gate[0]] === 0;
   setHtml(
     'goals',
-    `<div>Seals kindled <b class="${sv === K ? 'ok' : ''}">${sv}/${K}</b></div><div>Secret chambers <b>${stats.secrets}/${map.secrets.length}</b></div><div>Warden <b class="${boss && boss.dead ? 'ok' : ''}">${boss && boss.dead ? 'slain: seek the portal' : gOpen ? 'awaiteth beyond the gate' : 'behind the iron gate'}</b></div>`,
+    `<div>Seals kindled <b class="${sv === K ? 'ok' : ''}">${sv}/${K}</b></div><div>Secrets found <b>${stats.secrets} / ?</b></div><div>Warden <b class="${boss && boss.dead ? 'ok' : ''}">${boss && boss.dead ? 'slain: seek the portal' : gOpen ? 'awaiteth beyond the gate' : 'behind the iron gate'}</b></div>`,
   );
   const bb = boss && !boss.dead && boss.state === 'fight';
   $('bossbar').hidden = !bb;

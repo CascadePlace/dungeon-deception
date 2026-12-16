@@ -18,6 +18,7 @@ function frame(now) {
       updateMonsters(sdt);
       updateWaves(sdt);
       if (modHook.traps) runHook('traps', sdt, t);
+      if (typeof ddUpdate === 'function') ddUpdate(sdt, t);
       updateFocus();
     }
     if (modHook.decor) runHook('decor', dt, t);
@@ -98,6 +99,7 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
       lockFailed,
       locked,
     }),
+    dd: typeof ddTestApi === 'function' ? ddTestApi() : null,
   };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready((d) => safeBoot(d || hot.data || {}));

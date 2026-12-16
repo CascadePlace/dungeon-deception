@@ -377,6 +377,7 @@ function spaLbCast() {
   }
   if (HEX.c && HEX.c.state !== 'fade') hexEnd(HEX.c.state === 'trap' ? 'free' : 'fizzle');
   SPA_SND.burst();
+  if (typeof ddLightBurst === 'function') ddLightBurst(ox, oz, SPA.LB_R);
   shake = Math.max(shake, 0.25);
   spawnSparks(ox, oy + 1, oz, 30, 0xfff0b0, 7);
   spawnSparks(ox, oy + 1, oz, 14, 0xffffff, 4.5);

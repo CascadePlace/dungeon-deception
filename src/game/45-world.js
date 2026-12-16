@@ -108,7 +108,7 @@ function buildWorld() {
         (v === 1 || v === 9) &&
         DIRS.some(([a, b]) => {
           const n = gat(x + a, y + b);
-          return n === 0 || n === 2 || n === 3;
+          return n === 0 || n === 2 || n === 3 || n === 4;
         })
       )
         wl.push([x, y]);
@@ -278,15 +278,21 @@ function buildWorld() {
         x: fx,
         z: fz,
         r: 2.4,
-        label: () => 'Read the graven tablet',
+        label: () => ddRiddleLabel(s, 'Read the graven tablet'),
         act() {
           const me = this;
-          openRiddle('A graven tablet asketh', () => {
-            me.off = true;
-            openSecret(s);
-          });
+          openRiddle(
+            'A graven tablet asketh',
+            () => {
+              me.off = true;
+              openSecret(s);
+            },
+            s,
+          );
         },
       });
+    } else if (s.type === 'illusion') {
+      ddIllusionAdd(s, mesh);
     } else {
       const f = s.lever,
         lv = makeLever(0xc8a060);
@@ -313,12 +319,13 @@ function buildWorld() {
     chest.g.rotation.y = Math.atan2(nx, nz);
     world.add(chest.g);
     props.push({ x: chx, z: chz, r: 0.55 });
-    addI({
+    const ci = addI({
       x: chx,
       z: chz,
       r: 2.1,
       label: () => 'Open the coffer',
       act() {
+        if (s.mimic && mimicSpring(s, this)) return;
         this.off = true;
         chest.gl.visible = false;
         tween(chest.lid.rotation, 'x', -1.2, 0.5);
@@ -326,6 +333,7 @@ function buildWorld() {
         openLoot('A hidden coffer', s.loot, () => (this.off = false));
       },
     });
+    if (s.mimic) mimicAdd(s, ci, chest.g, 'coffer', chest);
     const sk = makeSkeleton();
     const ox = s.dir[0] * 1.3 + (s.dir[1] ? 1.2 : 0),
       oz = s.dir[1] * 1.3 + (s.dir[0] ? 1.2 : 0);
@@ -470,10 +478,11 @@ function buildWorld() {
         x: cx,
         z: cz,
         r: 2.4,
-        label: () => (pz.type === 'riddle' ? 'Read the altar of riddles' : 'Lay hands upon the rune altar'),
+        label: () =>
+          pz.type === 'riddle' ? ddRiddleLabel(pz, 'Read the altar of riddles') : 'Lay hands upon the rune altar',
         act() {
           if (pz.solved) return;
-          if (pz.type === 'riddle') openRiddle('The altar whispereth a riddle', () => solvePuzzle(pz));
+          if (pz.type === 'riddle') openRiddle('The altar whispereth a riddle', () => solvePuzzle(pz), pz);
           else openRunes(pz);
         },
       });
@@ -485,12 +494,13 @@ function buildWorld() {
     g.position.set(s.x - Math.sin(s.yaw) * 0.15, 0, s.z - Math.cos(s.yaw) * 0.15);
     g.rotation.y = s.yaw;
     world.add(g);
-    addI({
+    const bi = addI({
       x: s.x,
       z: s.z,
       r: 2.1,
       label: () => 'Search the bones',
       act() {
+        if (s.mimic && mimicSpring(s, this)) return;
         this.off = true;
         s.looted = true;
         openLoot('Remains of a fallen wayfarer', s.loot, () => {
@@ -499,6 +509,7 @@ function buildWorld() {
         });
       },
     });
+    if (s.mimic) mimicAdd(s, bi, g, 'bones');
   }
   for (const o of Mp.items) addGroundItem(o.it, o.x, o.z);
   // sconces
