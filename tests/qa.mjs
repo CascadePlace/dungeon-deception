@@ -44,7 +44,7 @@ const ok = (c, msg) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function step(name, fn) {
-  if (ONLY && !ONLY.test(name)) return;
+  if (ONLY && !ONLY.test(name) && !/^title/.test(name)) return; // the title step loads the page
   const t = Date.now(),
     e0 = errors.length;
   try {
@@ -507,7 +507,7 @@ try {
       }
     },
   };
-  for (const [li, seed] of planPuzzles(PUZ)) {
+  for (const [li, seed] of ONLY && !ONLY.test('puzzle') ? [] : planPuzzles(PUZ)) {
     if (done.size === PUZ.length) break;
     await level(li, seed);
     const types = await ev(() => window.__DD_TEST__.econ.puzzles());
@@ -523,9 +523,10 @@ try {
       await ev(() => window.__DD_TEST__.econ.closeModal());
     }
   }
-  await step('every puzzle type was found', async () => {
-    ok(done.size === PUZ.length, 'not found or not solved: ' + PUZ.filter((t) => !done.has(t)).join(', '));
-  });
+  if (!ONLY || ONLY.test('puzzle'))
+    await step('every puzzle type was found', async () => {
+      ok(done.size === PUZ.length, 'not found or not solved: ' + PUZ.filter((t) => !done.has(t)).join(', '));
+    });
 
   await step('mimic springs; illusory wall found; checkpoint keeps both; Continue', async () => {
     let found = null;
@@ -570,6 +571,61 @@ try {
     ok(s.mimics[0].sprung && s.mimics[0].paid, 'the slain mimic came back as a closed coffer');
     ok(s.illusions[0].found, 'the illusory wall was forgotten');
     await page.screenshot({ path: path.join(ART, 'qa-checkpoint.png') });
+  });
+
+  await step('real fights: monsters hit the player, mouse clicks kill them, no NaN health', async () => {
+    await level(2, 424242);
+    await ev(() => window.__DD_TEST__.clearMonsters());
+    const box = await page.locator('#gl').boundingBox();
+    const cx = box.x + box.width / 2,
+      cy = box.y + box.height / 2;
+    let hurt = 0,
+      nan = [];
+    for (const type of ['goblin', 'orc', 'shield']) {
+      await heal();
+      const hp0 = (await state()).hp;
+      const r = await ev((t) => window.__DD_TEST__.spawnEnemy(t, { state: 'fight', dist: 2.2 }), type);
+      let dead = false;
+      for (let k = 0; k < 90 && !dead; k++) {
+        const s = await ev((i) => {
+          const T = window.__DD_TEST__,
+            ms = T.getMonsters(),
+            m = ms[i];
+          if (T.getState().modal) T.econ.closeModal();
+          // the shieldbearer blocks from the front: step round behind it, as a player must
+          if (m && !m.dead && m.type === 'shield') T.dd.tp(m.x - Math.sin(m.yaw) * 1.7, m.z - Math.cos(m.yaw) * 1.7);
+          if (m && !m.dead) T.dd.face(m.x, m.z);
+          return {
+            dead: !m || m.dead,
+            nan: ms.filter((o) => !Number.isFinite(o.hp) || !Number.isFinite(o.dmg)).map((o) => o.name),
+            hp: T.getState().hp,
+            max: T.combat.maxHp(),
+          };
+        }, r.idx);
+        nan.push(...s.nan);
+        if (s.hp < hp0) hurt++;
+        if (s.hp < s.max * 0.4) await heal();
+        dead = s.dead;
+        if (dead) break;
+        // the first click may only capture the mouse; holding the button keeps attacking
+        await page.mouse.move(cx, cy);
+        await page.mouse.down();
+        await sleep(180);
+        await page.mouse.up();
+        // let it swing back now and then
+        if (k % 3 === 2) await sleep(500);
+      }
+      ok(dead, `the ${type} did not die from mouse attacks`);
+    }
+    await ev(() => {
+      try {
+        document.exitPointerLock();
+      } catch (e) {}
+    });
+    await sleep(300);
+    await ev(() => window.__DD_TEST__.econ.closeModal());
+    ok(!nan.length, 'NaN health or damage on: ' + [...new Set(nan)].join(', '));
+    ok(hurt > 0, 'no monster ever hurt the player');
   });
 
   await step('each enemy type and elite; Wormhole and Mirror Curse on a shieldbearer', async () => {
