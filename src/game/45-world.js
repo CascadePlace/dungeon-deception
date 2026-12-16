@@ -576,7 +576,9 @@ function buildWorld() {
     world.add(p);
   }
   // monsters
-  for (const m of Mp.mons) spawnMonster(m.kind, m.x, m.z, {});
+  const ros =
+    typeof rollRoster === 'function' ? rollRoster(li, def, Mp.mons, mulberry((runSeed * 31 + li * 7919) ^ 0xe11e)) : [];
+  Mp.mons.forEach((m, i) => spawnMonster(m.kind, m.x, m.z, ros[i] || {}));
   boss = spawnMonster(def.boss.k, Mp.bossHome.x, Mp.bossHome.z, { boss: def.boss });
   boss.yaw = -PI / 2;
   spawnGuards();

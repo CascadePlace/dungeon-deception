@@ -271,8 +271,10 @@ function wormSwallow(c, m) {
 }
 /* a foe reaches the maw: kills from the rift give half experience and no drops */
 function wormReach(c, m) {
-  const S = SPB;
-  m.xpMul = 0.5;
+  const S = SPB,
+    xp0 = m.xpMul == null ? 1 : m.xpMul,
+    nd0 = !!m.noDrops;
+  m.xpMul = xp0 * 0.5;
   m.noDrops = true;
   if (m.hp < m.maxHp * S.WH_EXEC) {
     wormSwallow(c, m);
@@ -281,8 +283,8 @@ function wormReach(c, m) {
   m.wormSpared = c;
   hurtMonsterBy(m, m.maxHp * S.WH_HIT, null, 'good');
   if (m.dead) return;
-  m.xpMul = 1;
-  m.noDrops = false;
+  m.xpMul = xp0;
+  m.noDrops = nd0;
   const dx = m.x - c.x,
     dz = m.z - c.z,
     d = Math.hypot(dx, dz) || 1;

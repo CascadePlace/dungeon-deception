@@ -129,6 +129,7 @@ function openEncounter(m) {
   $('en').textContent = m.name;
   $('ed').textContent =
     `${m.boss ? 'Boss' : m.kind === 'orc' ? 'Orc' : 'Goblin'} · ${Math.ceil(m.hp)} health · striketh for about ${Math.round(m.dmg)}${m.boss ? ' · beware its ground slam: leap with Shift' + (m.kind === 'orc' ? ' · it casteth binding circles' : '') : m.kind === 'orc' ? ' · its slam sendeth forth a shockwave: leap it · it casteth binding circles: step forth ere they close' : ' · it hurleth daggers from afar: sidestep or parry them'}`;
+  if (m.xt && typeof enemyEncounter === 'function') enemyEncounter(m);
   const t = threat(m);
   $('et').textContent = t[0];
   $('et').className = t[1];
