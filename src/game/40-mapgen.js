@@ -429,5 +429,6 @@ function buildMap(d, seed) {
     }
     genMap = null;
   }
+  if (typeof ddDecorateMap === 'function') ddDecorateMap(M, li, seed);
   return M;
 }

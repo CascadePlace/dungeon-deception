@@ -34,7 +34,8 @@ function groundAt(x, z) {
 }
 function solid(tx, ty) {
   if (tx < 0 || ty < 0 || tx >= map.GW || ty >= map.GH) return true;
-  return map.g[ty * map.GW + tx] !== 0;
+  const v = map.g[ty * map.GW + tx];
+  return v !== 0 && !(v === 4 && ddPass); // 4: illusory wall, open only while the player moves
 }
 const solidAt = (x, z) => solid(tl(x), tl(z));
 function collides(x, z, r) {
@@ -50,11 +51,14 @@ function collides(x, z, r) {
   }
   return false;
 }
+let ddPass = false;
 function moveCircle(p, dx, dz, r) {
+  ddPass = typeof pl !== 'undefined' && p === pl.pos; // only the player walks through illusory walls
   p.x += dx;
   if (collides(p.x, p.z, r)) p.x -= dx;
   p.z += dz;
   if (collides(p.x, p.z, r)) p.z -= dz;
+  ddPass = false;
 }
 function los(ax, az, bx2, bz, r) {
   const d = Math.hypot(bx2 - ax, bz - az),

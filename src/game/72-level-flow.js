@@ -56,7 +56,7 @@ function startLevel(i, preview) {
     ? 'A lightless labyrinth. Kindle a torch with T, and take burning torches from the walls with Enter.'
     : i === 0
       ? 'Solve the puzzles to kindle the seals upon the iron gate, find the hidden chambers, then vanquish the warden beyond.'
-      : `${map.puzzles.length} seals to kindle, ${map.secrets.length} secret chambers, and ${def.boss.n} awaiting thee at the end.`;
+      : `${map.puzzles.length} seals to kindle, secret chambers to find, and ${def.boss.n} awaiting thee at the end.`;
   const th = typeof trapHint === 'function' ? trapHint() : '';
   if (th) $('bn3').textContent += ' ' + th;
   void b.offsetWidth;

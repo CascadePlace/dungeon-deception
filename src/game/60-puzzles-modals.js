@@ -188,36 +188,7 @@ function takeAll() {
   it.forEach(grant);
   it.length = 0;
 }
-function openRiddle(title, onOk) {
-  const tok = ++puzToken;
-  const r = RIDDLES[Math.floor(Math.random() * RIDDLES.length)];
-  const opts = r[1].map((t, i) => ({ t, ok: i === 0 })).sort(() => Math.random() - 0.5);
-  $('pzt').textContent = title;
-  $('pzq').textContent = '“' + r[0] + '”';
-  $('pzs').textContent = 'Answer with a click or keys 1–3. A false answer springeth a trap.';
-  $('pzb').className = 'opts';
-  $('pzb').innerHTML = opts
-    .map((o, i) => `<button class="btn" data-i="${i}"><span class="k">${i + 1}</span>${esc(o.t)}</button>`)
-    .join('');
-  openModal('puz');
-  puzToken = tok;
-  puzCtx = {
-    pick(i) {
-      const o = opts[i];
-      if (!o) return;
-      if (o.ok) {
-        closeModal();
-        onOk();
-      } else {
-        SFX.fail();
-        toast('Thou art mistaken! Darts hiss forth from the walls.', 'bad');
-        closeModal();
-        hurtPlayer(8 + li * 2, null);
-        if (P.hp > 0 && modal === null) openRiddle(title, onOk);
-      }
-    },
-  };
-}
+/* openRiddle lives in 62-deception.js (no repeats per run, lockout on a wrong answer, lying tablets) */
 function openRunes(pz) {
   const n = Math.min(7, 3 + Math.floor(li / 2)),
     seq = Array.from({ length: n }, () => Math.floor(Math.random() * 6));
