@@ -71,4 +71,13 @@ const ROM = [
   'XIX',
   'XX',
 ];
+// Roman numerals with no upper limit (endless level names)
+function toRoman(n) {
+  n = Math.max(1, Math.floor(n));
+  const V = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1],
+    S = ['M', 'CM', 'D', 'CD', 'C', 'XC', 'L', 'XL', 'X', 'IX', 'V', 'IV', 'I'];
+  let s = '';
+  for (let i = 0; i < V.length; i++) while (n >= V[i]) ((s += S[i]), (n -= V[i]));
+  return s;
+}
 const fmtT = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');

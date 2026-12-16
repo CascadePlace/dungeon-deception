@@ -29,7 +29,7 @@ function trapSidesOk(M, c) {
 function genTraps(M) {
   if (!M.holes) M.holes = new Map();
   const types = trapTypesFor(li),
-    n = Math.min(12, 4 + li),
+    n = Math.min(12, 4 + li) * (typeof curseK === 'function' ? curseK('traps') : 1),
     out = [],
     used = new Set(),
     taken = new Set();

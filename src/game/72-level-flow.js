@@ -10,6 +10,7 @@ function startLevel(i, preview) {
     map = buildMap(def, (runSeed * 31 + i * 7919) >>> 0);
     buildWorld();
   }
+  if (typeof seedLevel === 'function') seedLevel(); // seeded runtime streams, item roll seeds (78-meta.js)
   pl.pos.set(map.start.x, 0, map.start.z);
   pl.safe = null;
   pl.lastHole = null;
@@ -76,7 +77,7 @@ function saveData() {
 }
 function save() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData()));
+    localStorage.setItem(typeof saveSlotKey === 'function' ? saveSlotKey() : SAVE_KEY, JSON.stringify(saveData()));
   } catch (e) {}
 }
 try {

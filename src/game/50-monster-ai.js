@@ -555,6 +555,7 @@ function killMonster(m, fell) {
   m.model.skin.emissive.setHex(0);
   stats.kills++;
   P.kills++;
+  if (typeof emitGame === 'function') emitGame('kill', m);
   const xp = m.boss ? 150 + li * 40 : m.kind === 'orc' ? 40 + li * 6 : 18 + li * 3;
   if (m.boss) {
     toast(m.name + ' is slain! The portal doth awaken.', 'gold');

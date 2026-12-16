@@ -49,12 +49,17 @@ function itemLabel(it) {
       return 'A scroll of ancient arts';
   }
 }
-/* affixes are rolled the first time an item is shown or taken (keeps map generation's PRNG sequence unchanged) */
+/* affixes are rolled the first time an item is shown or taken (keeps map generation's PRNG sequence unchanged),
+   from the item's own seeded stream (affixRng in 78-meta.js), so a seed gives the same affixes whenever they are shown */
 function ensureAffixes(it) {
   if (!it || it.af) return it;
   if (it.k === 'weapon')
-    it.af = WEAP[it.id].k === 'torch' || it.id === 'wood_spear' ? [] : rollAffixes('w', WEAP[it.id].tier, li);
-  else if (it.k === 'gear') it.af = rollAffixes('g', GEAR[it.id].tier, li);
+    it.af =
+      WEAP[it.id].k === 'torch' || it.id === 'wood_spear'
+        ? []
+        : rollAffixes('w', WEAP[it.id].tier, li, typeof affixRng === 'function' ? affixRng(it) : undefined);
+  else if (it.k === 'gear')
+    it.af = rollAffixes('g', GEAR[it.id].tier, li, typeof affixRng === 'function' ? affixRng(it) : undefined);
   return it;
 }
 /* longer description for tooltips and the loot list: class trait, affixes, score against what is equipped now */

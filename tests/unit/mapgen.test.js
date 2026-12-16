@@ -4,7 +4,17 @@ import { loadFragments } from '../helpers/sandbox.js';
 // pure fragments: helpers + data, map generation, loot rolls, grid constants and the trap generator
 // (buildMap calls genTraps when it exists, exactly as in the game, so it is loaded too)
 const G = loadFragments(
-  ['00-util.js', '01-data.js', '40-mapgen.js', '41-deception-gen.js', '42-loot.js', '43-gear.js', '44-puzzle-gen.js', '47-grid.js', '80-traps.js'],
+  [
+    '00-util.js',
+    '01-data.js',
+    '40-mapgen.js',
+    '41-deception-gen.js',
+    '42-loot.js',
+    '43-gear.js',
+    '44-puzzle-gen.js',
+    '47-grid.js',
+    '80-traps.js',
+  ],
   {
     prelude: 'let li = 0, map = null;',
     expose: ['mulberry', 'levelDef', 'LV', 'buildMap', 'TILE', 'PZN', 'setLi: (v) => { li = v }'],
@@ -64,7 +74,8 @@ describe('levelDef', () => {
       expect(b.h).toBeLessThanOrEqual(13);
     }
     expect(G.levelDef(40).w).toBe(15);
-    expect(G.levelDef(40).n).toBe('The Endless Depths XX');
+    expect(G.levelDef(40).n).toBe('The Endless Depths XXXIII'); // no numeral cap (was XX)
+    expect(G.levelDef(8 + 99).n).toBe('The Endless Depths C');
   });
 });
 

@@ -17,6 +17,7 @@ function solvePuzzle(pz) {
   if (pz.alt) pz.alt.userData.sp.material.opacity = 0.15;
   if (pz.it) pz.it.off = true;
   gainXp(25 + li * 6);
+  if (typeof emitGame === 'function') emitGame('solve', { type: pz.type, pz });
   if (n >= map.puzzles.length) {
     toast('The last seal is kindled! Far off, an iron gate groaneth open.', 'gold');
     openGate();
@@ -33,6 +34,7 @@ function openSecret(s) {
   if (s.open) return;
   s.open = true;
   stats.secrets++;
+  if (typeof emitGame === 'function') emitGame('secret', s);
   SFX.grind();
   shake = 0.5;
   toast('A hidden passage groaneth open!', 'gold');
@@ -240,6 +242,8 @@ function die(cause) {
     `<p class="sub">The dungeon claimeth another wanderer… yet elves are a stubborn folk. Rise once more at the threshold of <b>${esc(def.n)}</b> bearing the gear thou hadst when first thou camest in. Gold and items found on this attempt are lost${toll ? `, and death takes ${toll} of the ${toll + levelStartP.coins} gold you came in with` : ''}.</p>`;
   $('endbtn').textContent = 'Rise once more';
   endAction = 'retry';
+  if (typeof metaOnDeath === 'function') metaOnDeath(); // Daily record, Ironman wipe (78-meta.js)
+  if (typeof endExtra === 'function') endExtra();
   openModal('endc');
 }
 function completeLevel() {
@@ -250,6 +254,8 @@ function completeLevel() {
     `<p class="sub">Thou steppest through the portal and leavest <b>${esc(def.n)}</b> behind.</p><ul class="sum">${levelSummaryRows()}${typeof objFinish === 'function' ? objFinish() : ''}</ul><p class="sub">Hereafter: <b>${esc(nd.n)}</b>${nd.dark ? '. A lightless labyrinth; bring torches.' : '.'}</p>`;
   $('endbtn').textContent = 'Descend ever deeper';
   endAction = 'next';
+  if (typeof endExtra === 'function') endExtra();
+  if (typeof metaLevelDone === 'function') metaLevelDone(); // achievements, Daily best, story (78-meta.js)
   openModal('endc');
 }
 function renderMenu() {
@@ -304,6 +310,7 @@ function renderMenu() {
   else if (mtab === 'tips' || mtab === 'help') h = typeof guideMenuHtml === 'function' ? guideMenuHtml(mtab) : '';
   else if (mtab === 'talents') h = talentsMenuHtml();
   else if (mtab === 'settings' && typeof settingsHtml === 'function') h = settingsHtml('m');
+  else if ((mtab === 'ach' || mtab === 'codex') && typeof metaMenuHtml === 'function') h = metaMenuHtml(mtab);
   else h = gearMenuHtml();
   $('mbody').innerHTML = mtab !== 'settings' && typeof plainHtml === 'function' ? plainHtml(h) : h;
 }
@@ -370,6 +377,7 @@ $('pzb').addEventListener('click', (e) => {
 });
 $('pzx').onclick = closeModal;
 $('endbtn').onclick = () => {
+  if (typeof endHook === 'function' && endHook(endAction)) return;
   if (endAction === 'next' && typeof openMerchant === 'function') return openMerchant(li + 1); // the pedlar, then on
   closeModal();
   if (endAction === 'next') {

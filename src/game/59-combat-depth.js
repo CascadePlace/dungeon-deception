@@ -52,6 +52,7 @@ function comboHit(a) {
   const before = CMB.c.n;
   CMB.c = comboNext(CMB.c, a, CMB.gt);
   if (CMB.c.n > before) popup('Combo x' + CMB.c.n, pl.pos.x, 2.4, pl.pos.z, 'crit');
+  if (CMB.c.n > before && typeof emitGame === 'function') emitGame('combo', { n: CMB.c.n });
 }
 function comboReset() {
   CMB.c = { n: 0, last: null, t: -99 };
@@ -126,6 +127,7 @@ function bleedTick(m, dt) {
 /* perfect parry: a guaranteed critical riposte, a bright blue-white burst and a ringing chime */
 function perfectParry(src) {
   popup('Perfect parry!', pl.pos.x, 2.2, pl.pos.z, 'perfect');
+  if (typeof emitGame === 'function') emitGame('parry');
   try {
     tone(2600, 0.4, 'triangle', 0.1, 1300);
     tone(3520, 0.3, 'sine', 0.06, 0, 0.05);

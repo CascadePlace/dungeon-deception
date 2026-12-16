@@ -116,6 +116,7 @@ function newPlayer() {
     reforgeTok: 0, // free reforges at the pedlar from bonus objectives
     diff: typeof getSetting === 'function' ? getSetting('difficulty') : 'normal', // per-run difficulty (settings)
     diffLog: [], // mid-run difficulty changes: { li, from, to }
+    run: typeof newRun === 'function' ? newRun() : null, // run mode, Ironman, curses, perks (04-seeds.js)
   };
 }
 const SLOTS = ['head', 'body', 'feet'];

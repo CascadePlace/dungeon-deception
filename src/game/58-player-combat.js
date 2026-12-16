@@ -323,6 +323,7 @@ function toggleTorch() {
   toast('The torch is kindled.');
 }
 function grant(it) {
+  if (typeof grantFilter === 'function' && !grantFilter(it)) return; // curses, perks, codex (78-meta.js)
   switch (it.k) {
     case 'coins':
       P.coins += it.a;

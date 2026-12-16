@@ -23,6 +23,7 @@ function noteSeen(kind, ev) {
   if (first) k[ev] = Date.now();
   k[ev + 'N'] = (k[ev + 'N'] || 0) + 1;
   ddMetaSave();
+  if (typeof emitGame === 'function') emitGame('seen', { kind, ev }); // achievements (78-meta.js)
   return first;
 }
 const ddHasBurst = () => !!(P && Array.isArray(P.spells) && P.spells.includes('light'));
@@ -168,7 +169,8 @@ function mimicSpring(s, it) {
     }
   }
   m.g.visible = false;
-  const kind = li >= 5 && Math.random() < 0.5 ? 'orc' : 'goblin',
+  const kind =
+      li >= 5 && (typeof gRng === 'function' ? gRng('mimic', hostKey(m.s)) : Math.random)() < 0.5 ? 'orc' : 'goblin',
     mon = spawnMonster(kind, x, z, {});
   mon.name = m.kind === 'coffer' ? 'Coffer Mimic' : 'Bone Mimic';
   mon.mimic = true;
@@ -475,7 +477,7 @@ function openRiddle(title, onOk, host) {
   let opts;
   $('pzt').textContent = liar ? title + ' (a cursed tablet)' : title;
   if (liar) {
-    if (!host.lp) host.lp = ddLiarGen(Math.random, li);
+    if (!host.lp) host.lp = ddLiarGen(typeof gRng === 'function' ? gRng('liar', hostKey(host)) : Math.random, li);
     const lp = host.lp;
     opts = host.opts || (host.opts = DD_SIGILS.map((n, i) => ({ t: `The ${n} sigil`, ok: i === lp.answer })));
     $('pzq').innerHTML =
@@ -485,12 +487,13 @@ function openRiddle(title, onOk, host) {
     DD_SND.sting();
     noteSeen('liar', 'seen');
   } else {
+    const rr = typeof gRng === 'function' ? gRng('riddle', hostKey(host)) : Math.random; // seeded per altar/door
     if (host.riddle == null) {
-      host.riddle = ddPickRiddle(ddUsedRiddles(), Math.random);
+      host.riddle = ddPickRiddle(ddUsedRiddles(), rr);
       ddMarkRiddle(host.riddle);
     }
     const r = RIDDLES[host.riddle];
-    opts = host.opts || (host.opts = r[1].map((t, i) => ({ t, ok: i === 0 })).sort(() => Math.random() - 0.5));
+    opts = host.opts || (host.opts = r[1].map((t, i) => ({ t, ok: i === 0 })).sort(() => rr() - 0.5));
     $('pzq').textContent = '“' + r[0] + '”';
   }
   const help = liar
@@ -523,6 +526,7 @@ function openRiddle(title, onOk, host) {
       if (o.ok) {
         closeModal();
         if (liar) noteSeen('liar', 'unmasked');
+        if (typeof emitGame === 'function') emitGame('riddle', { i: host.riddle, liar });
         onOk();
       } else {
         SFX.fail();
