@@ -477,7 +477,7 @@ function updateKnives(dt) {
           q.vy = 2.5;
           continue;
         }
-        hurtPlayer(q.dmg, null);
+        hurtPlayer(q.dmg, null, 'A thrown dagger');
         spawnSparks(nx, ny, nz, 4, 0x5a0a06, 2, true);
         world.remove(o);
         KN.list.splice(i, 1);

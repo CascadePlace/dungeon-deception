@@ -48,6 +48,7 @@ const MODALS = ['title', 'enc', 'menu', 'loot', 'puz', 'endc'];
 let puzToken = 0,
   puzCtx = null,
   lootCtx = null,
+  lootLeave = null,
   encM = null,
   mtab = 'combat';
 let relock = false;
@@ -173,8 +174,10 @@ function chooseFlee() {
     if (m.boss) $('bossbar').hidden = false;
   }
 }
-function openLoot(title, items) {
+// onLeave runs when the player leaves the loot ("Leave it be" or Esc): the source stays in the world
+function openLoot(title, items, onLeave) {
   lootCtx = items;
+  lootLeave = onLeave || null;
   $('lt').textContent = title;
   $('ll').innerHTML = items.length
     ? items.map((it) => `<li><span class="ic ${it.k}"></span>${esc(itemLabel(it))}</li>`).join('')
@@ -184,6 +187,7 @@ function openLoot(title, items) {
 function takeAll() {
   const it = lootCtx || [];
   lootCtx = null;
+  lootLeave = null;
   closeModal();
   it.forEach(grant);
   it.length = 0;
@@ -212,7 +216,7 @@ function openRiddle(title, onOk) {
         SFX.fail();
         toast('Thou art mistaken! Darts hiss forth from the walls.', 'bad');
         closeModal();
-        hurtPlayer(8 + li * 2, null);
+        hurtPlayer(8 + li * 2, null, 'Darts from a riddle door');
         if (P.hp > 0 && modal === null) openRiddle(title, onOk);
       }
     },
@@ -280,7 +284,7 @@ function openRunes(pz) {
         phase = 'fail';
         SFX.fail();
         $('pzs').textContent = 'A false rune! The altar flareth and burneth thee.';
-        hurtPlayer(5 + li * 2, null);
+        hurtPlayer(5 + li * 2, null, 'A burning rune altar');
         if (P.hp <= 0) return;
         setTimeout(() => {
           if (tok !== puzToken) return;
@@ -588,22 +592,27 @@ function shuffleM(a) {
   if (a.length > 1 && a.every((v, i) => v === i)) a.push(a.shift());
   return a;
 }
-function die() {
+// the per-level summary rows shared by the level-complete card and the death recap
+function levelSummaryRows() {
+  const tsec = (performance.now() - stats.t0) / 1000;
+  return `<li><span>Time</span><b>${fmtT(tsec)}</b></li><li><span>Foes slain</span><b>${stats.kills}</b></li><li><span>Secret chambers</span><b>${stats.secrets}/${map.secrets.length}</b></li><li><span>Gold amassed</span><b>${P.coins - stats.coins0}</b></li>`;
+}
+function die(cause) {
   SFX.die();
   $('endt').textContent = 'Thou hast fallen';
   $('endb').innerHTML =
-    `<p class="sub">The dungeon claimeth another wanderer… yet elves are a stubborn folk. Rise once more at the threshold of <b>${esc(def.n)}</b> bearing the gear thou hadst when first thou camest in.</p>`;
+    `<ul class="sum"><li><span>Cause of death</span><b>${esc(cause || 'Unknown')}</b></li><li><span>Labyrinth reached</span><b>${li + 1}: ${esc(def.n)}</b></li>${levelSummaryRows()}</ul>` +
+    `<p class="sub">The dungeon claimeth another wanderer… yet elves are a stubborn folk. Rise once more at the threshold of <b>${esc(def.n)}</b> bearing the gear thou hadst when first thou camest in. Gold and items found on this attempt are lost.</p>`;
   $('endbtn').textContent = 'Rise once more';
   endAction = 'retry';
   openModal('endc');
 }
 function completeLevel() {
   SFX.portal();
-  const tsec = (performance.now() - stats.t0) / 1000,
-    nd = levelDef(li + 1);
+  const nd = levelDef(li + 1);
   $('endt').textContent = 'Thou hast escaped the labyrinth';
   $('endb').innerHTML =
-    `<p class="sub">Thou steppest through the portal and leavest <b>${esc(def.n)}</b> behind.</p><ul class="sum"><li><span>Time</span><b>${fmtT(tsec)}</b></li><li><span>Foes slain</span><b>${stats.kills}</b></li><li><span>Secret chambers</span><b>${stats.secrets}/${map.secrets.length}</b></li><li><span>Gold amassed</span><b>${P.coins - stats.coins0}</b></li></ul><p class="sub">Hereafter: <b>${esc(nd.n)}</b>${nd.dark ? '. A lightless labyrinth; bring torches.' : '.'}</p>`;
+    `<p class="sub">Thou steppest through the portal and leavest <b>${esc(def.n)}</b> behind.</p><ul class="sum">${levelSummaryRows()}</ul><p class="sub">Hereafter: <b>${esc(nd.n)}</b>${nd.dark ? '. A lightless labyrinth; bring torches.' : '.'}</p>`;
   $('endbtn').textContent = 'Descend ever deeper';
   endAction = 'next';
   openModal('endc');
@@ -716,10 +725,14 @@ $('menu').addEventListener('click', (e) => {
 $('eb').onclick = chooseBattle;
 $('ef').onclick = chooseFlee;
 $('lta').onclick = takeAll;
-$('ltx').onclick = () => {
+function leaveLoot() {
+  const f = lootLeave;
   lootCtx = null;
+  lootLeave = null;
   closeModal();
-};
+  if (f) f();
+}
+$('ltx').onclick = leaveLoot;
 $('pzb').addEventListener('click', (e) => {
   if (!puzCtx) return;
   const b = e.target.closest('[data-i],[data-p],[data-s],[data-x]');

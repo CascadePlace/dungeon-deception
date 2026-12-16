@@ -42,8 +42,11 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 - Every fragment must be a sequence of complete top-level statements. Never split a statement across two
   files. `npm test` checks this.
 - Do not add `import`/`export` to fragments. `three` is available as `THREE`.
-- A test-only hook, `window.__DD_TEST__` (`startLevel`, `renderer`, `setSeed`, `getState`), exists only when
-  the URL contains `?test`.
+- A test-only hook, `window.__DD_TEST__` (`startLevel`, `renderer`, `setSeed`, `getState`, `hurtPlayer`,
+  `pauseGame`, `openLoot`, `openEncounter`, `perf`, `getWorld`, `getMonsters`), exists only when the URL
+  contains `?test`.
+- Keys: Esc pauses (opens the satchel menu); losing the pointer lock, window blur and hiding the tab also pause.
+  P drinks a health potion and does **not** pause, because one key cannot do both.
 
 ### File map (`src/game/`, in load order)
 
@@ -51,6 +54,7 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `00-util.js`                                    | `$`, `esc`, constants (`TILE`, `WH`...), math helpers, `mulberry` PRNG, `R`/`ri`/`pick`/`shuffle`        |
 | `01-data.js`                                    | data tables: `WEAP`, `GEAR`, `ATT`, `STANCE`, `TECH`, `LV` + `levelDef`, riddles, runes, relics, mosaics |
+| `02-errors.js`                                  | `showFatal`: plain-English load errors in `#loading` (no WebGL, uncaught errors during start-up)         |
 | `05-audio.js`                                   | WebAudio init, `tone`/`noise`, `SFX`                                                                     |
 | `10-three-setup.js`                             | renderer, scene, camera, lights pool                                                                     |
 | `12-textures.js`                                | canvas textures, `LOOK` registry + `lookOf`, default brick/floor/ceiling textures, sprites               |
@@ -72,7 +76,9 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `68-player-update.js`                           | player movement and animation                                                                            |
 | `70-camera-lights.js`                           | camera, torch lights, ambience, tweens                                                                   |
 | `72-level-flow.js`                              | `startLevel`, save                                                                                       |
+| `73-save.js`                                    | save v2: `migrateSave`, `validateSave`, `readSave`, `applySave` (one load path: boot and Continue)       |
 | `75-input.js`                                   | keyboard, mouse, pointer lock, touch joystick                                                            |
+| `76-title-pause.js`                             | title screen (Continue/New game, overwrite confirm), `pauseGame` on lock loss/blur/hidden, context lost  |
 | `80-traps.js`                                   | booby traps module (`genTraps`, build, update)                                                           |
 | `85-themes.js`                                  | level themes: atmosphere tables, instancing helpers, level scan, shared prop builders                    |
 | `themes/decor0-mossy.js` ... `decor7-throne.js` | per-theme decor builders (one per labyrinth)                                                             |

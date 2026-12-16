@@ -70,7 +70,22 @@ function resolveHit(a) {
     if (W.fire && pl.torchLit && (m.kind === 'goblin' || m.kind === 'orc') && !m.dead) ignite(m);
   }
 }
-function hurtPlayer(dmg, src) {
+// damage flash: an edge vignette capped at 0.45 opacity and at most two flashes a second (photosensitivity)
+let hurtFlashT = -1e9;
+function flashHurt(k) {
+  const now = performance.now();
+  if (now - hurtFlashT < 500) return;
+  hurtFlashT = now;
+  const h = $('hurt');
+  h.style.transition = 'none';
+  h.style.opacity = Math.min(0.45, 0.45 * (k || 1));
+  requestAnimationFrame(() => {
+    h.style.transition = 'opacity .5s';
+    h.style.opacity = 0;
+  });
+}
+// cause: what to name on the death recap when src (a monster) is null, e.g. 'A spike trap'
+function hurtPlayer(dmg, src, cause) {
   if (P.hp <= 0 || pl.invT > 0 || modal === 'endc') return false;
   if (pl.parryT > 0) {
     pl.parryT = 0;
@@ -104,13 +119,7 @@ function hurtPlayer(dmg, src) {
   P.hp -= d;
   SFX.hurt();
   shake = Math.max(shake, 0.25);
-  const h = $('hurt');
-  h.style.transition = 'none';
-  h.style.opacity = 0.9;
-  requestAnimationFrame(() => {
-    h.style.transition = 'opacity .5s';
-    h.style.opacity = 0;
-  });
+  flashHurt(1);
   popup('-' + Math.round(d), pl.pos.x, 2, pl.pos.z, 'bad');
   pl.invT = 0.25;
   addHitStop(0.05);
@@ -128,7 +137,7 @@ function hurtPlayer(dmg, src) {
   }
   if (P.hp <= 0) {
     P.hp = 0;
-    die();
+    die(cause || (src && src.name) || null);
   }
   return true;
 }
@@ -138,13 +147,7 @@ function pitFall(h) {
   P.hp -= dmg;
   SFX.hurt();
   shake = Math.max(shake, 0.5);
-  const fl = $('hurt');
-  fl.style.transition = 'none';
-  fl.style.opacity = 1;
-  requestAnimationFrame(() => {
-    fl.style.transition = 'opacity .8s';
-    fl.style.opacity = 0;
-  });
+  flashHurt(1);
   let tip = '';
   if (typeof trapsOnFall === 'function') {
     try {
@@ -156,7 +159,7 @@ function pitFall(h) {
   if (HEX.c) hexEnd('fizzle');
   if (P.hp <= 0) {
     P.hp = 0;
-    die();
+    die(kind === 'lava' ? 'A fall into lava' : 'A fall into a chasm');
     return;
   }
   toast(

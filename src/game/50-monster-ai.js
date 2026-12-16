@@ -580,7 +580,7 @@ function updateWaves(dt) {
     const d = Math.hypot(pl.pos.x - w.x, pl.pos.z - w.z);
     if (!w.hit && Math.abs(d - w.r) < 0.55 && pl.pos.y - floorAt(pl.pos.x, pl.pos.z) < 0.45) {
       w.hit = true;
-      if (hurtPlayer(w.dmg, null)) {
+      if (hurtPlayer(w.dmg, null, 'A shockwave')) {
         const k = d || 1;
         pl.kbT = 0.2;
         pl.kb = [((pl.pos.x - w.x) / k) * 7, ((pl.pos.z - w.z) / k) * 7];

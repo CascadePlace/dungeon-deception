@@ -2,7 +2,8 @@
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+  const raw = last ? (now - last) / 1000 : 0.016,
+    dt = Math.min(0.05, raw);
   last = now;
   const t = now / 1000;
   if (map && world) {
@@ -22,7 +23,7 @@ function frame(now) {
     if (modHook.decor) runHook('decor', dt, t);
     animElf(live ? sdt : 0);
     wallLodTick(dt);
-    perfTick(dt, live);
+    perfTick(raw, live);
     if (live) updateFx(sdt);
     updateAmbient(dt, t);
     updateLights(t);
@@ -34,35 +35,41 @@ function frame(now) {
   }
   renderer.render(scene, camera);
 }
-function loadSave() {
-  try {
-    const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-    if (s && s.P && s.P.equip) return s;
-  } catch (e) {}
-  return null;
-}
-function boot(data) {
-  let saved = data && data.P && data.P.equip ? data : loadSave();
+function boot(data, fresh) {
+  const saved = fresh ? null : data && data.P ? validateSave(data) : readSave();
   if (saved) {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
     } catch (e) {}
-    P = JSON.parse(JSON.stringify(saved.P));
-    if (!P.weapons.includes('flame_torch')) P.weapons.push('flame_torch');
-    if (!Array.isArray(P.spells)) P.spells = [];
-    runSeed = saved.seed;
+    applySave(saved);
   } else {
     P = newPlayer();
     runSeed = (Math.random() * 1e9) >>> 0;
   }
   startLevel(saved ? saved.li : 0, true);
-  if (saved) {
-    $('bcont').hidden = false;
-    $('bcont').textContent = 'Continue: ' + levelDef(saved.li).n;
-  }
+  setTitleSave(saved);
   openModal('title');
+  focusTitle();
   $('loading').hidden = true;
-  requestAnimationFrame(frame);
+  if (!boot.raf) boot.raf = requestAnimationFrame(frame);
+}
+// a broken save must never hang the game: drop it and start fresh; if even that fails, say so
+function safeBoot(data) {
+  try {
+    boot(data);
+  } catch (e) {
+    console.error(e);
+    clearSave();
+    try {
+      boot(null, true);
+    } catch (e2) {
+      console.error(e2);
+      showFatal(
+        'The dungeon could not be loaded',
+        'Something went wrong while starting the game (' + errText(e2) + '). Reload the page to try again.',
+      );
+    }
+  }
 }
 /* test-only hook for the smoke tests: exposed only when the page URL carries ?test */
 if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
@@ -72,6 +79,13 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
     setSeed: (s) => {
       runSeed = s >>> 0;
     },
+    hurtPlayer,
+    pauseGame,
+    openLoot,
+    openEncounter,
+    perf: PERF,
+    getWorld: () => world,
+    getMonsters: () => monsters,
     getState: () => ({
       li,
       running,
@@ -80,12 +94,11 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
       monsters: monsters.length,
       puzzles: map ? map.puzzles.length : 0,
       secrets: map ? map.secrets.length : 0,
+      hp: P && P.hp,
+      lockFailed,
+      locked,
     }),
   };
 const hot = window.claude && window.claude.hot;
-try {
-  if (hot && hot.ready) hot.ready((d) => boot(d || hot.data || {}));
-  else boot((hot && hot.data) || {});
-} catch (e) {
-  boot({});
-}
+if (hot && hot.ready) hot.ready((d) => safeBoot(d || hot.data || {}));
+else safeBoot((hot && hot.data) || {});

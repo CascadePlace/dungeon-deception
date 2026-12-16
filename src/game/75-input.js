@@ -14,23 +14,20 @@ addEventListener('keydown', (e) => {
   const c = e.code;
   if (BLOCK.includes(c)) e.preventDefault();
   keys[c] = true;
-  if (modal === 'title') {
-    if (c === 'Enter' && !e.repeat) $('bnew').click();
+  if (modal === 'title' || modal === 'confirm') {
+    if (!e.repeat) titleKey(c);
     return;
   }
   if (modal === 'enc') {
     if (e.repeat) return;
     if (c === 'Enter' || c === 'NumpadEnter' || c === 'KeyB') chooseBattle();
-    else if (c === 'KeyF' || c === 'Escape') chooseFlee();
+    else if (c === 'KeyF') chooseFlee();
     return;
   }
   if (modal === 'loot') {
     if (e.repeat) return;
     if (c === 'Enter' || c === 'NumpadEnter') takeAll();
-    else if (c === 'Escape') {
-      lootCtx = null;
-      closeModal();
-    }
+    else if (c === 'Escape') leaveLoot();
     return;
   }
   if (modal === 'puz') {
@@ -39,7 +36,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (modal === 'menu') {
-    if (c === 'Escape') closeModal();
+    if (c === 'Escape' && !justPaused()) closeModal();
     return;
   }
   if (modal === 'endc') {
@@ -146,15 +143,22 @@ function reqLock(probe) {
     const r = cv.requestPointerLock();
     if (r && r.catch)
       r.catch(() => {
-        if (probe) failLock();
+        if (probe) lockRefused();
       });
   } catch (e) {
-    if (probe) failLock();
+    if (probe) lockRefused();
   }
   if (probe)
     setTimeout(() => {
-      if (lockProbe && !locked) failLock();
+      if (lockProbe && !locked) lockRefused();
     }, 700);
+}
+// a refusal is permanent only if the lock has never worked (e.g. an iframe without allow-pointer-lock);
+// otherwise (Chrome refuses for about 1s after Esc) the next click simply tries again
+let lockEver = false;
+function lockRefused() {
+  lockProbe = false;
+  if (!lockEver) failLock();
 }
 function failLock() {
   if (lockFailed) return;
@@ -164,10 +168,15 @@ function failLock() {
 }
 document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === cv;
-  if (locked) lockProbe = false;
+  if (locked) {
+    lockProbe = false;
+    lockEver = true;
+    lockFailed = false; // edge-turning is only for when the lock does not work
+    edgeX = 0;
+  }
 });
 document.addEventListener('pointerlockerror', () => {
-  if (lockProbe) failLock();
+  if (lockProbe) lockRefused();
 });
 addEventListener('mousemove', (e) => {
   if (!running || modal) {
@@ -225,25 +234,6 @@ addEventListener('mousedown', (e) => {
   }
 });
 addEventListener('contextmenu', (e) => e.preventDefault());
-$('bnew').onclick = () => {
-  initAudio();
-  P = newPlayer();
-  runSeed = (Math.random() * 1e9) >>> 0;
-  pl.fuel = 0;
-  pl.torchLit = false;
-  closeModal();
-  startLevel(0);
-};
-$('bcont').onclick = () => {
-  initAudio();
-  const s = loadSave();
-  closeModal();
-  if (s) {
-    P = s.P;
-    runSeed = s.seed;
-    startLevel(s.li);
-  } else startLevel(0);
-};
 if (window.matchMedia && matchMedia('(pointer: coarse)').matches) {
   document.body.classList.add('touch');
   $('touch').hidden = false;
@@ -290,8 +280,12 @@ $('touch').addEventListener('pointerdown', (e) => {
     const up = () => {
       mouseHeld = false;
       b.removeEventListener('pointerup', up);
+      b.removeEventListener('pointercancel', up);
+      b.removeEventListener('pointerleave', up);
     };
     b.addEventListener('pointerup', up);
+    b.addEventListener('pointercancel', up);
+    b.addEventListener('pointerleave', up);
   } else if (t === 'spell') castSpell(spellSel);
   else if (t === 'jump') pl.jumpQ = true;
   else if (t === 'use' && focus) focus.act();
