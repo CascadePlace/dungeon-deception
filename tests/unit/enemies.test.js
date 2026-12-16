@@ -3,18 +3,7 @@ import { loadFragments } from '../helpers/sandbox.js';
 
 // enemy spawn tables, elite rolls, boss kits and affixes (02-enemy-data.js is pure), checked against real maps
 const G = loadFragments(
-  [
-    '00-util.js',
-    '01-data.js',
-    '02-enemy-data.js',
-    '40-mapgen.js',
-    '41-deception-gen.js',
-    '42-loot.js',
-    '43-gear.js',
-    '44-puzzle-gen.js',
-    '47-grid.js',
-    '80-traps.js',
-  ],
+  ['00-util.js', '01-data.js', '02-enemy-data.js', '40-mapgen.js', '41-deception-gen.js', '42-loot.js', '43-gear.js', '44-puzzle-gen.js', '47-grid.js', '80-traps.js'],
   {
     prelude: 'let li = 0, map = null;',
     expose: [
