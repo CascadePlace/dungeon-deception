@@ -70,6 +70,13 @@ describe('settings: defaults and validation', () => {
         'shake',
         'puzzleAssist',
         'keys',
+        'voiceOn',
+        'voiceName',
+        'voiceRate',
+        'voicePitch',
+        'voiceVol',
+        'voiceWhat',
+        'voiceStyle',
       ].sort(),
     );
     expect(d).toMatchObject({ encounters: 'smart', difficulty: 'normal', reduceMotion: 'auto', textScale: 1 });

@@ -330,6 +330,10 @@ function settingsHtml(pfx) {
   for (const [grp, rows] of SET_UI) {
     h += `<fieldset><legend>${grp}</legend>`;
     for (const r of rows) {
+      if (typeof r === 'function') {
+        h += r(pfx); // a custom row (the Voice section's voice picker and Test button)
+        continue;
+      }
       const [k, label, type, a, b, step, fmt] = r;
       if (k === 'keys') {
         h += keyRowsHtml(pfx);

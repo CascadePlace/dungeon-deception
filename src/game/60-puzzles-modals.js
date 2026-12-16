@@ -68,6 +68,7 @@ function openModal(id) {
     } catch (e) {}
   }
   if (typeof a11yModal === 'function') a11yModal(id);
+  if (typeof voiceModal === 'function') voiceModal(id);
 }
 function closeModal() {
   MODALS.forEach((m) => ($(m).hidden = true));
@@ -80,6 +81,7 @@ function closeModal() {
     reqLock(false);
   }
   if (typeof a11yModal === 'function') a11yModal(null);
+  if (typeof voiceModal === 'function') voiceModal(null);
 }
 function toast(msg, cls) {
   const box = $('toasts');
