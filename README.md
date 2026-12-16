@@ -98,6 +98,8 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `75-input.js`                                   | keyboard, mouse, pointer lock, touch joystick                                                            |
 | `76-title-pause.js`                             | title screen (Continue/New game, overwrite confirm), `pauseGame` on lock loss/blur/hidden, context lost  |
 | `77-settings-ui.js`                             | Settings panel (satchel tab + title), applies settings live, dialog roles, focus, live regions, colour-blind map                |
+| `78-voice-core.js`                              | spoken text, pure: HTML to speech text, sentence chunks, priority queue, voice ranking                   |
+| `78-voice.js`                                   | spoken text runtime: Web Speech API engine, card/live-region/focus hooks, keys, Voice settings, prompt   |
 | `80-traps.js`                                   | booby traps module (`genTraps`, build, update)                                                           |
 | `85-themes.js`                                  | level themes: atmosphere tables, instancing helpers, level scan, shared prop builders                    |
 | `themes/decor0-mossy.js` ... `decor7-throne.js` | per-theme decor builders (one per labyrinth)                                                             |
@@ -122,6 +124,42 @@ compare `kcode(e)` (the remapped key, translated to its default code) instead of
 Functional text (prompts, failures, labels) goes through `plainText()` at the toast/hint/menu choke points; for
 new call sites use `say(archaicText, plainText)`. `src/a11y.css` holds the settings panel, reduced-motion (`body.rm`),
 high-contrast (`body.hc`) and text-scale (`--ts`, `body.tsz`) styles.
+
+### Spoken text (voice)
+
+`78-voice.js` reads on-screen text aloud with the browser's Web Speech API (`speechSynthesis`); no server is involved.
+When the API is missing, the Voice section of Settings says "not supported in this browser" and nothing else changes.
+On the first visit the title screen asks "Turn on spoken text?" (Yes / Not now, reachable with Tab and the arrow keys;
+the answer is remembered in `localStorage['dungeon-deception-voice']`).
+
+| Setting      | Values                        | Default   | Meaning                                                                    |
+| ------------ | ----------------------------- | --------- | -------------------------------------------------------------------------- |
+| `voiceOn`    | `true` / `false`              | `false`   | spoken text on or off                                                      |
+| `voiceName`  | a voice name, or `''`         | `''`      | `''` picks the best voice for the player's language, then English          |
+| `voiceRate`  | 0.6 to 1.6                    | 1         | speaking rate                                                              |
+| `voicePitch` | 0.5 to 1.5                    | 1         | pitch                                                                      |
+| `voiceVol`   | 0 to 1                        | 1         | speech volume (music is ducked to 60% of its setting while speaking)       |
+| `voiceWhat`  | `important` / `all` / `menus` | `all`     | cards and danger only; everything on screen; everything plus menu focus    |
+| `voiceStyle` | `flavour` / `plain`           | `flavour` | `plain` speaks archaic lines in modern English (`plainLookup`/`plainify`)  |
+
+Keys (remappable in Settings): **L** repeats the last line, **K** stops speaking, **N** turns spoken text on or off.
+Touch devices get a small **Voice** button in the touch pad. What is read, and how urgently:
+
+- **urgent** (interrupts): the encounter alert, boss phase banners, health at 25% and 10% (once per threshold), the death recap.
+- **cards** (interrupt events): every modal when it opens, through one call in `openModal` (`voiceModal`): title, encounter
+  card, puzzles with their clues and the cursed tablets' rule lines, riddle answers with their numbers, loot, the pedlar (stock
+  in brief; each ware with its price when focused), confirm dialogs, skill cards, the level summary. The pause menu says
+  "Paused" and holds the game's speech until it closes; hiding the tab does the same.
+- **events**: toasts (objective updates such as "kindled (1 of 2)"), tips, level banners, "Torch running low", health at half.
+- **ambient** (rate-limited): the Use prompt and lore lines. They are dropped when something urgent happens.
+
+Live regions are watched with MutationObservers (`#toasts`, `#hint`, `#lore`, `#tip`, `#encalert`, `#banner`, `#pzs`,
+`#shops`); nothing else calls the voice directly. The same words are not repeated within a few seconds, a line already inside
+a longer one is skipped (a boss banner and its toast), and long text is spoken in sentence chunks of about 150 characters
+because Chrome stops an utterance after about 15 seconds. Menu focus reading (`menus`) is opt-in because a screen reader
+already does it. Speech starts after the first click, tap or key press (browsers require a user gesture). From new code:
+`typeof voiceSay === 'function' && voiceSay(text, { pri: VPRI.event, chan: 'mine', imp: true })`.
+With `?test`, `window.__DD_TEST__.voice` exposes `queue()`, `last()`, `say`, `stop` and `modalText(id)`.
 
 ## Notes for contributors and agents
 

@@ -23,6 +23,9 @@ const KEY_ACTIONS = {
   spell4: ['Spell: Mirror Curse', 'KeyV'],
   stance: ['Next stance', 'Tab'],
   music: ['Music on or off', 'KeyM'],
+  voiceRepeat: ['Spoken text: repeat last line', 'KeyL'],
+  voiceStop: ['Spoken text: stop speaking', 'KeyK'],
+  voiceToggle: ['Spoken text on or off', 'KeyN'],
 };
 // keys that cannot be bound: Esc pauses, digits choose attacks and answer puzzles
 const KEY_RESERVED = [
@@ -77,6 +80,14 @@ const SETTING_DEFS = {
   shake: [true, bool],
   puzzleAssist: [false, bool],
   keys: [null, (v) => validateKeys(v)],
+  // spoken text (78-voice.js): Web Speech API narration of on-screen text
+  voiceOn: [false, bool],
+  voiceName: ['', (v) => (typeof v === 'string' ? v.trim().slice(0, 200) : undefined)],
+  voiceRate: [1, num(0.6, 1.6)],
+  voicePitch: [1, num(0.5, 1.5)],
+  voiceVol: [1, num(0, 1)],
+  voiceWhat: ['all', oneOf(['all', 'important', 'menus'])],
+  voiceStyle: ['flavour', oneOf(['plain', 'flavour'])],
 };
 // a clean, conflict-free key map: unknown actions and bad codes dropped (default used); duplicates keep the first
 // action in KEY_ACTIONS order and send the later ones back to their default if that is free, else leave them unbound ('')

@@ -363,6 +363,7 @@ function controlsRows(touch) {
       ['Spell', 'Cast the chosen spell'],
       ['Flee', 'Appears when a monster spots you'],
       ['Menu', 'Pause and open your satchel'],
+      ['Voice', 'Spoken text on or off (when your browser supports it)'],
     ];
   const k = (a, d) => keyOf(a, d);
   return [
@@ -384,6 +385,10 @@ function controlsRows(touch) {
     ['Esc · Right click', 'Pause and open your satchel'],
     [`${k('help', 'KeyH')} · F1`, 'This list of controls'],
     ['M', 'Music on or off'],
+    [
+      `${k('voiceRepeat', 'KeyL')} ${k('voiceStop', 'KeyK')} ${k('voiceToggle', 'KeyN')}`,
+      'Spoken text: repeat the last line, stop, turn on or off',
+    ],
   ];
 }
 function controlsHtml(touch) {

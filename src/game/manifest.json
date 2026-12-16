@@ -43,6 +43,8 @@
  "75-input.js",
  "76-title-pause.js",
  "77-settings-ui.js",
+ "78-voice-core.js",
+ "78-voice.js",
  "80-traps.js",
  "85-themes.js",
  "themes/decor0-mossy.js",
