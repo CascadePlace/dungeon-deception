@@ -323,7 +323,7 @@ function buildWorld() {
         chest.gl.visible = false;
         tween(chest.lid.rotation, 'x', -1.2, 0.5);
         SFX.lever();
-        openLoot('A hidden coffer', s.loot);
+        openLoot('A hidden coffer', s.loot, () => (this.off = false));
       },
     });
     const sk = makeSkeleton();
@@ -493,7 +493,10 @@ function buildWorld() {
       act() {
         this.off = true;
         s.looted = true;
-        openLoot('Remains of a fallen wayfarer', s.loot);
+        openLoot('Remains of a fallen wayfarer', s.loot, () => {
+          this.off = false;
+          s.looted = false;
+        });
       },
     });
   }

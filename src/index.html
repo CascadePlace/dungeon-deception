@@ -44,16 +44,17 @@
   <div class="card title-card">
     <h1>Dungeon<br>Deception</h1>
     <p class="lede">Thou art an elf bearing naught but a wooden spear, cast into a labyrinth that lieth. Solve its riddles, uncover its hidden chambers, break the seals upon the iron gate, and slay the warden of every maze to descend ever deeper.</p>
-    <div class="btns"><button id="bnew" class="btn ember">Enter the dungeon, if thou darest</button><button id="bcont" class="btn" hidden>Continue</button></div>
+    <div class="btns"><button id="bcont" class="btn" hidden>Continue</button><button id="bnew" class="btn ember">Enter the dungeon, if thou darest</button></div>
     <table class="keys">
-      <tr><td>Mouse</td><td>Look about and turn. Click the dungeon to capture the mouse; Esc setteth the cursor free</td></tr>
+      <tr><td>Mouse</td><td>Look around and turn. Click the dungeon to capture the mouse</td></tr>
+      <tr><td>Esc</td><td>Pause (also opens your satchel). The game also pauses when the window loses focus</td></tr>
       <tr><td>Arrow keys</td><td>Up and Down go forth and back, Left and Right step aside</td></tr>
       <tr><td>Shift</td><td>Leap (o’er shockwaves)</td></tr>
       <tr><td>Left click</td><td>Strike with thy chosen attack (hold to keep smiting)</td></tr>
       <tr><td>Right click</td><td>Thy satchel: attacks, defence, potions, weapons and loot</td></tr>
       <tr><td>Enter</td><td>Plunder, take up, pull levers, press bricks, read altars</td></tr>
       <tr class="x"><td>1–6 · Q E R</td><td>Swift keys: choose an attack · parry, mend, iron skin</td></tr>
-      <tr class="x"><td>T · P · M</td><td>Kindle or snuff a torch · quaff a health potion · silence or summon the minstrels</td></tr>
+      <tr class="x"><td>T · P · M</td><td>Light or put out a torch · drink a health potion (P does not pause: use Esc) · music on or off</td></tr>
       <tr class="x"><td>Z X C V</td><td>Cast thy spells: forcefield, light, wormhole, mirror (learnt as thou growest)</td></tr>
     </table>
   </div>
@@ -87,6 +88,11 @@
 <div id="puz" class="modal" hidden>
   <div class="card"><h2 id="pzt"></h2><p id="pzq"></p><div id="pzb"></div><p id="pzs" class="sub"></p>
     <div class="btns"><button id="pzx" class="btn sm">Step back (Esc)</button></div></div>
+</div>
+
+<div id="confirm" class="modal" hidden>
+  <div class="card"><h2>Start a new game?</h2><p id="cfq" class="sub"></p>
+    <div class="btns"><button id="cfn" class="btn ember">Keep my save</button><button id="cfy" class="btn">Overwrite and start</button></div></div>
 </div>
 
 <div id="endc" class="modal" hidden>

@@ -229,9 +229,12 @@ function runHook(k, dt, t) {
   try {
     modHook[k](dt, t);
   } catch (e) {
-    if (!modErr[k]) {
-      modErr[k] = 1;
-      console.error(e);
+    // log the first error; after 5 errors switch the hook off instead of failing every frame
+    modErr[k] = (modErr[k] || 0) + 1;
+    if (modErr[k] === 1) console.error(e);
+    if (modErr[k] >= 5) {
+      modHook[k] = null;
+      console.warn(`Hook "${k}" disabled after ${modErr[k]} errors.`);
     }
   }
 }

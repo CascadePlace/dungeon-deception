@@ -766,8 +766,15 @@ function trapTell(k) {
     if (m) toast(m, 'bad');
   }
 }
+const TRAP_CAUSE = {
+  spikes: 'A spike trap',
+  darts: 'A dart trap',
+  blade: 'A swinging blade',
+  crusher: 'A crushing block',
+  flame: 'A flame trap',
+};
 function trapHurt(k, mult) {
-  const ok = hurtPlayer((8 + li * 3) * mult, null);
+  const ok = hurtPlayer((8 + li * 3) * mult, null, TRAP_CAUSE[k] || 'A trap');
   if (ok) trapTell(k);
   return ok;
 }

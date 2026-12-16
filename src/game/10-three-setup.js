@@ -1,5 +1,19 @@
 /* ---------- three setup ---------- */
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = (() => {
+  try {
+    return new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+})();
+if (!renderer) {
+  showFatal(
+    'WebGL is not available',
+    'Your browser could not start 3D graphics (WebGL). Turn on hardware acceleration in your browser settings, update your graphics drivers, or try another browser, then reload the page.',
+  );
+  return;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputEncoding = THREE.sRGBEncoding;

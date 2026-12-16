@@ -1,10 +1,15 @@
 /* ---------- level flow ---------- */
+let previewOf = null; // { li, seed } of the level built behind the title screen, reused by New Game / Continue
 function startLevel(i, preview) {
+  const reuse = !preview && map && world && previewOf && previewOf.li === i && previewOf.seed === runSeed;
+  previewOf = preview ? { li: i, seed: runSeed } : null;
   li = i;
   def = levelDef(i);
-  clearWorld();
-  map = buildMap(def, (runSeed * 31 + i * 7919) >>> 0);
-  buildWorld();
+  if (!reuse) {
+    clearWorld();
+    map = buildMap(def, (runSeed * 31 + i * 7919) >>> 0);
+    buildWorld();
+  }
   pl.pos.set(map.start.x, 0, map.start.z);
   pl.safe = null;
   pl.lastHole = null;
@@ -65,7 +70,7 @@ function startLevel(i, preview) {
   startLevel.bt = setTimeout(() => (b.hidden = true), 5600);
 }
 function saveData() {
-  return levelStartP ? { v: 1, li, P: levelStartP, seed: runSeed } : null;
+  return levelStartP ? { v: SAVE_V, li, P: levelStartP, seed: runSeed } : null;
 }
 function save() {
   try {

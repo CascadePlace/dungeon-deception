@@ -1,6 +1,7 @@
 [
  "00-util.js",
  "01-data.js",
+ "02-errors.js",
  "05-audio.js",
  "10-three-setup.js",
  "12-textures.js",
@@ -22,7 +23,9 @@
  "68-player-update.js",
  "70-camera-lights.js",
  "72-level-flow.js",
+ "73-save.js",
  "75-input.js",
+ "76-title-pause.js",
  "80-traps.js",
  "85-themes.js",
  "themes/decor0-mossy.js",

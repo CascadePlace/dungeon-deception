@@ -43,14 +43,17 @@ function wallLodTick(dt) {
 }
 const _lodM = new THREE.Matrix4();
 // adaptive resolution: on slow GPUs render fewer pixels (down to 65%) to hold ~50+ fps, and climb back when there is headroom
-const PERF = { n: 0, t: 0, ratio: 1, max: 1, cool: 3 };
-function perfTick(dt, live) {
-  const P_ = PERF;
-  if (!live || dt <= 0 || (dt >= 0.05 && P_.n === 0)) {
+// PERF starts from the ratio the renderer was created with; steps are fractions of that maximum
+const PERF = { n: 0, t: 0, ratio: renderer.getPixelRatio(), max: renderer.getPixelRatio(), cool: 3 };
+// one step of the controller. dt is the RAW frame time (not the 0.05-capped simulation dt), so it still acts below
+// 20fps; a single frame over 250ms (tab switch, GC, level build) is skipped. Returns the new pixel ratio or 0.
+function perfStep(P_, dt, live) {
+  if (!live || !(dt > 0)) {
     P_.n = 0;
     P_.t = 0;
-    return;
+    return 0;
   }
+  if (dt > 0.25) return 0;
   P_.n++;
   P_.t += dt;
   if (P_.cool > 0) {
@@ -59,20 +62,26 @@ function perfTick(dt, live) {
       P_.n = 0;
       P_.t = 0;
     }
-    return;
+    return 0;
   }
-  if (P_.t < 1.5) return;
-  const fps = P_.n / P_.t;
+  if (P_.t < 1.5) return 0;
+  const fps = P_.n / P_.t,
+    M = P_.max,
+    lo = 0.65 * M,
+    eps = 1e-6;
   P_.n = 0;
   P_.t = 0;
   let r = P_.ratio;
-  if (fps < 47 && r > 0.65) r = Math.max(0.65, r - (fps < 35 ? 0.15 : 0.08));
-  else if (fps > 57 && r < P_.max) r = Math.min(P_.max, r + 0.05);
-  if (r !== P_.ratio) {
-    P_.ratio = r;
-    renderer.setPixelRatio(r);
-    P_.cool = 1;
-  }
+  if (fps < 47 && r > lo + eps) r = Math.max(lo, r - (fps < 35 ? 0.15 : 0.08) * M);
+  else if (fps > 57 && r < M - eps) r = Math.min(M, r + 0.05 * M);
+  if (r === P_.ratio) return 0;
+  P_.ratio = r;
+  P_.cool = 1;
+  return r;
+}
+function perfTick(dt, live) {
+  const r = perfStep(PERF, dt, live);
+  if (r) renderer.setPixelRatio(r);
 }
 let P = null,
   levelStartP = null,
