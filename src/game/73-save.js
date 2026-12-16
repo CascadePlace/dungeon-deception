@@ -59,6 +59,7 @@ function validatePlayer(raw) {
   if (raw.prevWeapon !== undefined && !p.weapons.includes(raw.prevWeapon)) delete p.prevWeapon;
   // difficulty of the run (saves from before settings have none: keep the current setting) and its change log
   p.diff = ['story', 'normal', 'hard'].includes(raw.diff) ? raw.diff : d.diff;
+  p.run = typeof validateRun === 'function' ? validateRun(raw.run) : d.run; // 04-seeds.js
   p.diffLog = Array.isArray(raw.diffLog)
     ? raw.diffLog.filter((x) => x && typeof x === 'object' && isInt0(x.li) && typeof x.to === 'string').slice(-20)
     : [];

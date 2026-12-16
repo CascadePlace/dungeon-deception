@@ -32,7 +32,10 @@ $('pzb').addEventListener('contextmenu', (e) => {
 function openRunes(pz) {
   const assist = pzAssist(),
     n = Math.min(7, 3 + Math.floor(li / 2));
-  if (!pz.seq || pz.seq.length !== n) pz.seq = Array.from({ length: n }, () => Math.floor(Math.random() * 6));
+  if (!pz.seq || pz.seq.length !== n) {
+    const rr = typeof gRng === 'function' ? gRng('runes', hostKey(pz)) : Math.random;
+    pz.seq = Array.from({ length: n }, () => Math.floor(rr() * 6));
+  }
   const seq = pz.seq,
     gap = assist ? 1050 : 640,
     litT = assist ? 650 : 380;

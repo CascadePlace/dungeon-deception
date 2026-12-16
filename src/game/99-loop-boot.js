@@ -21,6 +21,7 @@ function frame(now) {
       if (modHook.traps) runHook('traps', sdt, t);
       if (typeof ddUpdate === 'function') ddUpdate(sdt, t);
       if (typeof objTick === 'function') objTick(dt);
+      if (typeof metaTick === 'function') metaTick(dt);
       updateFocus();
     }
     if (typeof guideTick === 'function') guideTick(dt, t, live);
@@ -31,7 +32,7 @@ function frame(now) {
     if (live) updateFx(sdt);
     updateAmbient(dt, t);
     updateLights(t);
-    updateCamera(dt, t);
+    if (!(typeof photoCam === 'function' && photoCam())) updateCamera(dt, t);
     if (running) {
       updateHUD();
       if (++miniN % 3 === 0) drawMini();
@@ -106,6 +107,7 @@ if (/(?:^|[?&])test(?:[=&]|$)/.test(location.search))
     combat: typeof combatTestApi === 'function' ? combatTestApi() : null,
     econ: typeof econTestApi === 'function' ? econTestApi() : null,
     guide: typeof guideTestApi === 'function' ? guideTestApi() : null,
+    meta: typeof metaTestApi === 'function' ? metaTestApi() : null,
   };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready((d) => safeBoot(d || hot.data || {}));

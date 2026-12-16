@@ -27,7 +27,10 @@ function ddDecorateMap(M, i, seed) {
     M.g[s.door[1] * M.GW + s.door[0]] = DD_ILLUSION_TILE;
   }
   // mimics among loot corpses and secret coffers
-  const p = ddMimicRate(i),
+  const p =
+      typeof curseK === 'function' && curseK('mimic') > 1
+        ? Math.min(0.6, Math.max(0.15, ddMimicRate(i)) * 2)
+        : ddMimicRate(i),
     loot = M.skeletons.concat(M.secrets);
   let n = 0;
   for (const o of loot) if (p > 0 && r() < p) ((o.mimic = true), n++);

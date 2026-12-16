@@ -53,6 +53,7 @@ function newGame() {
   if (titleSave || readSave()) runSeed = (Math.random() * 1e9) >>> 0;
   titleSave = null;
   P = newPlayer();
+  if (typeof runStartHook === 'function') runStartHook(P, 'normal'); // Ironman, legacy perks, curses (78-meta.js)
   pl.fuel = 0;
   pl.torchLit = false;
   closeModal();

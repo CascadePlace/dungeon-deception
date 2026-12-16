@@ -63,6 +63,7 @@ function openMerchant(n) {
 }
 function leaveMerchant() {
   if (modal !== 'shop') return;
+  if (typeof ascendGate === 'function' && ascendGate(SHOP.n)) return; // curse picker for the Endless Depths
   closeModal();
   startLevel(SHOP.n);
 }

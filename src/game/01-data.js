@@ -288,7 +288,7 @@ function levelDef(i) {
   if (i < LV.length) return LV[i];
   const d = i - LV.length + 1;
   return {
-    n: 'The Endless Depths ' + ROM[Math.min(d - 1, 19)],
+    n: 'The Endless Depths ' + toRoman(d),
     w: Math.min(15, 13 + (d >> 1)),
     h: Math.min(13, 11 + (d >> 1)),
     dark: d % 2,
@@ -304,7 +304,7 @@ function levelDef(i) {
     ][d % 3],
     moss: 0.3,
     boss: {
-      n: 'Abyssal Warlord ' + ROM[Math.min(d - 1, 19)],
+      n: 'Abyssal Warlord ' + toRoman(d),
       k: 'orc',
       sc: 1.9,
       hp: 950 + d * 240,

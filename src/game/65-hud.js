@@ -59,7 +59,7 @@ function updateHUD() {
     gOpen = map.g[map.gate[1] * map.GW + map.gate[0]] === 0;
   setHtml(
     'goals',
-    `<div>Seals kindled <b class="${sv === K ? 'ok' : ''}">${sv}/${K}</b></div><div>Secrets found <b>${stats.secrets} / ?</b></div><div>Warden <b class="${boss && boss.dead ? 'ok' : ''}">${boss && boss.dead ? 'slain: seek the portal' : gOpen ? 'awaiteth beyond the gate' : 'behind the iron gate'}</b></div>` +
+    `<div>Seals kindled <b class="${sv === K ? 'ok' : ''}">${sv}/${K}</b></div><div class="hsec">Secrets found <b>${stats.secrets} / ?</b></div><div>Warden <b class="${boss && boss.dead ? 'ok' : ''}">${boss && boss.dead ? 'slain: seek the portal' : gOpen ? 'awaiteth beyond the gate' : 'behind the iron gate'}</b></div>` +
       (typeof objGoalsHtml === 'function' ? objGoalsHtml() : ''),
   );
   const bb = boss && !boss.dead && boss.state === 'fight';
@@ -160,6 +160,7 @@ function drawMini() {
   }
   if (typeof miniCB === 'function') miniCB(ox, oy, s);
   if (typeof drawMiniExtra === 'function') drawMiniExtra(mctx, ox, oy, s);
+  if (typeof miniLie === 'function') miniLie(mctx, ox, oy, s); // the "HUD lies" curse
   const px = ox + (pl.pos.x / TILE) * s,
     py = oy + (pl.pos.z / TILE) * s,
     fx = Math.sin(pl.yaw),

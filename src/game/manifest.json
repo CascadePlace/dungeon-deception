@@ -4,6 +4,8 @@
  "02-errors.js",
  "02-enemy-data.js",
  "03-settings.js",
+ "04-seeds.js",
+ "04-meta-data.js",
  "05-audio.js",
  "10-three-setup.js",
  "12-textures.js",
@@ -45,6 +47,8 @@
  "77-settings-ui.js",
  "78-voice-core.js",
  "78-voice.js",
+ "78-meta.js",
+ "79-meta-ui.js",
  "80-traps.js",
  "85-themes.js",
  "themes/decor0-mossy.js",
@@ -69,5 +73,6 @@
  "spells/b.js",
  "92-bossorcs.js",
  "94-music.js",
+ "95-photo.js",
  "99-loop-boot.js"
 ]

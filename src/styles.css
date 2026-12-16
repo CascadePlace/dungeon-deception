@@ -373,3 +373,25 @@ body.touch #obj:not(.exp) #goals div:not(:first-child){display:none}
 body.touch #obj:not(.exp) #mkey,body.touch #obj:not(.exp) #mlegend{display:none}
 body.touch #stats .row{gap:0 8px}
 }
+/* ---- Elven Memory: achievements, codex, legacy, Daily, seeds, photo mode (78/79-meta*.js, 95-photo.js) ---- */
+#achtoasts{position:fixed;right:max(14px,var(--sar,0px));bottom:max(14px,var(--sab,0px));z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(340px,80vw)}
+.achtoast{display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:rgba(18,12,6,.96);border:1px solid var(--gold);border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.7);animation:tin 5.2s forwards}
+.achtoast small{color:var(--dim);font-size:12px}.achtoast b{font:700 16px Cinzel,serif;color:#ffe2a6}.achtoast span{font-size:14px}
+.metarow{margin-top:8px}.metaopt{margin-top:10px;font-size:14px}.ironl{display:flex;gap:8px;align-items:center;cursor:pointer}
+.ironl input{width:18px;height:18px}
+#metab{max-height:min(64vh,620px);overflow:auto;padding-right:4px}
+#metab .opt{margin:6px 0}#metab .opt em,#mbody .opt em{font-style:normal}
+.achlist,.codex{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:6px 0 12px}
+.ach,.cx{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid #4a3522;border-radius:7px;background:#1a120b;opacity:.6}
+.ach.on,.cx.on{opacity:1;border-color:#7a5a36;background:#22170e}.ach.on b{color:#ffe2a6}
+.ach small,.cx small{color:var(--dim);font-size:13px;line-height:1.35}
+#mbody h4,#metab h4{margin:10px 0 2px;font:700 14px Cinzel,serif;color:var(--gold)}
+.seedl{display:flex;gap:10px;align-items:center;margin:10px 0}.seedl input,.seedcopy{flex:1;min-height:40px;padding:6px 10px;background:#120c07;border:1px solid #7a5a36;border-radius:6px;color:var(--ink);font:inherit;width:100%}
+.story{font-style:italic;line-height:1.5;margin:10px 0;color:#f0e0c0}.story.true{color:#cfe8ff}
+#runbadge{margin-top:4px;font:700 12px Cinzel,serif;color:#9fd8ff;letter-spacing:.03em}
+body.c-nosec .hsec{display:none}
+.photo{position:fixed;inset:0;z-index:30;cursor:grab;touch-action:none}
+.photo:active{cursor:grabbing}
+.photobar{position:absolute;left:50%;bottom:max(16px,var(--sab,0px));transform:translateX(-50%);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;padding:8px 12px;font-size:14px;cursor:default}
+body.photomode #banner,body.photomode #pops,body.photomode #achtoasts,body.photomode #touch{display:none!important}
+#endc .card{max-height:calc(100vh - 32px);overflow:auto}

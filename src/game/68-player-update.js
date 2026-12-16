@@ -114,7 +114,7 @@ function updatePlayer(dt) {
     }
   }
   if (pl.torchLit) {
-    pl.fuel -= dt / (1 + affixSum('fuel'));
+    pl.fuel -= (dt / (1 + affixSum('fuel'))) * (typeof fuelMul === 'function' ? fuelMul() : 1);
     if (pl.fuel <= 0) {
       if (P.torches > 0) {
         P.torches--;

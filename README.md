@@ -58,6 +58,8 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `01-data.js`                                    | data tables: `WEAP`, `GEAR`, `ATT`, `STANCE`, `TECH`, `LV` + `levelDef`, riddles, runes, relics, mosaics |
 | `02-errors.js`                                  | `showFatal`: plain-English load errors in `#loading` (no WebGL, uncaught errors during start-up)         |
 | `02-enemy-data.js`                              | enemy data (pure): `ETYPE`, `ELITE`, spawn tables `ROSTER`/`rollRoster`, `BOSS_KIT`, boss affixes        |
+| `04-seeds.js`                                   | pure: `hashStr`, `seedStream(runSeed, li, tag, key)`, local `dayKey`/`dailySeed`/`dailyStreak`, `seedFromText`/`seedParam`/`seedLink`, `CURSES`, run data `newRun`/`validateRun` (`P.run`), `runScore` |
+| `04-meta-data.js`                               | pure: Elven Memory: `ACH` (27 achievements), `metaValidate`, `metaApply` (counters, shards, unlocks), `PERKS`, `LORE`, `STORY`, `codexCatalog` |
 | `03-settings.js`                                | settings store (`getSetting`/`setSetting`/`onSetting`), validation and migration, key remap (`kcode`), difficulty, plain speech |
 | `05-audio.js`                                   | WebAudio init, `tone`/`noise`, `SFX`                                                                     |
 | `10-three-setup.js`                             | renderer, scene, camera, lights pool                                                                     |
@@ -100,6 +102,8 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `77-settings-ui.js`                             | Settings panel (satchel tab + title), applies settings live, dialog roles, focus, live regions, colour-blind map                |
 | `78-voice-core.js`                              | spoken text, pure: HTML to speech text, sentence chunks, priority queue, voice ranking                   |
 | `78-voice.js`                                   | spoken text runtime: Web Speech API engine, card/live-region/focus hooks, keys, Voice settings, prompt   |
+| `78-meta.js`                                    | event bus `emitGame(ev, data)`/`onGame`, achievement toasts, codex sightings, `seedLevel` (seeded streams per level), curses/perks in play, Daily records, Ironman, lore, true ending, `runStartHook`/`startRun`, Daily save slot |
+| `79-meta-ui.js`                                 | title extras (Daily Descent, Enter seed, Legacy, Achievements & Codex, Ironman box), satchel Achievements/Codex tabs, curse picker, seed links |
 | `80-traps.js`                                   | booby traps module (`genTraps`, build, update)                                                           |
 | `85-themes.js`                                  | level themes: atmosphere tables, instancing helpers, level scan, shared prop builders                    |
 | `themes/decor0-mossy.js` ... `decor7-throne.js` | per-theme decor builders (one per labyrinth)                                                             |
@@ -110,10 +114,49 @@ those names are mutable `let`s that are assigned from everywhere. To keep that b
 | `spells/b.js`                                   | Wormhole (C), Mirror Curse (V)                                                                           |
 | `92-bossorcs.js`                                | the warden's orc guard                                                                                   |
 | `94-music.js`                                   | procedural music                                                                                         |
+| `95-photo.js`                                   | photo mode (F9 or backquote, or the satchel's Photo mode button): orbit camera, PNG download |
 | `99-loop-boot.js`                               | main loop `frame()`, `boot()`, the test hook                                                             |
 
 Other source files: `src/index.html` (markup), `src/styles.css` (all CSS), `src/main.js` (entry),
 `vite.config.js`, `tools/vite-plugin-game.js`.
+
+## Deterministic runs, Daily Descent and Elven Memory
+
+**Deterministic.** Everything below comes from `runSeed` + level index (plus a tag and a key, via `seedStream` in
+`04-seeds.js`), so the same seed gives the same run whatever order you do things in:
+
+- the maze, puzzles, secrets, skeleton/secret loot, traps (`buildMap`, unchanged; the mapgen snapshots did not change);
+- mimics, illusory walls, lying tablets (`ddDecorateMap`); enemy roster and elites (`rollRoster`); warden kits;
+- item affixes: each item placed by mapgen gets a roll seed `it.rs` in `seedLevel()`, so affixes are the same whenever
+  they are first shown; drops without one take the level's next `affix` roll;
+- the riddle at each altar/door and its answer order, the lying-tablet puzzle, the mimic's form (keyed by puzzle/secret index);
+- the rune sequence of a rune puzzle; merchant stock (`shopStock`) and bonus objectives (`pickObjectives`).
+
+`seedLevel()` also resets the global `R` to a per-level `live` stream, so warden drops follow the seed and the order of
+kills. **Not deterministic:** moment-to-moment combat and AI (hit damage, crits, dodges, flee rolls, AI timers, monster
+coin/potion drops), the mosaic and gear tray shuffles, the riddle *pick* when earlier riddles were used in a different
+order, and all cosmetic effects (sparks, particles, sounds, flicker, names), which stay on `Math.random`.
+
+**Daily Descent:** `runSeed = hashStr(local YYYY-MM-DD)`, a fresh player, no perks, no Ironman. It saves to its own slot,
+`localStorage['dungeon-deception-daily']` (only today's can be continued), never the normal save. **Seeds:** `#seed=` or
+`?seed=` at boot opens a confirmation (it warns if a save will be overwritten); a number is used as is, any other text is
+hashed, and a date gives that day's Daily seed. "Copy seed link" is on the level-complete and death cards.
+
+**Run data** lives in `P.run` (defaults in `newPlayer()`, checked by `validateRun` from `validatePlayer`):
+`{ mode: 'normal'|'daily'|'seed', day, seedText, iron, curses: [], asked, perks: [], ngp, t, secrets }`.
+
+**Meta** extends `localStorage['dungeon-deception-meta']` (v1 had only `seen`/`hints`) to v2, validated by `metaValidate`:
+`{ v: 2, seen, hints, ach: {id: time}, codex: {enemy|elite|boss|trap|puzzle|relic|mosaic|riddle|lore: {id: time}},
+st: {kills, secrets, parries, riddles, combo, sharp, allSec, flawless, levels, maxLi, ironLi, streak, lore, photos,
+trueEnd, unmask: {mimic, illusion, liar}, bosses: {}, pz: {}, fin: {story|normal|hard}}, shards, earned,
+perks: {id: on}, daily: {'YYYY-MM-DD': {depth, t, kills, secrets, score}}, asc: [curses for the next run], ngp }`.
+Fire events with `emitGame(ev, data)` (`kill`, `secret`, `solve`, `seen`, `riddle`, `parry`, `combo`, `sharp`, `depth`,
+`level`, `flawless`, `daily`, `finish`, `lore`, `trueEnd`, `photo`, `ascend`, `perk`); `metaApply` counts them,
+gives memory shards and unlocks achievements.
+
+**Curses** (picked on entering the Endless Depths, or from Legacy once Morvak is beaten) hook in through `curseK`
+(mimic rate in `ddDecorateMap`, trap count in `genTraps`), `fuelMul` (torch drain), `grantFilter` (no potions from
+loot; also the gold perk and relic codex) and `miniLie` (minimap). Endless level names have no numeral cap (`toRoman`).
 
 ## Settings and accessibility
 
